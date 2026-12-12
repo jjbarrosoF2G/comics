@@ -81,7 +81,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .floor{position:absolute;left:-25%;right:-25%;bottom:-2px;height:46%;z-index:-1;background-image:linear-gradient(#ff3fb466 1.5px,transparent 1.5px),linear-gradient(90deg,#ff3fb466 1.5px,transparent 1.5px);background-size:64px 46px;transform:perspective(420px) rotateX(62deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%);animation:run 2.2s linear infinite}
 @keyframes run{to{background-position:0 46px}}
 .hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
-@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:44px}.hero .phone{display:none}}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:44px}.heroart{max-width:520px}}
 .kicker{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--cy);border:1px solid #3ef3ff55;border-radius:99px;padding:6px 14px 6px 10px;background:#3ef3ff0d}
 .kicker i{width:8px;height:8px;border-radius:50%;background:var(--yl);box-shadow:0 0 10px var(--yl);animation:blink 1.6s steps(2) infinite}
 @keyframes blink{50%{opacity:.25}}
@@ -117,16 +117,30 @@ h1 u{text-decoration:none;color:var(--cy);text-shadow:0 0 24px #3ef3ff88}
 .view{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s}
 .view.on{opacity:1}
 .view svg{display:block}
-.v-page svg{width:92%;height:auto}
-.v-spread{gap:2px;padding:0 6px}.v-spread svg{width:49%;height:auto}
+.v-page img{width:94%;height:auto}
+.v-spread{gap:2px;padding:0 4px}.v-spread img{width:49.5%;height:auto}
 .v-panels .pz{position:absolute;inset:44px 0 54px;overflow:hidden}
 .v-panels .pz svg{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;transition:transform .9s cubic-bezier(.6,.05,.2,1)}
 .v-panels .hl{position:absolute;border:2px solid var(--cy);border-radius:2px;box-shadow:0 0 0 999px #05040bd9,0 0 16px var(--cy),inset 0 0 12px #3ef3ff55;transition:all .9s cubic-bezier(.6,.05,.2,1);pointer-events:none}
 .v-scroll{align-items:flex-start}
-.v-scroll .strip{width:92%;display:flex;flex-direction:column;gap:3px;animation:scrollv 9s linear infinite}
-.v-scroll .strip svg{width:100%;height:auto}
+.v-scroll .strip{width:94%;display:flex;flex-direction:column;gap:0;animation:scrollv 16s linear infinite}
+.v-scroll .strip img{width:100%;height:auto;display:block}
 @keyframes scrollv{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 
+/* hero art */
+.heroart{position:relative;margin:0;justify-self:center;width:100%;max-width:560px;transform:rotate(2deg)}
+.heroart img{display:block;width:100%;height:auto;border-radius:6px;border:2px solid var(--cy);box-shadow:0 0 0 6px #07060f,0 0 0 8px #ff3fb488,0 0 50px #3ef3ff44,0 0 110px #ff3fb433,0 40px 80px #000c}
+.heroart figcaption{margin-top:16px;font-size:13px;color:var(--mut);text-align:right;transform:rotate(-2deg)}
+.sticker{position:absolute;z-index:2;left:-18px;top:-16px;transform:rotate(-8deg);font:400 15px/1 "Dela Gothic One",sans-serif;background:var(--yl);color:var(--bg);padding:10px 14px;border-radius:10px;box-shadow:0 0 0 3px var(--bg),0 0 22px #ffe94a88}
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:10px}
+@media (max-width:760px){.gal{grid-template-columns:repeat(3,72%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}.gal figure{scroll-snap-align:start}}
+.gal figure{margin:0}
+.gal img{display:block;width:100%;height:auto;aspect-ratio:600/870;object-fit:cover;object-position:top;border-radius:4px;border:1px solid #3ef3ff66;box-shadow:0 0 24px #3ef3ff22,0 20px 40px #000a;transition:transform .25s,box-shadow .25s}
+.gal figure:hover img{transform:translateY(-4px) rotate(-1deg);box-shadow:0 0 30px #ff3fb455,0 24px 44px #000c}
+.gal figcaption{margin-top:12px;font-weight:700;font-size:15px}
+.gal figcaption span{display:block;font-weight:500;color:var(--mut);font-size:14px}
+.pdnote{margin-top:22px;font-size:14px;color:var(--mut)}
 /* strip */
 .formats{border-block:1px solid var(--line);background:var(--bg2)}
 .formats .wrap{display:flex;flex-wrap:wrap;gap:12px 34px;justify-content:center;padding:20px 22px;font-weight:700;color:var(--mut)}
@@ -219,33 +233,6 @@ footer a{color:var(--ink)}
    <text x="49.5" y="52" text-anchor="middle" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="800" font-size="48" fill="none" opacity=".9" stroke="#3ef3ff" stroke-width="2.2" stroke-linejoin="round">p</text>
    <text x="49.5" y="52" text-anchor="middle" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="800" font-size="48" fill="#f4fbff">p</text>
   </symbol>
-  <!-- an original, invented comic page (no third-party art) -->
-  <symbol id="pg" viewBox="0 0 200 300">
-   <rect width="200" height="300" fill="#f4efe4"/>
-   <g><rect x="8" y="8" width="184" height="92" fill="#1b1450"/>
-    <circle cx="150" cy="34" r="14" fill="#ffe94a"/><circle cx="150" cy="34" r="22" fill="#ffe94a" opacity=".15"/>
-    <path d="M8 100V62h14v-10h12v18h10V44h16v26h8V56h14v44zM98 100V50h10v-8h12v58zM124 100V66h18v-12h14v46zM160 100V58h12v12h20v30z" fill="#0b0820"/>
-    <g fill="#3ef3ff" opacity=".85"><rect x="50" y="50" width="3" height="3"/><rect x="50" y="58" width="3" height="3"/><rect x="102" y="56" width="3" height="3"/><rect x="110" y="64" width="3" height="3"/><rect x="128" y="72" width="3" height="3"/><rect x="164" y="64" width="3" height="3"/><rect x="176" y="76" width="3" height="3"/><rect x="14" y="70" width="3" height="3"/></g>
-    <g fill="#ff3fb4"><rect x="104" y="74" width="3" height="3"/><rect x="134" y="80" width="3" height="3"/><rect x="58" y="76" width="3" height="3"/></g>
-    <rect x="14" y="14" width="64" height="16" fill="#ffe94a"/><rect x="18" y="19" width="44" height="2.5" fill="#1b1450"/><rect x="18" y="24" width="30" height="2.5" fill="#1b1450"/>
-   </g>
-   <g><rect x="8" y="106" width="88" height="92" fill="#ff3fb4"/><rect x="8" y="106" width="88" height="92" fill="url(#dots)"/>
-    <ellipse cx="54" cy="178" rx="26" ry="34" fill="#2a0f2e"/><circle cx="54" cy="140" r="15" fill="#2a0f2e"/>
-    <rect x="44" y="136" width="20" height="5" rx="2" fill="#3ef3ff"/>
-    <ellipse cx="34" cy="122" rx="22" ry="11" fill="#fff" stroke="#07060f" stroke-width="1.2"/><path d="M40 132l6 8-1-9z" fill="#fff" stroke="#07060f" stroke-width="1.2"/>
-    <rect x="20" y="118" width="28" height="2.4" fill="#07060f"/><rect x="24" y="123" width="20" height="2.4" fill="#07060f"/>
-   </g>
-   <g><rect x="104" y="106" width="88" height="92" fill="#3ef3ff"/><rect x="104" y="106" width="88" height="92" fill="url(#dots)"/>
-    <path d="M118 198l18-58 12 8 8-24 10 20 14-6-8 60z" fill="#0b2b40"/>
-    <path d="M150 112l10 26 18-10-12 18 16 10-22 0z" fill="#ffe94a"/>
-    <circle cx="140" cy="158" r="6" fill="#ff3fb4"/>
-   </g>
-   <g><rect x="8" y="204" width="184" height="88" fill="#ffe94a"/><rect x="8" y="204" width="184" height="88" fill="url(#dots)"/>
-    <path d="M100 214l10 22 22-12-8 22 26 2-22 14 16 18-26-6-4 24-14-20-18 16 2-24-26 4 18-16-20-14 26-4-8-22 22 12z" fill="#ff3fb4" stroke="#07060f" stroke-width="2"/>
-    <text x="100" y="257" text-anchor="middle" font-family="Dela Gothic One,Impact,sans-serif" font-size="20" fill="#fff" stroke="#07060f" stroke-width="1.2" paint-order="stroke">¡ZAS!</text>
-    <rect x="16" y="270" width="40" height="14" fill="#fff" stroke="#07060f" stroke-width="1"/><rect x="20" y="275" width="30" height="2.2" fill="#07060f"/>
-   </g>
-  </symbol>
  </defs>
 </svg>
 
@@ -290,13 +277,13 @@ footer a{color:var(--ink)}
    <p class="note"><span class="es">Funciona en el navegador del celular, la tablet y la compu. Sin cuenta.</span><span class="en">Runs in the browser on your phone, tablet and computer. No account needed.</span></p>
   </div>
 
-  <div class="phone" aria-hidden="true">
-   <div class="screen">
-    <div class="bar"><span>‹ <span class="es">Biblioteca</span><span class="en">Library</span></span><b>14 / 32</b></div>
-    <div class="view v-panels on"><div class="pz"><svg viewBox="0 0 200 300" class="hz"><use href="#pg"/></svg><i class="hl"></i></div></div>
-    <div class="foot"><span>1</span><span>2</span><span class="on"><span class="es">Viñetas</span><span class="en">Panels</span></span><span>Scroll</span></div>
-   </div>
-  </div>
+  <figure class="heroart">
+   <span class="sticker"><span class="es">Clásico incluido</span><span class="en">Classic included</span></span>
+   <img src="img/pd/samson.webp" width="960" height="905" fetchpriority="high" decoding="async"
+    alt="Un gigante rubio destroza un robot rojo sobre una ciudad, portada de Fantastic Comics #3 (1940)"
+    data-alt-en="A blond giant smashes a red robot above a city, cover of Fantastic Comics #3 (1940)">
+   <figcaption>Fantastic Comics #3 · 1940</figcaption>
+  </figure>
  </div>
 </section>
 
@@ -308,6 +295,19 @@ footer a{color:var(--ink)}
   <span class="es">Funciona sin conexión</span><span class="en">Works offline</span>
  </div>
 </div>
+
+<section class="s" id="clasicos" style="padding-bottom:30px">
+ <div class="wrap">
+  <div class="eyebrow"><span class="es">Clásicos para empezar</span><span class="en">Classics to start with</span> <span class="kana">クラシック</span></div>
+  <h2><span class="es">Lee tus PDF, CBZ y CBR. Incluye clásicos pulp para empezar.</span><span class="en">Read your PDF, CBZ and CBR files. Classic pulp comics included to get you started.</span></h2>
+  <div class="gal">
+   <figure><img src="img/pd/stardust-p49.webp" width="700" height="916" loading="lazy" decoding="async" alt="Stardust rescata a una mujer en el espacio, página de 1940" data-alt-en="Stardust rescues a woman in space, a page from 1940"><figcaption>Fantastic Comics #12<span>Stardust, Fletcher Hanks · 1940</span></figcaption></figure>
+   <figure><img src="img/pd/blackout.webp" width="600" height="850" loading="lazy" decoding="async" alt="Portada interior de The Blackout, misterio de asesinato de 1942" data-alt-en="Splash page of The Blackout, a 1942 murder mystery"><figcaption>Crime Does Not Pay #22<span>The Blackout · 1942</span></figcaption></figure>
+   <figure><img src="img/pd/tunes-of-doom.webp" width="600" height="884" loading="lazy" decoding="async" alt="Tunes of Doom: un pianista loco y tres mujeres aterradas, 1942" data-alt-en="Tunes of Doom: a mad pianist and three terrified women, 1942"><figcaption>Crime Does Not Pay #22<span>Tunes of Doom · 1942</span></figcaption></figure>
+  </div>
+  <p class="pdnote"><span class="es">Clásicos de dominio público (EE.UU.), 1940–1942.</span><span class="en">Public-domain classics (US), 1940–1942.</span></p>
+ </div>
+</section>
 
 <section class="s" id="modos">
  <div class="wrap modes">
@@ -329,11 +329,11 @@ footer a{color:var(--ink)}
   </div>
   <div class="phone" aria-hidden="true">
    <div class="screen" id="demo">
-    <div class="bar"><span>‹ <span class="es">Biblioteca</span><span class="en">Library</span></span><b id="demoPg">14 / 32</b></div>
-    <div class="view v-page" data-v="page"><svg viewBox="0 0 200 300"><use href="#pg"/></svg></div>
-    <div class="view v-spread" data-v="spread"><svg viewBox="0 0 200 300"><use href="#pg"/></svg><svg viewBox="0 0 200 300" style="transform:scaleX(-1)"><use href="#pg"/></svg></div>
-    <div class="view v-panels on" data-v="panels"><div class="pz"><svg viewBox="0 0 200 300" class="hz"><use href="#pg"/></svg><i class="hl"></i></div></div>
-    <div class="view v-scroll" data-v="scroll"><div class="strip"><svg viewBox="0 0 200 300"><use href="#pg"/></svg><svg viewBox="0 0 200 300"><use href="#pg"/></svg><svg viewBox="0 0 200 300"><use href="#pg"/></svg><svg viewBox="0 0 200 300"><use href="#pg"/></svg></div></div>
+    <div class="bar"><span>‹ <span class="es">Biblioteca</span><span class="en">Library</span></span><b id="demoPg">52 / 68</b></div>
+    <div class="view v-page" data-v="page"><img src="img/pd/stardust-p52.webp" width="800" height="1045" loading="lazy" alt=""></div>
+    <div class="view v-spread" data-v="spread"><img src="img/pd/stardust-p52.webp" width="800" height="1045" loading="lazy" alt=""><img src="img/pd/stardust-p49.webp" width="700" height="916" loading="lazy" alt=""></div>
+    <div class="view v-panels on" data-v="panels"><div class="pz"><svg viewBox="0 0 1225 1600" class="hz"><image href="img/pd/stardust-p52.webp" width="1225" height="1600"/></svg><i class="hl"></i></div></div>
+    <div class="view v-scroll" data-v="scroll"><div class="strip"><img src="img/pd/stardust-p52.webp" width="800" height="1045" loading="lazy" alt=""><img src="img/pd/stardust-p49.webp" width="700" height="916" loading="lazy" alt=""><img src="img/pd/blackout.webp" width="600" height="850" loading="lazy" alt=""><img src="img/pd/tunes-of-doom.webp" width="600" height="884" loading="lazy" alt=""><img src="img/pd/stardust-p52.webp" width="800" height="1045" loading="lazy" alt=""><img src="img/pd/stardust-p49.webp" width="700" height="916" loading="lazy" alt=""><img src="img/pd/blackout.webp" width="600" height="850" loading="lazy" alt=""><img src="img/pd/tunes-of-doom.webp" width="600" height="884" loading="lazy" alt=""></div></div>
     <div class="foot" id="demoFoot"><span data-f="page">1</span><span data-f="spread">2</span><span data-f="panels" class="on"><span class="es">Viñetas</span><span class="en">Panels</span></span><span data-f="scroll">Scroll</span></div>
    </div>
   </div>
@@ -516,6 +516,7 @@ footer a{color:var(--ink)}
   var d=document.querySelector('meta[name=description]'); if(d) d.content=T[l].desc;
   document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.lang===l?'true':'false')});
   document.querySelectorAll('.wl input[type=email]').forEach(function(i){i.placeholder=T[l].ph});
+  document.querySelectorAll('img[data-alt-en]').forEach(function(im){if(!im.dataset.altEs)im.dataset.altEs=im.alt;im.alt=l==='en'?im.dataset.altEn:im.dataset.altEs});
   if(save){try{localStorage.setItem('pulp.lang',l)}catch(e){}}
  }
  document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.lang,true)})});
@@ -553,11 +554,11 @@ footer a{color:var(--ink)}
  setLang(pick(),false);
 
  // panel-by-panel demo: zoom the invented page panel to panel
- var P=[[8,8,184,92],[8,106,88,92],[104,106,88,92],[8,204,184,88]], pi=0;
+ var PW=1225,PH=1600,P=[[65,15,1095,920],[65,958,495,557],[580,958,580,332],[580,1300,580,215]], pi=0;
  function fit(svg,i){
   var p=P[i], box=svg.parentNode, W=box.clientWidth, H=box.clientHeight;
   if(!W) return;
-  var u=Math.min(W/200,H/300), ox=(W-200*u)/2, oy=(H-300*u)/2;
+  var u=Math.min(W/PW,H/PH), ox=(W-PW*u)/2, oy=(H-PH*u)/2;
   var s=Math.min(W*.94/(p[2]*u),H*.94/(p[3]*u));
   var cx=ox+(p[0]+p[2]/2)*u, cy=oy+(p[1]+p[3]/2)*u, tx=W/2-cx*s, ty=H/2-cy*s;
   svg.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
@@ -567,11 +568,11 @@ footer a{color:var(--ink)}
  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  function tick(){document.querySelectorAll('svg.hz').forEach(function(s){fit(s,pi)});}
  tick(); addEventListener('resize',tick);
- if(!reduce) setInterval(function(){pi=(pi+1)%P.length;tick()},2000);
+ if(!reduce) setInterval(function(){pi=(pi+1)%P.length;tick()},2200);
 
  // reading-mode tabs
  var tabs=[].slice.call(document.querySelectorAll('.tabs [role=tab]'));
- var pages={page:'14 / 32',spread:'14-15 / 32',panels:'14 / 32',scroll:'14 / 32'};
+ var pages={page:'52 / 68',spread:'52-53 / 68',panels:'52 / 68',scroll:'52 / 68'};
  function show(m){
   tabs.forEach(function(t){var on=t.dataset.m===m;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1});
   document.querySelectorAll('#mdesc [data-d]').forEach(function(d){d.hidden=d.dataset.d!==m});
