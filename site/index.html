@@ -161,6 +161,9 @@ h2{font:400 clamp(30px,4.2vw,48px)/1.08 "Dela Gothic One","Hanken Grotesk",sans-
 
 /* features */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.whileh{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:28px;margin-bottom:20px}
+.whileh h3{font:400 26px/1.1 "Dela Gothic One","Hanken Grotesk",sans-serif;margin:0;color:var(--cy);text-shadow:0 0 14px #3ef3ff55}
+.whileh p{margin:0;color:#c3cbea}
 .grid.three{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
 .f{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 22px 22px;transition:border-color .2s,transform .2s}
 .f:hover{border-color:#3ef3ff88;transform:translateY(-2px)}
@@ -352,7 +355,11 @@ footer a{color:var(--ink)}
    </div>
   </div>
  </div>
- <div class="wrap" style="margin-top:56px">
+ <div class="wrap" style="margin-top:64px">
+  <div class="whileh">
+   <h3><span class="es">Y mientras lees…</span><span class="en">And while you read…</span></h3>
+   <p><span class="es">Herramientas dentro del lector que funcionan en cualquiera de los cuatro modos.</span><span class="en">Tools inside the reader that work in any of the four modes.</span></p>
+  </div>
   <div class="grid three">
    <article class="f">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 10.5h5M10.5 8v5"/></svg>
@@ -362,7 +369,7 @@ footer a{color:var(--ink)}
    <article class="f">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="11" height="15" rx="1.5"/><path d="M7 3h11.5A1.5 1.5 0 0 1 20 4.5V18"/><path d="M16 12h5m-2-2 2 2-2 2"/></svg>
     <h3><span class="es">Maratón de lectura</span><span class="en">Binge reading</span></h3>
-    <p><span class="es">Tus números se agrupan en series solos. Cuando terminas uno, Pulp Reader te ofrece el siguiente.</span><span class="en">Your issues group into series on their own. When you finish one, Pulp Reader offers you the next.</span></p>
+    <p><span class="es">Cuando terminas un número, Pulp Reader te ofrece el siguiente de la serie o de tu lista, sin salir del lector.</span><span class="en">When you finish an issue, Pulp Reader offers the next one in the series or your list, without leaving the reader.</span></p>
    </article>
    <article class="f">
     <span class="badge"><span class="es">Pronto</span><span class="en">Soon</span></span>
