@@ -522,6 +522,7 @@ footer a{color:var(--ink)}
   document.querySelectorAll('.wl input[type=email]').forEach(function(i){i.placeholder=T[l].ph});
   document.querySelectorAll('img[data-alt-en]').forEach(function(im){if(!im.dataset.altEs)im.dataset.altEs=im.alt;im.alt=l==='en'?im.dataset.altEn:im.dataset.altEs});
   if(save){try{localStorage.setItem('pulp.lang',l)}catch(e){}}
+  document.querySelectorAll('a[href^="https://app.pulpreader.com/"]').forEach(function(a){a.href='https://app.pulpreader.com/?lang='+l});
  }
  document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.lang,true)})});
 
