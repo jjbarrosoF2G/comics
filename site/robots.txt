@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pulpreader.com/sitemap.xml
