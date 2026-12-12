@@ -1,1 +1,1 @@
-{"name":"Panel Reader","short_name":"Panel Reader","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#000000","theme_color":"#000000","icons":[{"src":"icon.png","sizes":"180x180","type":"image/png","purpose":"any"}]}
+{"name":"Glyph","short_name":"Glyph","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#07060f","theme_color":"#07060f","icons":[{"src":"icon.png","sizes":"180x180","type":"image/png","purpose":"any"}]}
