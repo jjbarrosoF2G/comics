@@ -81,7 +81,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .floor{position:absolute;left:-25%;right:-25%;bottom:-2px;height:46%;z-index:-1;background-image:linear-gradient(#ff3fb466 1.5px,transparent 1.5px),linear-gradient(90deg,#ff3fb466 1.5px,transparent 1.5px);background-size:64px 46px;transform:perspective(420px) rotateX(62deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%);animation:run 2.2s linear infinite}
 @keyframes run{to{background-position:0 46px}}
 .hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
-@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:44px}.heroart{max-width:520px}}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:44px}}
 .kicker{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--cy);border:1px solid #3ef3ff55;border-radius:99px;padding:6px 14px 6px 10px;background:#3ef3ff0d}
 .kicker i{width:8px;height:8px;border-radius:50%;background:var(--yl);box-shadow:0 0 10px var(--yl);animation:blink 1.6s steps(2) infinite}
 @keyframes blink{50%{opacity:.25}}
@@ -128,9 +128,14 @@ h1 u{text-decoration:none;color:var(--cy);text-shadow:0 0 24px #3ef3ff88}
 @keyframes scrollv{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 
 /* hero art */
-.heroart{position:relative;margin:0;justify-self:center;width:100%;max-width:560px;transform:rotate(2deg)}
-.heroart img{display:block;width:100%;height:auto;border-radius:6px;border:2px solid var(--cy);box-shadow:0 0 0 6px #07060f,0 0 0 8px #ff3fb488,0 0 50px #3ef3ff44,0 0 110px #ff3fb433,0 40px 80px #000c}
-.heroart figcaption{margin-top:16px;font-size:13px;color:var(--mut);text-align:right;transform:rotate(-2deg)}
+.fan{position:relative;justify-self:center;width:min(330px,70vw);aspect-ratio:2/3;margin:10px 70px 30px}
+.fan img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px;box-shadow:0 30px 60px #000c;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.fan .f1{border:2px solid var(--cy);box-shadow:0 0 0 5px #07060f,0 0 40px #3ef3ff44,0 0 100px #ff3fb433,0 30px 70px #000d;transform:rotate(2deg)}
+.fan .f2{transform:translate(-24%,4%) rotate(-9deg) scale(.88);filter:brightness(.8)}
+.fan .f3{transform:translate(24%,6%) rotate(9deg) scale(.86);filter:brightness(.75)}
+.fan:hover .f2{transform:translate(-30%,2%) rotate(-12deg) scale(.88)}
+.fan:hover .f3{transform:translate(30%,4%) rotate(12deg) scale(.86)}
+@media (max-width:900px){.fan{width:min(260px,58vw);margin:30px auto 20px}}
 /* strip */
 .formats{border-block:1px solid var(--line);background:var(--bg2)}
 .formats .wrap{display:flex;flex-wrap:wrap;gap:12px 34px;justify-content:center;padding:20px 22px;font-weight:700;color:var(--mut)}
@@ -183,7 +188,7 @@ h2{font:400 clamp(30px,4.2vw,48px)/1.08 "Dela Gothic One","Hanken Grotesk",sans-
 .story .wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;align-items:center}
 @media (max-width:860px){.story .wrap{grid-template-columns:1fr}}
 .cover{aspect-ratio:2/3;max-width:330px;width:100%;justify-self:center;transform:rotate(-3deg);box-shadow:0 30px 60px #000c,0 0 50px #ff3fb433;border-radius:4px;overflow:hidden}
-.cover svg{display:block;width:100%;height:100%}
+.cover img{display:block;width:100%;height:100%;object-fit:cover}
 .story p{color:#c3cbea}
 .story .big{font-size:20px;color:#fff}
 .def{display:flex;gap:16px;align-items:baseline;margin-top:22px;padding:16px 18px;border-left:3px solid var(--pk);background:#ff3fb40f;border-radius:0 12px 12px 0}
@@ -213,8 +218,6 @@ footer a{color:var(--ink)}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
  <defs>
   <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="#07060f" opacity=".28"/></pattern>
-  <pattern id="dotsW" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1" fill="#fff" opacity=".35"/></pattern>
   <symbol id="balloon" viewBox="8 12 84 78">
    <path transform="translate(-2.2 0)" d="M50 18C71 18 86 30 86 45C86 60 71 71 52 71L32 85L37 69C22 65 14 56 14 45C14 30 29 18 50 18Z" fill="none" stroke="#ff3fb4" stroke-width="3.5" stroke-linejoin="round" filter="url(#glow)" opacity=".95"/>
    <path transform="translate(2.2 0)" d="M50 18C71 18 86 30 86 45C86 60 71 71 52 71L32 85L37 69C22 65 14 56 14 45C14 30 29 18 50 18Z" fill="none" stroke="#3ef3ff" stroke-width="3.5" stroke-linejoin="round" filter="url(#glow)" opacity=".95"/>
@@ -267,12 +270,11 @@ footer a{color:var(--ink)}
    <p class="note"><span class="es">Funciona en el navegador del celular, la tablet y la compu. Sin cuenta.</span><span class="en">Runs in the browser on your phone, tablet and computer. No account needed.</span></p>
   </div>
 
-  <figure class="heroart">
-   <img src="img/pd/samson-cover.webp" width="900" height="1030" fetchpriority="high" decoding="async"
-    alt="Un gigante rubio destroza un robot rojo sobre una ciudad, portada de Fantastic Comics #3 (1940)"
-    data-alt-en="A blond giant smashes a red robot above a city, cover of Fantastic Comics #3 (1940)">
-   <figcaption>Fantastic Comics #3 (1940) · <span class="es">dominio público</span><span class="en">public domain</span></figcaption>
-  </figure>
+  <div class="fan">
+   <img class="f3" src="img/covers/c-europeo.webp" width="900" height="1350" decoding="async" alt="Portada de Pulp Reader estilo europeo: un explorador y su perro miran un dirigible sobre una ciudad costera" data-alt-en="Pulp Reader cover in European style: an explorer and his dog watch an airship over a seaside city">
+   <img class="f2" src="img/covers/b-manga.webp" width="900" height="1350" decoding="async" alt="Portada de Pulp Reader estilo manga: una chica en moto por una ciudad neón bajo la lluvia" data-alt-en="Pulp Reader cover in manga style: a girl rides a motorbike through a rainy neon city">
+   <img class="f1" src="img/covers/a-superheroes.webp" width="900" height="1350" fetchpriority="high" decoding="async" alt="Portada de Pulp Reader estilo superhéroes: una heroína con guanteletes de energía salta entre rascacielos" data-alt-en="Pulp Reader superhero cover: a heroine with energy gauntlets leaps between skyscrapers">
+  </div>
  </div>
 </section>
 
@@ -306,10 +308,10 @@ footer a{color:var(--ink)}
   <div class="phone" aria-hidden="true">
    <div class="screen" id="demo">
     <div class="bar"><span>‹ <span class="es">Biblioteca</span><span class="en">Library</span></span><b id="demoPg">52 / 68</b></div>
-    <div class="view v-page" data-v="page"><img src="img/pd/stardust-p52.webp" width="800" height="1045" loading="lazy" alt=""></div>
-    <div class="view v-spread" data-v="spread"><img src="img/pd/stardust-p52.webp" width="800" height="1045" loading="lazy" alt=""><img src="img/pd/stardust-p49.webp" width="700" height="916" loading="lazy" alt=""></div>
-    <div class="view v-panels on" data-v="panels"><div class="pz"><svg viewBox="0 0 1225 1600" class="hz"><image href="img/pd/stardust-p52.webp" width="1225" height="1600"/></svg><i class="hl"></i></div></div>
-    <div class="view v-scroll" data-v="scroll"><div class="strip"><img src="img/pd/stardust-p52.webp" width="800" height="1045" loading="lazy" alt=""><img src="img/pd/stardust-p49.webp" width="700" height="916" loading="lazy" alt=""><img src="img/pd/blackout.webp" width="600" height="850" loading="lazy" alt=""><img src="img/pd/tunes-of-doom.webp" width="600" height="884" loading="lazy" alt=""><img src="img/pd/stardust-p52.webp" width="800" height="1045" loading="lazy" alt=""><img src="img/pd/stardust-p49.webp" width="700" height="916" loading="lazy" alt=""><img src="img/pd/blackout.webp" width="600" height="850" loading="lazy" alt=""><img src="img/pd/tunes-of-doom.webp" width="600" height="884" loading="lazy" alt=""></div></div>
+    <div class="view v-page" data-v="page"><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""></div>
+    <div class="view v-spread" data-v="spread"><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""></div>
+    <div class="view v-panels on" data-v="panels"><div class="pz"><svg viewBox="0 0 1000 1500" class="hz"><image href="img/covers/g-pagina-heroes.webp" width="1000" height="1500"/></svg><i class="hl"></i></div></div>
+    <div class="view v-scroll" data-v="scroll"><div class="strip"><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""></div></div>
     <div class="foot" id="demoFoot"><span data-f="page">1</span><span data-f="spread">2</span><span data-f="panels" class="on"><span class="es">Viñetas</span><span class="en">Panels</span></span><span data-f="scroll">∞</span></div>
    </div>
   </div>
@@ -398,21 +400,7 @@ footer a{color:var(--ink)}
 
 <section class="s story" id="por-que-pulp">
  <div class="wrap">
-  <div class="cover" aria-hidden="true">
-   <svg viewBox="0 0 200 300">
-    <rect width="200" height="300" fill="#1b1450"/>
-    <rect width="200" height="300" fill="url(#dotsW)" opacity=".25"/>
-    <circle cx="140" cy="120" r="70" fill="#ff3fb4" opacity=".9"/>
-    <path d="M0 300V210l30-20 20 30 40-60 30 40 30-30 50 40v90z" fill="#07060f"/>
-    <path d="M86 300l14-110 10 0 14 110z" fill="#3ef3ff" opacity=".18"/>
-    <rect x="0" y="0" width="200" height="60" fill="#ffe94a"/>
-    <text x="14" y="46" font-family="Dela Gothic One,Impact,sans-serif" font-size="40" fill="#07060f">PULP</text>
-    <text x="186" y="22" text-anchor="end" font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="9" fill="#07060f">10¢</text>
-    <text x="186" y="46" text-anchor="end" font-family="Dela Gothic One,sans-serif" font-size="9" fill="#ff3fb4">リーダー</text>
-    <text x="14" y="84" font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="11" letter-spacing="2" fill="#3ef3ff">THRILLING TALES</text>
-    <g transform="translate(58 176) scale(.9)"><svg x="0" y="0" width="84" height="78" viewBox="8 12 84 78"><use href="#balloon"/></svg></g>
-   </svg>
-  </div>
+  <div class="cover"><img src="img/covers/d-noir.webp" width="900" height="1350" loading="lazy" decoding="async" alt="Portada de Pulp Reader estilo pulp noir: un justiciero enmascarado con capa y sombrero en una azotea bajo la luna llena" data-alt-en="Pulp Reader noir pulp cover: a masked, caped vigilante in a hat on a rooftop under a full moon"></div>
   <div>
    <div class="eyebrow"><span class="es">El nombre</span><span class="en">The name</span> <span class="kana">ナマエ</span></div>
    <h2><span class="es">¿Por qué Pulp?</span><span class="en">Why Pulp?</span></h2>
@@ -451,7 +439,7 @@ footer a{color:var(--ink)}
   <div>
    <p><span class="es">Contacto</span><span class="en">Contact</span>: <a href="mailto:hola@pulpreader.com">hola@pulpreader.com</a></p>
    <p id="privacidad"><span class="es">Este sitio no usa cookies ni rastreadores. Si te anotas en la lista, guardamos tu correo y tu idioma solo para avisarte de Pulp Reader. Para borrarlo, escríbenos.</span><span class="en">This site uses no cookies or trackers. If you join the waitlist, we keep your email and language only to tell you about Pulp Reader. To delete it, write to us.</span></p>
-   <p><span class="es">Imágenes de muestra: cómics de dominio público de EE.UU. (Fantastic Comics, Crime Does Not Pay, 1940–1942).</span><span class="en">Sample images: US public-domain comics (Fantastic Comics, Crime Does Not Pay, 1940–1942).</span></p>
+   <p><span class="es">Las portadas y páginas de esta página son ilustraciones originales de Pulp Reader.</span><span class="en">The covers and pages on this site are original Pulp Reader illustrations.</span></p>
    <p>© 2026 Pulp Reader. <span class="es">Pulp Reader no vende ni distribuye cómics.</span><span class="en">Pulp Reader does not sell or distribute comics.</span></p>
   </div>
  </div>
@@ -531,7 +519,7 @@ footer a{color:var(--ink)}
  setLang(pick(),false);
 
  // panel-by-panel demo: zoom the invented page panel to panel
- var PW=1225,PH=1600,P=[[65,15,1095,920],[65,958,495,557],[580,958,580,332],[580,1300,580,215]], pi=0;
+ var PW=1000,PH=1500,P=/*PANELS*/[[13,15,974,402],[13,429,572,505],[596,429,391,505],[13,946,974,540]], pi=0;
  function fit(svg,i){
   var p=P[i], box=svg.parentNode, W=box.clientWidth, H=box.clientHeight;
   if(!W) return;
