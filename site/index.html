@@ -117,7 +117,7 @@ h1 u{text-decoration:none;color:var(--cy);text-shadow:0 0 24px #3ef3ff88}
 .view{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s}
 .view.on{opacity:1}
 .view svg{display:block}
-.v-page img{width:94%;height:auto}
+.v-page img,.v-page canvas{width:94%;height:auto;aspect-ratio:2/3}
 .v-spread{gap:2px;padding:0 4px}.v-spread img{width:49.5%;height:auto}
 .v-panels .pz{position:absolute;inset:44px 0 54px;overflow:hidden}
 .v-panels .pz svg{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;transition:transform .9s cubic-bezier(.6,.05,.2,1)}
@@ -293,13 +293,13 @@ footer a{color:var(--ink)}
    <div class="eyebrow"><span class="es">Cómo se lee</span><span class="en">How it reads</span> <span class="kana">モード</span></div>
    <h2><span class="es">Cuatro formas de leer, una sola app.</span><span class="en">Four ways to read, one app.</span></h2>
    <div class="tabs" role="tablist" aria-label="Modos de lectura / Reading modes">
-    <button role="tab" id="t-page" aria-selected="false" aria-controls="mdesc" data-m="page"><span class="es">Página</span><span class="en">Page</span></button>
+    <button role="tab" id="t-page" aria-selected="false" aria-controls="mdesc" data-m="page">Single page</button>
     <button role="tab" id="t-spread" aria-selected="false" aria-controls="mdesc" data-m="spread"><span class="es">Doble página</span><span class="en">Two pages</span></button>
     <button role="tab" id="t-panels" aria-selected="true" aria-controls="mdesc" data-m="panels"><span class="es">Viñeta por viñeta</span><span class="en">Panel by panel</span></button>
     <button role="tab" id="t-scroll" aria-selected="false" aria-controls="mdesc" data-m="scroll">Infinite scroll</button>
    </div>
    <div class="mdesc" id="mdesc" role="tabpanel" aria-live="polite">
-    <div data-d="page" hidden><h3><span class="es">Página</span><span class="en">Page</span></h3><p><span class="es">Una página a la vez, y la vuelta de página se curva como papel bajo tu dedo. En el celular, las páginas dobles se parten en mitades para que nada se vea diminuto.</span><span class="en">One page at a time, with a page turn that curls like paper under your finger. On a phone, wide spreads split into halves so nothing looks tiny.</span></p></div>
+    <div data-d="page" hidden><h3>Single page</h3><p><span class="es">Una página a la vez, y la vuelta de página se curva como papel bajo tu dedo. En el celular, las páginas dobles se parten en mitades para que nada se vea diminuto.</span><span class="en">One page at a time, with a page turn that curls like paper under your finger. On a phone, wide spreads split into halves so nothing looks tiny.</span></p></div>
     <div data-d="spread" hidden><h3><span class="es">Doble página</span><span class="en">Two pages</span></h3><p><span class="es">Dos páginas lado a lado, con la portada sola, como el cómic impreso. Las splash pages se ven completas. Ideal en iPad y en la compu.</span><span class="en">Two pages side by side with the cover on its own, just like print. Splash pages stay whole. Made for iPad and desktop.</span></p></div>
     <div data-d="panels"><h3><span class="es">Viñeta por viñeta</span><span class="en">Panel by panel</span></h3><p><span class="es">Pulp Reader encuentra las viñetas y te lleva de una a otra con un toque. La mejor forma de leer un cómic en el celular.</span><span class="en">Pulp Reader finds the panels and moves you through them one tap at a time. The best way to read a comic on a phone.</span></p></div>
     <div data-d="scroll" hidden><h3>Infinite scroll</h3><p><span class="es">Desliza hacia abajo sin parar, una página tras otra y sin cortes. Ideal para iPhone y otros dispositivos de mano.</span><span class="en">Keep swiping down, page after page with no breaks. Ideal for iPhones and other handheld devices.</span></p></div>
@@ -308,7 +308,7 @@ footer a{color:var(--ink)}
   <div class="phone" aria-hidden="true">
    <div class="screen" id="demo">
     <div class="bar"><span>‹ <span class="es">Biblioteca</span><span class="en">Library</span></span><b id="demoPg">52 / 68</b></div>
-    <div class="view v-page" data-v="page"><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""></div>
+    <div class="view v-page" data-v="page"><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><canvas id="curl" hidden></canvas></div>
     <div class="view v-spread" data-v="spread"><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""></div>
     <div class="view v-panels on" data-v="panels"><div class="pz"><svg viewBox="0 0 1000 1500" class="hz"><image href="img/covers/g-pagina-heroes.webp" width="1000" height="1500"/></svg><i class="hl"></i></div></div>
     <div class="view v-scroll" data-v="scroll"><div class="strip"><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""></div></div>
@@ -535,6 +535,42 @@ footer a{color:var(--ink)}
  tick(); addEventListener('resize',tick);
  if(!reduce) setInterval(function(){pi=(pi+1)%P.length;tick()},2200);
 
+
+ // page-curl demo (single page)
+ var cv=document.getElementById('curl'),cx=cv.getContext&&cv.getContext('2d'),pimg=cv.previousElementSibling;
+ var srcs=['img/covers/g-pagina-heroes.webp','img/covers/h-pagina-manga.webp'],ims=[],cur=0,curlOn=false,t0=0,raf=0,loaded=0;
+ function sizeCv(){var r=pimg.getBoundingClientRect(),w=r.width||cv.getBoundingClientRect().width;if(!w)return;var d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(w*d);cv.height=Math.round(w*1.5*d)}
+ function clipHalf(poly,M,n,keepBeyond){var out=[];for(var i=0;i<poly.length;i++){var a=poly[i],b=poly[(i+1)%poly.length];var da=(a[0]-M[0])*n[0]+(a[1]-M[1])*n[1],db=(b[0]-M[0])*n[0]+(b[1]-M[1])*n[1];if(!keepBeyond){da=-da;db=-db}if(da>=0)out.push(a);if((da>=0)!==(db>=0)){var k=da/(da-db);out.push([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k])}}return out}
+ function path(poly){cx.beginPath();poly.forEach(function(q,i){i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])});cx.closePath()}
+ function frame(e){
+  var W=cv.width,H=cv.height,A=ims[cur],B=ims[1-cur];cx.clearRect(0,0,W,H);
+  if(e<=0){cx.drawImage(A,0,0,W,H);return}
+  if(e>=1){cx.drawImage(B,0,0,W,H);return}
+  var C=[W,H],D=[W-2.05*W*e,H-0.22*H*Math.sin(Math.PI*e)];
+  var M=[(C[0]+D[0])/2,(C[1]+D[1])/2],dx=C[0]-D[0],dy=C[1]-D[1],L=Math.hypot(dx,dy),n=[dx/L,dy/L];
+  var rect=[[0,0],[W,0],[W,H],[0,H]],flat=clipHalf(rect,M,n,false),lift=clipHalf(rect,M,n,true);
+  cx.drawImage(B,0,0,W,H);
+  // shadow on next page along the fold
+  cx.save();path(lift);cx.clip();var g=cx.createLinearGradient(M[0],M[1],M[0]+n[0]*W*.35,M[1]+n[1]*W*.35);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.restore();
+  if(flat.length>2){cx.save();path(flat);cx.clip();cx.drawImage(A,0,0,W,H);cx.restore()}
+  // flap: lifted part reflected across the fold, paper back
+  var flap=lift.map(function(q){var d=(q[0]-M[0])*n[0]+(q[1]-M[1])*n[1];return [q[0]-2*d*n[0],q[1]-2*d*n[1]]});
+  if(flap.length>2){
+   cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=W*.04;cx.shadowOffsetX=-W*.01;path(flap);cx.fillStyle='#e8e2d6';cx.fill();cx.restore();
+   cx.save();path(flap);cx.clip();
+   cx.globalAlpha=.16;cx.setTransform(1-2*n[0]*n[0],-2*n[0]*n[1],-2*n[0]*n[1],1-2*n[1]*n[1],2*(M[0]*n[0]+M[1]*n[1])*n[0],2*(M[0]*n[0]+M[1]*n[1])*n[1]);cx.drawImage(A,0,0,W,H);cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;
+   var g2=cx.createLinearGradient(M[0],M[1],M[0]-n[0]*W*.4,M[1]-n[1]*W*.4);g2.addColorStop(0,'rgba(0,0,0,.28)');g2.addColorStop(.25,'rgba(255,255,255,.18)');g2.addColorStop(1,'rgba(0,0,0,.08)');cx.fillStyle=g2;cx.fillRect(0,0,W,H);cx.restore();
+  }
+ }
+ var TURN=1300,HOLD=1700;
+ function loop(ts){if(!curlOn)return;if(!t0)t0=ts;var t=ts-t0;
+  if(t<HOLD)frame(0);else if(t<HOLD+TURN){var x=(t-HOLD)/TURN;frame(x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2)}
+  else{cur=1-cur;t0=ts;frame(0);var pg=document.getElementById('demoPg');pg.textContent=cur?'53 / 68':'52 / 68'}
+  raf=requestAnimationFrame(loop)}
+ function curl(on){curlOn=on&&!reduce&&loaded===2&&!!cx;cancelAnimationFrame(raf);if(!curlOn)return;sizeCv();cv.hidden=false;pimg.hidden=true;t0=0;raf=requestAnimationFrame(loop)}
+ if(cx&&!reduce) srcs.forEach(function(u,i){var im=new Image();im.onload=function(){loaded++;if(loaded===2&&curMode==='page')curl(true)};im.src=u;ims[i]=im});
+ addEventListener('resize',function(){if(curlOn)sizeCv()});
+ var curMode='panels';
  // reading-mode tabs
  var tabs=[].slice.call(document.querySelectorAll('.tabs [role=tab]'));
  var pages={page:'52 / 68',spread:'52-53 / 68',panels:'52 / 68',scroll:'52 / 68'};
@@ -545,6 +581,7 @@ footer a{color:var(--ink)}
   document.querySelectorAll('#demoFoot [data-f]').forEach(function(s){s.classList.toggle('on',s.dataset.f===m)});
   document.getElementById('demoPg').textContent=pages[m];
   if(m==='panels') tick();
+  curMode=m; if(m==='page'){cur=0} curl(m==='page');
  }
  tabs.forEach(function(t,i){
   t.addEventListener('click',function(){show(t.dataset.m)});
