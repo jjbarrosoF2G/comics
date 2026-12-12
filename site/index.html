@@ -519,9 +519,11 @@ footer a{color:var(--ink)}
  setLang(pick(),false);
 
  // panel-by-panel demo: zoom the invented page panel to panel
- var PW=1000,PH=1500,P=/*PANELS*/[[13,15,974,402],[13,429,572,505],[596,429,391,505],[13,946,974,540]], pi=0;
+ var PW=1000,PH=1500,PGS=['img/covers/g-pagina-heroes.webp','img/covers/h-pagina-manga.webp'],
+  // [page,x,y,w,h]; the manga page reads right to left
+  P=[[0,13,15,974,402],[0,13,429,572,505],[0,596,429,391,505],[0,13,946,974,540],[1,10,12,980,454],[1,680,482,310,363],[1,363,482,305,363],[1,10,482,342,363],[1,10,860,980,626]], pi=0, ppg=0;
  function fit(svg,i){
-  var p=P[i], box=svg.parentNode, W=box.clientWidth, H=box.clientHeight;
+  var p=P[i].slice(1), box=svg.parentNode, W=box.clientWidth, H=box.clientHeight;
   if(!W) return;
   var u=Math.min(W/PW,H/PH), ox=(W-PW*u)/2, oy=(H-PH*u)/2;
   var s=Math.min(W*.94/(p[2]*u),H*.94/(p[3]*u));
@@ -533,7 +535,18 @@ footer a{color:var(--ink)}
  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  function tick(){document.querySelectorAll('svg.hz').forEach(function(s){fit(s,pi)});}
  tick(); addEventListener('resize',tick);
- if(!reduce) setInterval(function(){pi=(pi+1)%P.length;tick()},2200);
+ function nextPanel(){
+  var n=(pi+1)%P.length, pg=P[n][0];
+  if(pg===ppg){pi=n;tick();return}
+  var svg=document.querySelector('svg.hz'),hl=document.querySelector('.v-panels .hl');
+  svg.style.transition=hl.style.transition='opacity .35s';svg.style.opacity=hl.style.opacity=0;
+  setTimeout(function(){
+   ppg=pg;pi=n;svg.querySelector('image').setAttribute('href',PGS[pg]);tick();
+   if(curMode==='panels')document.getElementById('demoPg').textContent=pg?'53 / 68':'52 / 68';
+   setTimeout(function(){svg.style.opacity=hl.style.opacity=1;setTimeout(function(){svg.style.transition=hl.style.transition=''},400)},60);
+  },380);
+ }
+ if(!reduce) setInterval(nextPanel,2200);
 
 
  // page-curl demo (single page)
@@ -582,6 +595,7 @@ footer a{color:var(--ink)}
   document.getElementById('demoPg').textContent=pages[m];
   if(m==='panels') tick();
   curMode=m; if(m==='page'){cur=0} curl(m==='page');
+  if(m==='panels') document.getElementById('demoPg').textContent=ppg?'53 / 68':'52 / 68';
  }
  tabs.forEach(function(t,i){
   t.addEventListener('click',function(){show(t.dataset.m)});
