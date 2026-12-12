@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pulp Reader · El lector de cómics para coleccionistas y creadores</title>
-<meta name="description" content="Pulp Reader es el lector de cómics para coleccionistas y creadores. Lee tus PDF, CBZ y CBR sin DRM: página, doble página, viñeta por viñeta o scroll libre. En español primero.">
+<meta name="description" content="Pulp Reader es el lector de cómics para coleccionistas y creadores. Lee tus PDF, CBZ y CBR sin DRM: página, doble página, viñeta por viñeta o infinite scroll. En español primero.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://npcrivtstidaxcthffxd.supabase.co; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#07060f">
@@ -23,7 +23,7 @@
 <meta property="og:site_name" content="Pulp Reader">
 <meta property="og:url" content="https://pulpreader.com/">
 <meta property="og:title" content="Pulp Reader · El lector de cómics para coleccionistas y creadores">
-<meta property="og:description" content="Lee tus PDF, CBZ y CBR sin DRM: página, doble página, viñeta por viñeta o scroll libre. Prueba la beta.">
+<meta property="og:description" content="Lee tus PDF, CBZ y CBR sin DRM: página, doble página, viñeta por viñeta o infinite scroll. Prueba la beta.">
 <meta property="og:image" content="https://pulpreader.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -131,16 +131,6 @@ h1 u{text-decoration:none;color:var(--cy);text-shadow:0 0 24px #3ef3ff88}
 .heroart{position:relative;margin:0;justify-self:center;width:100%;max-width:560px;transform:rotate(2deg)}
 .heroart img{display:block;width:100%;height:auto;border-radius:6px;border:2px solid var(--cy);box-shadow:0 0 0 6px #07060f,0 0 0 8px #ff3fb488,0 0 50px #3ef3ff44,0 0 110px #ff3fb433,0 40px 80px #000c}
 .heroart figcaption{margin-top:16px;font-size:13px;color:var(--mut);text-align:right;transform:rotate(-2deg)}
-.sticker{position:absolute;z-index:2;left:-18px;top:-16px;transform:rotate(-8deg);font:400 15px/1 "Dela Gothic One",sans-serif;background:var(--yl);color:var(--bg);padding:10px 14px;border-radius:10px;box-shadow:0 0 0 3px var(--bg),0 0 22px #ffe94a88}
-/* gallery */
-.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:10px}
-@media (max-width:760px){.gal{grid-template-columns:repeat(3,72%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}.gal figure{scroll-snap-align:start}}
-.gal figure{margin:0}
-.gal img{display:block;width:100%;height:auto;aspect-ratio:600/870;object-fit:cover;object-position:top;border-radius:4px;border:1px solid #3ef3ff66;box-shadow:0 0 24px #3ef3ff22,0 20px 40px #000a;transition:transform .25s,box-shadow .25s}
-.gal figure:hover img{transform:translateY(-4px) rotate(-1deg);box-shadow:0 0 30px #ff3fb455,0 24px 44px #000c}
-.gal figcaption{margin-top:12px;font-weight:700;font-size:15px}
-.gal figcaption span{display:block;font-weight:500;color:var(--mut);font-size:14px}
-.pdnote{margin-top:22px;font-size:14px;color:var(--mut)}
 /* strip */
 .formats{border-block:1px solid var(--line);background:var(--bg2)}
 .formats .wrap{display:flex;flex-wrap:wrap;gap:12px 34px;justify-content:center;padding:20px 22px;font-weight:700;color:var(--mut)}
@@ -267,8 +257,8 @@ footer a{color:var(--ink)}
     <span class="en">The comic reader for <b>collectors</b> and <u>creators</u>.</span>
    </h1>
    <p class="lede">
-    <span class="es">Lee tus propios PDF, CBZ y CBR sin DRM, como se merecen: página por página, a doble página, viñeta por viñeta o en scroll libre. Hecho en español primero. Tu biblioteca vive en tu dispositivo.</span>
-    <span class="en">Read your own DRM-free PDF, CBZ and CBR files the way they deserve: page by page, as two-page spreads, panel by panel or in free vertical scroll. Built Spanish-first. Your library lives on your device.</span>
+    <span class="es">Lee tus propios PDF, CBZ y CBR sin DRM, como se merecen: página por página, a doble página, viñeta por viñeta o en infinite scroll. Hecho en español primero. Tu biblioteca vive en tu dispositivo.</span>
+    <span class="en">Read your own DRM-free PDF, CBZ and CBR files the way they deserve: page by page, as two-page spreads, panel by panel or in infinite scroll. Built Spanish-first. Your library lives on your device.</span>
    </p>
    <div class="ctas">
     <a class="btn" href="https://app.pulpreader.com/"><span class="es">Prueba la beta gratis</span><span class="en">Try the free beta</span> <span aria-hidden="true">→</span></a>
@@ -278,11 +268,10 @@ footer a{color:var(--ink)}
   </div>
 
   <figure class="heroart">
-   <span class="sticker"><span class="es">Clásico incluido</span><span class="en">Classic included</span></span>
    <img src="img/pd/samson-cover.webp" width="900" height="1030" fetchpriority="high" decoding="async"
     alt="Un gigante rubio destroza un robot rojo sobre una ciudad, portada de Fantastic Comics #3 (1940)"
     data-alt-en="A blond giant smashes a red robot above a city, cover of Fantastic Comics #3 (1940)">
-   <figcaption>Fantastic Comics #3 · 1940</figcaption>
+   <figcaption>Fantastic Comics #3 (1940) · <span class="es">dominio público</span><span class="en">public domain</span></figcaption>
   </figure>
  </div>
 </section>
@@ -296,19 +285,6 @@ footer a{color:var(--ink)}
  </div>
 </div>
 
-<section class="s" id="clasicos" style="padding-bottom:30px">
- <div class="wrap">
-  <div class="eyebrow"><span class="es">Clásicos para empezar</span><span class="en">Classics to start with</span> <span class="kana">クラシック</span></div>
-  <h2><span class="es">Lee tus PDF, CBZ y CBR. Incluye clásicos pulp para empezar.</span><span class="en">Read your PDF, CBZ and CBR files. Classic pulp comics included to get you started.</span></h2>
-  <div class="gal">
-   <figure><img src="img/pd/stardust-p49.webp" width="700" height="916" loading="lazy" decoding="async" alt="Stardust rescata a una mujer en el espacio, página de 1940" data-alt-en="Stardust rescues a woman in space, a page from 1940"><figcaption>Fantastic Comics #12<span>Stardust, Fletcher Hanks · 1940</span></figcaption></figure>
-   <figure><img src="img/pd/blackout.webp" width="600" height="850" loading="lazy" decoding="async" alt="Portada interior de The Blackout, misterio de asesinato de 1942" data-alt-en="Splash page of The Blackout, a 1942 murder mystery"><figcaption>Crime Does Not Pay #22<span>The Blackout · 1942</span></figcaption></figure>
-   <figure><img src="img/pd/tunes-of-doom.webp" width="600" height="884" loading="lazy" decoding="async" alt="Tunes of Doom: un pianista loco y tres mujeres aterradas, 1942" data-alt-en="Tunes of Doom: a mad pianist and three terrified women, 1942"><figcaption>Crime Does Not Pay #22<span>Tunes of Doom · 1942</span></figcaption></figure>
-  </div>
-  <p class="pdnote"><span class="es">Clásicos de dominio público (EE.UU.), 1940–1942.</span><span class="en">Public-domain classics (US), 1940–1942.</span></p>
- </div>
-</section>
-
 <section class="s" id="modos">
  <div class="wrap modes">
   <div>
@@ -318,13 +294,13 @@ footer a{color:var(--ink)}
     <button role="tab" id="t-page" aria-selected="false" aria-controls="mdesc" data-m="page"><span class="es">Página</span><span class="en">Page</span></button>
     <button role="tab" id="t-spread" aria-selected="false" aria-controls="mdesc" data-m="spread"><span class="es">Doble página</span><span class="en">Two pages</span></button>
     <button role="tab" id="t-panels" aria-selected="true" aria-controls="mdesc" data-m="panels"><span class="es">Viñeta por viñeta</span><span class="en">Panel by panel</span></button>
-    <button role="tab" id="t-scroll" aria-selected="false" aria-controls="mdesc" data-m="scroll">Scroll</button>
+    <button role="tab" id="t-scroll" aria-selected="false" aria-controls="mdesc" data-m="scroll">Infinite scroll</button>
    </div>
    <div class="mdesc" id="mdesc" role="tabpanel" aria-live="polite">
     <div data-d="page" hidden><h3><span class="es">Página</span><span class="en">Page</span></h3><p><span class="es">Una página a la vez, y la vuelta de página se curva como papel bajo tu dedo. En el celular, las páginas dobles se parten en mitades para que nada se vea diminuto.</span><span class="en">One page at a time, with a page turn that curls like paper under your finger. On a phone, wide spreads split into halves so nothing looks tiny.</span></p></div>
     <div data-d="spread" hidden><h3><span class="es">Doble página</span><span class="en">Two pages</span></h3><p><span class="es">Dos páginas lado a lado, con la portada sola, como el cómic impreso. Las splash pages se ven completas. Ideal en iPad y en la compu.</span><span class="en">Two pages side by side with the cover on its own, just like print. Splash pages stay whole. Made for iPad and desktop.</span></p></div>
     <div data-d="panels"><h3><span class="es">Viñeta por viñeta</span><span class="en">Panel by panel</span></h3><p><span class="es">Pulp Reader encuentra las viñetas y te lleva de una a otra con un toque. La mejor forma de leer un cómic en el celular.</span><span class="en">Pulp Reader finds the panels and moves you through them one tap at a time. The best way to read a comic on a phone.</span></p></div>
-    <div data-d="scroll" hidden><h3>Scroll</h3><p><span class="es">Scroll vertical libre: una página tras otra, sin cortes, como un webtoon. Los espacios entre páginas se funden con los bordes.</span><span class="en">Free vertical scroll: page after page with no breaks, like a webtoon. The gaps between pages blend into the page edges.</span></p></div>
+    <div data-d="scroll" hidden><h3>Infinite scroll</h3><p><span class="es">Desliza hacia abajo sin parar: una página tras otra, sin cortes, como un webtoon. Los espacios entre páginas se funden con los bordes.</span><span class="en">Keep swiping down: page after page with no breaks, like a webtoon. The gaps between pages blend into the page edges.</span></p></div>
    </div>
   </div>
   <div class="phone" aria-hidden="true">
@@ -334,7 +310,7 @@ footer a{color:var(--ink)}
     <div class="view v-spread" data-v="spread"><img src="img/pd/stardust-p52.webp" width="800" height="1045" loading="lazy" alt=""><img src="img/pd/stardust-p49.webp" width="700" height="916" loading="lazy" alt=""></div>
     <div class="view v-panels on" data-v="panels"><div class="pz"><svg viewBox="0 0 1225 1600" class="hz"><image href="img/pd/stardust-p52.webp" width="1225" height="1600"/></svg><i class="hl"></i></div></div>
     <div class="view v-scroll" data-v="scroll"><div class="strip"><img src="img/pd/stardust-p52.webp" width="800" height="1045" loading="lazy" alt=""><img src="img/pd/stardust-p49.webp" width="700" height="916" loading="lazy" alt=""><img src="img/pd/blackout.webp" width="600" height="850" loading="lazy" alt=""><img src="img/pd/tunes-of-doom.webp" width="600" height="884" loading="lazy" alt=""><img src="img/pd/stardust-p52.webp" width="800" height="1045" loading="lazy" alt=""><img src="img/pd/stardust-p49.webp" width="700" height="916" loading="lazy" alt=""><img src="img/pd/blackout.webp" width="600" height="850" loading="lazy" alt=""><img src="img/pd/tunes-of-doom.webp" width="600" height="884" loading="lazy" alt=""></div></div>
-    <div class="foot" id="demoFoot"><span data-f="page">1</span><span data-f="spread">2</span><span data-f="panels" class="on"><span class="es">Viñetas</span><span class="en">Panels</span></span><span data-f="scroll">Scroll</span></div>
+    <div class="foot" id="demoFoot"><span data-f="page">1</span><span data-f="spread">2</span><span data-f="panels" class="on"><span class="es">Viñetas</span><span class="en">Panels</span></span><span data-f="scroll">∞</span></div>
    </div>
   </div>
  </div>
@@ -475,6 +451,7 @@ footer a{color:var(--ink)}
   <div>
    <p><span class="es">Contacto</span><span class="en">Contact</span>: <a href="mailto:hola@pulpreader.com">hola@pulpreader.com</a></p>
    <p id="privacidad"><span class="es">Este sitio no usa cookies ni rastreadores. Si te anotas en la lista, guardamos tu correo y tu idioma solo para avisarte de Pulp Reader. Para borrarlo, escríbenos.</span><span class="en">This site uses no cookies or trackers. If you join the waitlist, we keep your email and language only to tell you about Pulp Reader. To delete it, write to us.</span></p>
+   <p><span class="es">Imágenes de muestra: cómics de dominio público de EE.UU. (Fantastic Comics, Crime Does Not Pay, 1940–1942).</span><span class="en">Sample images: US public-domain comics (Fantastic Comics, Crime Does Not Pay, 1940–1942).</span></p>
    <p>© 2026 Pulp Reader. <span class="es">Pulp Reader no vende ni distribuye cómics.</span><span class="en">Pulp Reader does not sell or distribute comics.</span></p>
   </div>
  </div>
@@ -499,10 +476,10 @@ footer a{color:var(--ink)}
  var T={
   es:{ph:'tu@correo.com',ok:'¡Listo! Ya estás en la lista. Te avisamos pronto.',dup:'Ya estabas en la lista. ¡Gracias!',bad:'Revisa tu correo, parece que le falta algo.',err:'No se pudo guardar. Intenta otra vez en un momento.',busy:'Guardando…',
       title:'Pulp Reader · El lector de cómics para coleccionistas y creadores',
-      desc:'Pulp Reader es el lector de cómics para coleccionistas y creadores. Lee tus PDF, CBZ y CBR sin DRM: página, doble página, viñeta por viñeta o scroll libre. En español primero.'},
+      desc:'Pulp Reader es el lector de cómics para coleccionistas y creadores. Lee tus PDF, CBZ y CBR sin DRM: página, doble página, viñeta por viñeta o infinite scroll. En español primero.'},
   en:{ph:'you@email.com',ok:"You're in! We'll be in touch soon.",dup:"You were already on the list. Thanks!",bad:'Check your email address, something looks off.',err:"Couldn't save that. Please try again in a moment.",busy:'Saving…',
       title:'Pulp Reader · The comic reader for collectors and creators',
-      desc:'Pulp Reader is the comic reader for collectors and creators. Read your own DRM-free PDF, CBZ and CBR files: page, two-page, panel by panel or free scroll.'}
+      desc:'Pulp Reader is the comic reader for collectors and creators. Read your own DRM-free PDF, CBZ and CBR files: page, two-page, panel by panel or infinite scroll.'}
  };
  function pick(){
   var q=(location.search.match(/[?&]lang=(es|en)/)||[])[1]; if(q) return q;
