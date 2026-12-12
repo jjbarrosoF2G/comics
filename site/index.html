@@ -168,6 +168,41 @@ h2{font:400 clamp(30px,4.2vw,48px)/1.08 "Dela Gothic One","Hanken Grotesk",sans-
 .f p{margin:0;color:var(--mut);font-size:15.5px}
 .badge{position:absolute;top:18px;right:16px;font:800 11px/1 "Hanken Grotesk";letter-spacing:.06em;text-transform:uppercase;color:var(--bg);background:var(--yl);padding:5px 8px;border-radius:6px}
 
+
+/* library */
+.libsec{display:grid;grid-template-columns:1.1fr .9fr;gap:52px;align-items:center}
+@media (max-width:900px){.libsec{grid-template-columns:minmax(0,1fr)}}
+.libsec>*{min-width:0}.spn{overflow:hidden}.seg .on,.seg .on span{color:var(--bg)}
+@media (max-width:560px){.lib{padding:16px 14px}.lib .top{flex-wrap:wrap}.lib .top b small{display:block;margin:6px 0 0}}
+.lib{background:linear-gradient(165deg,#120d2c,#07060f);border:1.5px solid #3ef3ff44;border-radius:22px;padding:20px 20px 22px;box-shadow:0 0 60px #3ef3ff1c,0 40px 80px #000a}
+.lib .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.lib .top b{font:400 22px/1 "Dela Gothic One"}.lib .top b small{font-size:12px;color:var(--pk);margin-left:8px}
+.seg{display:flex;gap:3px;padding:3px;border-radius:99px;border:1px solid var(--line);background:#0d0a1f}
+.seg span,.seg button{all:unset;font:700 12px/1 "Hanken Grotesk";padding:7px 11px;border-radius:99px;color:#aab;cursor:default}
+.seg button{cursor:pointer}.seg .on{background:var(--cy);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--pk)}
+.cont{display:flex;gap:14px;align-items:center;padding:12px;border-radius:14px;background:#ff3fb412;border:1px solid #ff3fb444;margin-bottom:16px}
+.cont img{width:54px;height:81px!important;object-fit:cover;border-radius:4px}
+.cont p{margin:0;font-size:13px;color:var(--mut)}.cont p b{display:block;color:var(--ink);font-size:15px;margin:2px 0 8px}
+.cont i{display:block;height:4px;border-radius:9px;background:#ffffff1a;overflow:hidden}.cont i:after{content:"";display:block;height:100%;width:58%;background:var(--pk);box-shadow:0 0 8px var(--pk)}
+.lib .bar2{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font:700 13px "Hanken Grotesk";color:var(--mut)}
+.shelf{position:relative;height:222px}
+.gal,.spn{position:absolute;inset:0;transition:opacity .4s}
+.gal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-content:start}
+.gal figure{margin:0}.gal img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:5px;display:block;box-shadow:0 8px 18px #000a}
+.gal figcaption{font-size:11.5px;color:var(--mut);margin-top:6px;line-height:1.25}
+.gal figure i{display:block;height:3px;border-radius:9px;background:#ffffff1a;margin-top:5px;overflow:hidden}.gal figure i:after{content:"";display:block;height:100%;width:var(--w,0);background:var(--cy)}
+.spn{display:flex;align-items:flex-end;gap:3px;padding:0 4px 14px;border-bottom:10px solid #2a1f4a;opacity:0;pointer-events:none}
+.spn .sp{position:relative;flex:0 0 auto;width:22px;border-radius:2px 2px 0 0;background:var(--c);box-shadow:inset -3px 0 0 #0004,inset 2px 0 0 #fff2;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font:800 10px/1 "Hanken Grotesk";letter-spacing:.06em;color:#fff;text-transform:uppercase;white-space:nowrap;overflow:hidden;transition:transform .35s}
+.spn .sp.dk{color:#07060f}
+.spn .pick{position:relative;width:116px;flex:0 0 auto;transform:translateY(-6px) rotate(-3deg)}
+.spn .pick img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:4px;display:block;box-shadow:0 0 0 2px var(--cy),0 16px 30px #000c,0 0 30px #3ef3ff44}
+.lib.spines .gal{opacity:0;pointer-events:none}.lib.spines .spn{opacity:1;pointer-events:auto}
+.libtxt ul{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:16px}
+.libtxt li{display:grid;grid-template-columns:30px 1fr;gap:12px;color:#c3cbea}
+.libtxt li b{display:block;color:var(--ink);font-size:17px;margin-bottom:2px}
+.libtxt li svg{width:26px;height:26px;stroke:var(--cy);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px #3ef3ff88);margin-top:2px}
+@media (max-width:560px){.gal{grid-template-columns:repeat(3,minmax(0,1fr))}.gal figure:nth-child(n+4){display:none}.shelf{height:230px}.spn .sp:nth-child(2),.spn .sp:nth-child(5),.spn .sp:nth-child(8),.spn .sp:nth-child(n+13){display:none}}
 /* audience */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media (max-width:760px){.two{grid-template-columns:1fr}}
@@ -238,6 +273,7 @@ footer a{color:var(--ink)}
   <span class="sp"></span>
   <nav class="navlinks" aria-label="Secciones">
    <a href="#modos"><span class="es">Cómo se lee</span><span class="en">How it reads</span></a>
+   <a href="#biblioteca"><span class="es">Biblioteca</span><span class="en">Library</span></a>
    <a href="#funciones"><span class="es">Funciones</span><span class="en">Features</span></a>
    <a href="#por-que-pulp"><span class="es">¿Por qué Pulp?</span><span class="en">Why Pulp?</span></a>
   </nav>
@@ -318,7 +354,30 @@ footer a{color:var(--ink)}
  </div>
 </section>
 
-<section class="s" id="funciones" style="padding-top:20px">
+<section class="s" id="biblioteca" style="padding-top:20px">
+ <div class="wrap libsec">
+  <div class="lib" id="lib">
+   <div class="top"><b><span class="es">Biblioteca</span><span class="en">Library</span><small>ライブラリ</small></b><div class="seg"><span class="on">Series</span><span><span class="es">Cómics</span><span class="en">Comics</span></span><span><span class="es">Listas</span><span class="en">Lists</span></span></div></div>
+   <div class="cont"><img src="img/covers/a-superheroes-v2.webp" width="900" height="1350" loading="lazy" alt=""><div style="flex:1"><p><span class="es">Continuar leyendo</span><span class="en">Continue reading</span></p><p><b>Super Stories #1</b></p><i></i></div></div>
+   <div class="bar2"><span><span class="es">Recientes</span><span class="en">Recent</span></span><div class="seg" id="libLook"><button type="button" class="on" data-l="gal"><span class="es">Galería</span><span class="en">Gallery</span></button><button type="button" data-l="spines"><span class="es">Lomos</span><span class="en">Spines</span></button></div></div>
+   <div class="shelf"><div class="gal"><figure><img src="img/covers/a-superheroes-v2.webp" width="900" height="1350" loading="lazy" alt=""><figcaption>Super Stories #1</figcaption><i style="--w:58%"></i></figure><figure><img src="img/covers/d-noir-v2.webp" width="900" height="1350" loading="lazy" alt=""><figcaption>Mystery Stories #4</figcaption><i style="--w:100%"></i></figure><figure><img src="img/covers/b-manga-v2.webp" width="900" height="1350" loading="lazy" alt=""><figcaption>マンガ Manga #2</figcaption><i style="--w:20%"></i></figure><figure><img src="img/covers/c-europeo-v2.webp" width="900" height="1350" loading="lazy" alt=""><figcaption>Aventures #3</figcaption><i style="--w:0"></i></figure><figure><img src="img/covers/e-noir-fedora.webp" width="900" height="1350" loading="lazy" alt=""><figcaption>Detective Stories #5</figcaption><i style="--w:100%"></i></figure></div><div class="spn"><span class="sp" style="--c:#e8262f;height:155px">Super Stories 1</span><span class="sp" style="--c:#e8262f;height:157px">Super Stories 2</span><span class="sp" style="--c:#e8262f;height:151px">Super Stories 3</span><span class="sp" style="--c:#1c1a3a;height:171px">Mystery Stories 1</span><span class="sp" style="--c:#1c1a3a;height:160px">Mystery Stories 2</span><span class="sp" style="--c:#1c1a3a;height:163px">Mystery Stories 3</span><span class="sp" style="--c:#ff3fb4;height:152px">Manga 1</span><span class="sp" style="--c:#ff3fb4;height:150px">Manga 2</span><div class="pick"><img src="img/covers/d-noir-v2.webp" width="900" height="1350" loading="lazy" alt=""></div><span class="sp dk" style="--c:#ffe94a;height:150px">Aventures 1</span><span class="sp dk" style="--c:#ffe94a;height:148px">Aventures 2</span><span class="sp dk" style="--c:#f4f0e6;height:160px">Aventures 3</span><span class="sp dk" style="--c:#3ef3ff;height:165px">Detective 1</span><span class="sp dk" style="--c:#3ef3ff;height:157px">Detective 2</span><span class="sp" style="--c:#5b3df5;height:173px">Night City 1</span><span class="sp" style="--c:#5b3df5;height:172px">Night City 2</span><span class="sp" style="--c:#2d6b4f;height:149px">Frontier 1</span></div></div>
+  </div>
+  <div class="libtxt">
+   <div class="eyebrow"><span class="es">Biblioteca</span><span class="en">Library</span> <span class="kana">ライブラリ</span></div>
+   <h2><span class="es">Tu colección, ordenada sola.</span><span class="en">Your collection, sorted for you.</span></h2>
+   <p class="sub" style="margin-bottom:0"><span class="es">Agrega tus archivos y Pulp Reader arma la biblioteca: portadas, series y en qué página te quedaste.</span><span class="en">Add your files and Pulp Reader builds the library: covers, series and the page where you left off.</span></p>
+   <ul>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/><path d="M6.5 8v8M17.5 8v8"/></svg><div><b><span class="es">Series automáticas</span><span class="en">Automatic series</span></b><span class="es">Los números se agrupan por serie y se ordenan solos, a partir del nombre de tus archivos.</span><span class="en">Issues group into series and sort themselves, based on your file names.</span></div></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5" y="6" width="3" height="14"/><rect x="9" y="4" width="3" height="16"/><path d="M14 8.5l3-1 3.8 12.2-3 .8z"/></svg><div><b><span class="es">Galería o lomos</span><span class="en">Gallery or spines</span></b><span class="es">Mira tus portadas, o tus cómics de lado como en un librero. Toca un lomo y sale la portada.</span><span class="en">Browse your covers, or see your comics spine-out like on a bookshelf. Tap a spine and the cover slides out.</span></div></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><div><b><span class="es">Sigue donde te quedaste</span><span class="en">Pick up where you left off</span></b><span class="es">Cada portada muestra tu avance, y lo último que leíste te espera hasta arriba.</span><span class="en">Every cover shows your progress, and your latest read waits at the top.</span></div></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg><div><b><span class="es">Listas de lectura</span><span class="en">Reading lists</span></b><span class="es">Arma listas para un evento, una saga o tu orden cronológico, y reordénalas como quieras.</span><span class="en">Build lists for a crossover, a saga or your own chronological order, and reorder them however you like.</span></div></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg><div><b><span class="es">Respaldo</span><span class="en">Backup</span></b><span class="es">Guarda tu biblioteca, listas y avance en un archivo, y recupéralos en otro dispositivo.</span><span class="en">Save your library, lists and progress to a file, and restore them on another device.</span></div></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="s" id="funciones">
  <div class="wrap">
   <div class="eyebrow"><span class="es">Funciones</span><span class="en">Features</span> <span class="kana">キノウ</span></div>
   <h2><span class="es">Pensado por alguien que colecciona cómics.</span><span class="en">Made by someone who collects comics.</span></h2>
@@ -335,11 +394,6 @@ footer a{color:var(--ink)}
     <p><span class="es">Tus números se agrupan en series solos. Cuando terminas uno, Pulp Reader te ofrece el siguiente.</span><span class="en">Your issues group into series on their own. When you finish one, Pulp Reader offers you the next.</span></p>
    </article>
    <article class="f">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg>
-    <h3><span class="es">Listas de lectura</span><span class="en">Reading lists</span></h3>
-    <p><span class="es">Arma listas para un evento, una saga o tu orden cronológico, y reordénalas como quieras.</span><span class="en">Build lists for a crossover, a saga or your own chronological order, and reorder them however you like.</span></p>
-   </article>
-   <article class="f">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16.2 6.6 19.2l1.3-6-4.5-4 6-.6z"/></svg>
     <h3><span class="es">Bitácora de lectura</span><span class="en">Reading log</span></h3>
     <p><span class="es">Califica, escribe notas y lleva el registro de todo lo que lees, con tu mapa de lectura del año.</span><span class="en">Rate, take notes and keep a log of everything you read, with a heat map of your reading year.</span></p>
@@ -349,11 +403,6 @@ footer a{color:var(--ink)}
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H9l-4 3v-3a3 3 0 0 1-1-2.2V8a3 3 0 0 1 0 0z"/><path d="M8 9h6M8 12h4M18 10h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2v2l-3-2h-2"/></svg>
     <h3><span class="es">Traducción de globos</span><span class="en">Balloon translation</span></h3>
     <p><span class="es">Lee cómics en inglés con los globos traducidos al español, sobre la misma página. Llega pronto a la app.</span><span class="en">Read English comics with the balloons translated into Spanish, right on the page. Coming to the app soon.</span></p>
-   </article>
-   <article class="f">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg>
-    <h3><span class="es">Respaldo</span><span class="en">Backup</span></h3>
-    <p><span class="es">Guarda tu biblioteca, listas y avance en un archivo, y recupéralos en otro dispositivo.</span><span class="en">Save your library, lists and progress to a file, and restore them on another device.</span></p>
    </article>
    <article class="f">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.4"/></svg>
@@ -584,6 +633,10 @@ footer a{color:var(--ink)}
  if(cx&&!reduce) srcs.forEach(function(u,i){var im=new Image();im.onload=function(){loaded++;if(loaded===2&&curMode==='page')curl(true)};im.src=u;ims[i]=im});
  addEventListener('resize',function(){if(curlOn)sizeCv()});
  var curMode='panels';
+ // library look switch
+ var lib=document.getElementById('lib'),lk=[].slice.call(document.querySelectorAll('#libLook button')),auto=!reduce&&setInterval(function(){setLook(lib.classList.contains('spines')?'gal':'spines')},4200);
+ function setLook(l){lib.classList.toggle('spines',l==='spines');lk.forEach(function(b){b.classList.toggle('on',b.dataset.l===l)})}
+ lk.forEach(function(b){b.addEventListener('click',function(){clearInterval(auto);setLook(b.dataset.l)})});
  // reading-mode tabs
  var tabs=[].slice.call(document.querySelectorAll('.tabs [role=tab]'));
  var pages={page:'52 / 68',spread:'52-53 / 68',panels:'52 / 68',scroll:'52 / 68'};
