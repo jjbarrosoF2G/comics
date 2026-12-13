@@ -8,6 +8,7 @@
 //   { task: "identify",  name, pages?, cover?: dataURL/base64 jpeg, info?: {ComicInfo fields} }
 //   { task: "translate", image: dataURL/base64 jpeg|png|webp, lang: "es" }
 //   { task: "explain",   image, question?, title?, lang? }
+//   { task: "card",      series, issue, year?, publisher?, title?, gcd?, lang? }  (issue card; counts as explain)
 // Answer: { ok: true, task, result, usage: { used, limit } } or { ok: false, error, code } with an HTTP status.
 import Anthropic from '../_lib/anthropic.mjs';
 
@@ -173,6 +174,92 @@ async function metronCheck(env, r) {
   } catch (e) { return { found: false, error: String(e && e.message || e).slice(0, 120) }; }
 }
 
+/* ---------- issue card ("Ficha del número"): story arc, other issues of the arc, characters, premise ----------
+   Facts from the Grand Comics Database when it is set up, then Claude Sonnet with web search fills in the arc and
+   checks the rest. Cards are the same for everybody, so each one is kept 30 days in Cloudflare's cache and a cached
+   card costs nobody any quota. Counted under the "explain" daily limit. */
+const CARD_MODEL = 'claude-sonnet-5-5';
+const CARD_TTL = 30 * 86400;
+const strs = v => Array.isArray(v) ? v.map(x => typeof x === 'string' ? x : x && (x.name || (x.character && x.character.name) || (x.creator && x.creator.name)) || '').filter(Boolean) : typeof v === 'string' ? v.split(/;\s*/).filter(Boolean) : [];
+async function gcdFacts(env, b) {
+  if (!(env.GCD_TOKEN || (env.GCD_USER && env.GCD_PASS))) return null;
+  try {
+    let id = +b.gcd || 0;
+    if (!id) { const g = await gcdCheck(env, { series: b.series, issue: b.issue, volume_year: b.year }); if (g && g.found) id = g.id; }
+    if (!id) return null;
+    const d = await gcdGet(env, '/issues/' + id + '/');
+    const st = (d.stories || []).filter(x => !x.type || /comic story/i.test(x.type.name || x.type)).slice(0, 4).map(x => ({
+      title: x.title || null, feature: x.feature || null, script: strs(x.script).slice(0, 3), pencils: strs(x.pencils).slice(0, 3),
+      characters: strs(x.characters).join('; ').slice(0, 900) || null, synopsis: clip(x.synopsis, 600) || null }));
+    return { id, url: 'https://www.comics.org/issue/' + id + '/', date: d.key_date || d.publication_date || null, title: d.title || null, stories: st };
+  } catch (e) { return null; }
+}
+const cardPrompt = (b, lang, facts) => `Make the info card for one comic book issue in a comic reader app.
+Comic: ${clip(b.series, 120)} #${clip(b.issue, 20)}${b.year ? ' (volume started ' + (+b.year) + ')' : ''}${b.publisher ? ', ' + clip(b.publisher, 80) : ''}${b.title ? ', story "' + clip(b.title, 150) + '"' : ''}
+${facts ? 'Grand Comics Database record (reliable): ' + JSON.stringify(facts).slice(0, 3500) : 'No database record.'}
+Search the web (1 to 3 searches) to find the story arc this issue belongs to and the other issues of that arc. Prefer publisher pages, wikis and comic databases.
+Reply with ONLY one JSON object, no other text:
+{"story_title": string or null,
+ "premise": "1 or 2 sentences that set up the issue WITHOUT spoilers (nothing past its first pages)",
+ "arc": null or {"name": string, "part": number or null, "parts": number or null, "issues": [{"series": string, "issue": string, "year": number or null}]},
+ "characters": [{"name": string, "alias": string or null, "who": "one short line: who they are, no spoilers"}],
+ "writer": string or null, "artist": string or null,
+ "confidence": "high" | "medium" | "low"}
+Rules: arc only if a source names it; issues in reading order, this issue included, at most 12; at most 8 main characters, most important first; names as printed in the original; write premise and "who" in ${lang}; never invent: use null or leave things out when unsure.`;
+function cardParse(text) {
+  const a = text.indexOf('{'), z = text.lastIndexOf('}');
+  if (a < 0 || z <= a) return null;
+  let o; try { o = JSON.parse(text.slice(a, z + 1)); } catch (e) { return null; }
+  const s = (v, n) => v == null || v === '' ? null : clip(v, n);
+  const arc = o.arc && o.arc.name ? { name: s(o.arc.name, 120), part: +o.arc.part || null, parts: +o.arc.parts || null,
+    issues: (Array.isArray(o.arc.issues) ? o.arc.issues : []).slice(0, 12).filter(x => x && x.series && x.issue != null).map(x => ({ series: s(x.series, 120), issue: s(x.issue, 20), year: +x.year || null })) } : null;
+  return { story_title: s(o.story_title, 200), premise: s(o.premise, 600), arc,
+    characters: (Array.isArray(o.characters) ? o.characters : []).slice(0, 8).filter(x => x && x.name).map(x => ({ name: s(x.name, 80), alias: s(x.alias, 80), who: s(x.who, 200) })),
+    writer: s(o.writer, 120), artist: s(o.artist, 120), confidence: ['high', 'medium', 'low'].indexOf(o.confidence) >= 0 ? o.confidence : 'low' };
+}
+async function cardTask(env, token, b) {
+  const series = clip(b.series, 120).trim(), issue = clip(b.issue, 20).trim(), lang = LANGS[b.lang] ? b.lang : 'es';
+  if (!series || !issue) return fail(400, 'bad_input', 'Missing series or issue.');
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const key = new Request('https://cache.pulpreader.com/card/v1/' + lang + '/' + encodeURIComponent(norm(series)) + '/' + (+b.year || '') + '/' + encodeURIComponent(issue.toLowerCase()));
+  if (cache) { const hit = await cache.match(key); if (hit) { const result = await hit.json(); return json({ ok: true, task: 'card', result, cached: true }); } }
+
+  const limit = limitsOf(env).explain || 0;
+  let q;
+  try { q = await takeQuota(env, token, 'explain'); } catch (e) { return fail(502, 'usage_down', 'Could not check your daily limit. Try again in a moment.'); }
+  if (!q.auth) return fail(401, 'signin', 'Your session ended. Sign in again.');
+  if (q.used > limit) return json({ ok: false, code: 'limit', error: 'You reached today\'s limit for this feature. It resets at midnight UTC.', usage: { used: limit, limit } }, 429);
+  if (q.total > intEnv(env.AI_GLOBAL_DAILY, GLOBAL_DAILY)) return fail(503, 'busy', 'The AI features are resting for today. Try again tomorrow.');
+
+  const facts = await gcdFacts(env, b);
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1, timeout: 90000 });
+  const tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }];
+  const messages = [{ role: 'user', content: cardPrompt(b, LANGS[lang], facts) }];
+  let msg, urls = [];
+  try {
+    for (let i = 0; i < 3; i++) {
+      msg = await client.messages.create({ model: env.AI_MODEL_CARD || CARD_MODEL, max_tokens: 3000, output_config: { effort: 'low' }, tools, messages });
+      for (const c of msg.content) if (c.type === 'web_search_tool_result' && Array.isArray(c.content)) for (const r of c.content) if (r && r.url && urls.length < 6 && urls.indexOf(r.url) < 0) urls.push(r.url);
+      if (msg.stop_reason !== 'pause_turn') break;
+      messages.push({ role: 'assistant', content: msg.content });
+    }
+  } catch (e) {
+    const st = e && e.status;
+    console.log('anthropic error card', st, e && e.message);
+    if (st === 429 || st === 529) return fail(503, 'busy', 'The AI is busy right now. Try again in a minute.');
+    return fail(502, 'ai_down', 'The AI did not answer. Try again in a moment.');
+  }
+  if (msg.stop_reason === 'refusal') return fail(422, 'refused', 'The AI declined this comic.');
+  const card = cardParse(msg.content.filter(c => c.type === 'text').map(c => c.text).join(''));
+  if (!card) return fail(502, 'bad_answer', 'The AI answer was cut off. Try again.');
+  card.sources = urls.slice(0, 3);
+  if (facts) card.gcd = facts.url;
+  card.made = new Date().toISOString().slice(0, 10);
+  console.log('ai card in', msg.usage && msg.usage.input_tokens, 'out', msg.usage && msg.usage.output_tokens);
+  if (cache && card.confidence !== 'low') await cache.put(key, new Response(JSON.stringify(card), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=' + CARD_TTL } }));
+  return json({ ok: true, task: 'card', result: card, usage: { used: q.used, limit } });
+}
+
 /* ---------- the endpoint ---------- */
 export async function onRequestPost(ctx) {
   const { request, env } = ctx;
@@ -184,6 +271,7 @@ export async function onRequestPost(ctx) {
   if (len > 4 * 1024 * 1024) return fail(413, 'too_big', 'The picture is too big.');
   let b; try { b = await request.json(); } catch (e) { return fail(400, 'bad_json', 'Bad request.'); }
   const task = b && b.task;
+  if (task === 'card') return cardTask(env, token, b);
   if (!TASKS[task]) return fail(400, 'bad_task', 'Unknown task.');
   const req = TASKS[task](b);
   if (!req) return fail(400, 'bad_input', task === 'identify' ? 'Missing the file name.' : 'Missing or unreadable picture.');
