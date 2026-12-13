@@ -20,6 +20,7 @@
 | `AI_GLOBAL_DAILY` | Text | optional | total calls a day for everyone (default 20000) |
 | `AI_MODEL` | Text | optional | default `claude-haiku-5-5` (identify, explain) |
 | `AI_MODEL_TRANSLATE` | Text | optional | default `claude-sonnet-5-5` (balloon translation) |
+| `AI_MODEL_CARD` | Text | optional | default `claude-sonnet-5-5` with web search (issue card; cached 30 days for everyone, counts under the explain limit) |
 
 Run `supabase/ai-usage.sql` once in Supabase > SQL Editor (project Pulp_reader) before turning it on.
 
