@@ -14,8 +14,10 @@ import Anthropic from '../_lib/anthropic.mjs';
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const SB_KEY = 'sb_publishable_olo4fOR9i7YuN5uoWXj7ww_EsJbLZ9t'; // public key, same one the app uses
 const MODEL = 'claude-haiku-5-5';
+// balloon translation needs precise balloon positions: Haiku placed them badly in real pages, Sonnet 5.5 does it well
+const TRANSLATE_MODEL = 'claude-sonnet-5-5';
 // per person per day; override with the AI_LIMITS variable, e.g. {"identify":100,"translate":60,"explain":30}
-const LIMITS = { identify: 100, translate: 60, explain: 30 };
+const LIMITS = { identify: 100, translate: 40, explain: 30 };
 const GLOBAL_DAILY = 20000; // all users together; override with AI_GLOBAL_DAILY
 const MAX_IMAGE = 2.5 * 1024 * 1024; // base64 characters
 
@@ -196,15 +198,16 @@ export async function onRequestPost(ctx) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1, timeout: 60000 });
   let msg;
   try {
+    const model = task === 'translate' ? (env.AI_MODEL_TRANSLATE || TRANSLATE_MODEL) : (env.AI_MODEL || MODEL);
     const p = {
-      model: env.AI_MODEL || MODEL,
+      model,
       max_tokens: req.max_tokens,
-      // these are quick look-and-answer jobs: no thinking, lowest effort (cheapest and fastest)
-      thinking: { type: 'disabled' },
       output_config: Object.assign({ effort: 'low' }, req.schema ? { format: { type: 'json_schema', schema: req.schema } } : {}),
       messages: req.messages,
     };
     if (req.system) p.system = req.system;
+    // quick look-and-answer jobs: lowest effort; Haiku runs without thinking (Sonnet 5.5 does not accept thinking off)
+    if (/^claude-haiku/.test(model)) p.thinking = { type: 'disabled' };
     msg = await client.messages.create(p);
   } catch (e) {
     const st = e && e.status;
