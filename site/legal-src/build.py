@@ -79,8 +79,8 @@ pricing = (bi('Pulp Reader es un lector de cómics: tú pones tus archivos PDF, 
               'Pulp Reader is a comic reader: you bring your own DRM-free PDF, CBZ and CBR files. We do not sell or distribute comics.')
     + plans
     + bi('<strong>Prueba gratis:</strong> 14 días o 3 cómics, lo que pase primero, sin tarjeta.', '<strong>Free trial:</strong> 14 days or 3 comics, whichever comes first, no card needed.')
-    + bi('<strong>Pase de fundador: US$19.99 al año.</strong> Durante la preventa: todo lo de Standard más la app completa, con ese precio congelado mientras sigas suscrito.',
-         '<strong>Founder pass: US$19.99 a year.</strong> During the presale: everything in Standard plus the full app, with that price locked for as long as you stay subscribed.')
+    + bi('<strong>Pase de fundador: US$19.99 al año.</strong> Durante la preventa: todo lo de Standard en la web desde hoy, más la app completa para iPhone, iPad, Android y compu cuando salga, con ese precio congelado mientras sigas suscrito.',
+         '<strong>Founder pass: US$19.99 a year.</strong> During the presale: everything in Standard on the web from today, plus the full app for iPhone, iPad, Android and computer when it comes out, with that price locked for as long as you stay subscribed.')
     + bi('Los precios están en dólares estadounidenses. Según tu país, al pagar se suman los impuestos que correspondan (IVA o impuesto sobre ventas). Las suscripciones se renuevan solas y las cancelas cuando quieras desde el enlace de tu recibo o escribiendo a hola@pulpreader.com.',
          'Prices are in US dollars. Depending on your country, applicable taxes (VAT or sales tax) are added at checkout. Subscriptions renew automatically and you can cancel anytime from the link in your receipt or by writing to hola@pulpreader.com.')
     + bi(MOR_ES, MOR_EN))
