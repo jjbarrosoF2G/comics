@@ -78,7 +78,8 @@ export async function onRequestPost(ctx) {
     }
   } catch (e) {
     console.log('paddle webhook error', type, e && e.message);
-    return json({ ok: false, error: 'try again' }, 500); // Paddle retries with backoff
+    // only Paddle sees this (the signature was checked), so say what failed: it shows in Paddle's notification log
+    return json({ ok: false, error: 'try again', detail: String(e && e.message || e).slice(0, 300) }, 500); // Paddle retries with backoff
   }
   return json({ ok: true });
 }
