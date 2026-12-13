@@ -67,11 +67,11 @@ MOR_EN = 'Our order process is conducted by our online reseller <a href="https:/
 
 # ---------- Pricing ----------
 plans = '''<div class="plans">
-<div class="plan"><h3><span class="es">Pulp Reader</span><span class="en">Pulp Reader</span></h3><div class="price">US$24.99 <small><span class="es">pago único</span><span class="en">one time</span></small></div>
+<div class="plan"><h3><span class="es">Pulp Reader</span><span class="en">Pulp Reader</span></h3><div class="price">US$14.99 <small><span class="es">pago único</span><span class="en">one time</span></small></div>
 <ul><li><span class="es">El lector completo, para siempre</span><span class="en">The full reader, forever</span></li><li><span class="es">Funciona sin conexión</span><span class="en">Works offline</span></li><li><span class="es">PDF, CBZ y CBR; viñeta por viñeta</span><span class="en">PDF, CBZ and CBR; panel by panel</span></li><li><span class="es">Series, listas, progreso y respaldo</span><span class="en">Series, lists, progress and backup</span></li></ul></div>
-<div class="plan hl"><h3>Standard</h3><div class="price">US$3.99 <small><span class="es">al mes</span><span class="en">per month</span></small></div>
+<div class="plan hl"><h3>Standard</h3><div class="price">US$2.99 <small><span class="es">al mes o US$24.99 al año</span><span class="en">per month or US$24.99 a year</span></small></div>
 <ul><li><span class="es">Todo lo de Pulp Reader</span><span class="en">Everything in Pulp Reader</span></li><li><span class="es">Traducción de globos</span><span class="en">Balloon translation</span></li><li><span class="es">Fichas de cada número e identificación con IA</span><span class="en">Issue cards and AI identification</span></li><li><span class="es">Los límites diarios de IA más altos</span><span class="en">The higher daily AI limits</span></li></ul></div>
-<div class="plan"><h3>Pro</h3><div class="price">US$7.99 <small><span class="es">al mes</span><span class="en">per month</span></small></div>
+<div class="plan"><h3>Pro</h3><div class="price">US$7.99 <small><span class="es">al mes o US$59.99 al año</span><span class="en">per month or US$59.99 a year</span></small></div>
 <ul><li><span class="es">Todo lo de Standard</span><span class="en">Everything in Standard</span></li><li><span class="es">Copia privada de tus archivos en la nube</span><span class="en">Private cloud copy of your files</span></li><li><span class="es">Tus cómics en cualquier equipo</span><span class="en">Your comics on any device</span></li></ul></div>
 </div>
 '''
@@ -79,8 +79,8 @@ pricing = (bi('Pulp Reader es un lector de cómics: tú pones tus archivos PDF, 
               'Pulp Reader is a comic reader: you bring your own DRM-free PDF, CBZ and CBR files. We do not sell or distribute comics.')
     + plans
     + bi('<strong>Prueba gratis:</strong> 14 días o 3 cómics, lo que pase primero, sin tarjeta.', '<strong>Free trial:</strong> 14 days or 3 comics, whichever comes first, no card needed.')
-    + bi('<strong>Pase de fundador:</strong> durante la preventa, quienes apoyen a Pulp Reader desde el principio reciben un precio especial de fundador. El precio exacto se muestra en la app antes de pagar.',
-         '<strong>Founder pass:</strong> during the presale, people who back Pulp Reader from the start get a special founder price. The exact price is shown in the app before you pay.')
+    + bi('<strong>Pase de fundador: US$19.99 al año.</strong> Durante la preventa: todo lo de Standard más la app completa, con ese precio congelado mientras sigas suscrito.',
+         '<strong>Founder pass: US$19.99 a year.</strong> During the presale: everything in Standard plus the full app, with that price locked for as long as you stay subscribed.')
     + bi('Los precios están en dólares estadounidenses. Según tu país, al pagar se suman los impuestos que correspondan (IVA o impuesto sobre ventas). Las suscripciones se renuevan solas y las cancelas cuando quieras desde el enlace de tu recibo o escribiendo a hola@pulpreader.com.',
          'Prices are in US dollars. Depending on your country, applicable taxes (VAT or sales tax) are added at checkout. Subscriptions renew automatically and you can cancel anytime from the link in your receipt or by writing to hola@pulpreader.com.')
     + bi(MOR_ES, MOR_EN))
