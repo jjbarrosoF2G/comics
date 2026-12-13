@@ -1,0 +1,148 @@
+# Builds site/precios.html, terminos.html, privacidad.html, reembolsos.html (Spanish + English, same toggle as the landing).
+# Edit the texts below and run: python3 site/legal-src/build.py
+import os, html
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+SELLER = os.environ.get('PULP_SELLER', '[NOMBRE LEGAL DEL VENDEDOR]')  # legal name of the person or company that sells Pulp Reader
+COUNTRY_ES, COUNTRY_EN = 'México', 'Mexico'
+UPDATED_ES, UPDATED_EN = '13 de diciembre de 2026', 'December 13, 2026'
+
+def page(slug, t_es, t_en, body):
+    nav = ''.join(f'<a href="{s}"><span class="es">{e}</span><span class="en">{n}</span></a>' for s, e, n in [
+        ('precios', 'Precios', 'Pricing'), ('terminos', 'Términos', 'Terms'), ('privacidad', 'Privacidad', 'Privacy'), ('reembolsos', 'Reembolsos', 'Refunds')])
+    return f'''<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{t_es} · Pulp Reader</title>
+<meta name="description" content="{t_es} de Pulp Reader, el lector de cómics para coleccionistas y creadores.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
+<meta name="theme-color" content="#07060f">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://pulpreader.com/{slug}">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>(function(){{var l=null;try{{l=new URLSearchParams(location.search).get('lang')}}catch(e){{}}if(l!=='es'&&l!=='en'){{try{{l=localStorage.getItem('pulp.lang')}}catch(e){{}}}}if(l!=='es'&&l!=='en')l='es';document.documentElement.lang=l;window.setLang=function(x){{try{{localStorage.setItem('pulp.lang',x)}}catch(e){{}}document.documentElement.lang=x;document.title=x==='en'?{t_en!r}+' · Pulp Reader':{t_es!r}+' · Pulp Reader'}};if(l==='en')document.title={t_en!r}+' · Pulp Reader'}})();</script>
+<style>
+@font-face{{font-family:"Hanken Grotesk";src:url(fonts/hanken-grotesk-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}}
+:root{{--bg:#07060f;--card:#110c22;--ink:#eef9ff;--mut:#a3abcf;--line:#262c50;--cy:#3ef3ff;--pk:#ff3fb4;--yl:#ffe94a}}
+:root[lang=es] .en,:root[lang=en] .es{{display:none!important}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}}
+a{{color:var(--cy)}}
+.wrap{{max-width:760px;margin:0 auto;padding:0 22px}}
+header{{border-bottom:1px solid var(--line);padding:18px 0}}
+header .wrap{{display:flex;align-items:center;gap:18px;flex-wrap:wrap}}
+.home{{font-weight:900;font-size:22px;color:#fff;text-decoration:none;letter-spacing:-.02em}}.home small{{color:var(--cy);font-size:11px;letter-spacing:.4em;margin-left:6px}}
+nav{{display:flex;gap:14px;flex-wrap:wrap;font-size:15px}}nav a{{color:var(--mut);text-decoration:none}}nav a:hover{{color:#fff}}
+.lang{{margin-left:auto;display:flex;gap:4px}}.lang button{{all:unset;cursor:pointer;font:700 13px/1 inherit;padding:7px 10px;border:1px solid var(--line);border-radius:99px;color:var(--mut)}}
+main{{padding:34px 0 60px}}h1{{font-size:38px;line-height:1.1;margin:0 0 6px}}h2{{font-size:22px;margin:34px 0 8px}}
+.upd{{color:var(--mut);font-size:14px;margin:0 0 24px}}
+.plans{{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:22px 0}}
+.plan{{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}}.plan.hl{{border-color:var(--pk)}}
+.plan h3{{margin:0 0 4px;font-size:19px}}.price{{font-size:28px;font-weight:900;color:var(--yl);margin:4px 0}}.price small{{font-size:14px;color:var(--mut);font-weight:600}}
+.plan ul{{padding-left:18px;margin:8px 0 0;color:var(--mut);font-size:15px}}
+footer{{border-top:1px solid var(--line);padding:22px 0;color:var(--mut);font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="home" href="/">pulp<small>READER</small></a><nav>{nav}</nav>
+<div class="lang"><button onclick="setLang('es')">ES</button><button onclick="setLang('en')">EN</button></div></div></header>
+<main><div class="wrap">
+<h1><span class="es">{t_es}</span><span class="en">{t_en}</span></h1>
+<p class="upd"><span class="es">Última actualización: {UPDATED_ES}</span><span class="en">Last updated: {UPDATED_EN}</span></p>
+{body}
+</div></main>
+<footer><div class="wrap">© 2026 Pulp Reader · {html.escape(SELLER)} · <a href="mailto:hola@pulpreader.com">hola@pulpreader.com</a></div></footer>
+</body></html>
+'''
+
+def bi(es, en, tag='p'):
+    return f'<{tag}><span class="es">{es}</span><span class="en">{en}</span></{tag}>\n'
+def h2(es, en): return bi(es, en, 'h2')
+def ul(items):
+    return '<ul>' + ''.join(f'<li><span class="es">{e}</span><span class="en">{n}</span></li>' for e, n in items) + '</ul>\n'
+
+MOR_ES = 'Las compras de Pulp Reader las procesa nuestro revendedor en línea <a href="https://www.paddle.com">Paddle.com</a>. Paddle.com es el comerciante registrado (merchant of record) de todos nuestros pedidos: cobra, emite el recibo, calcula los impuestos que correspondan y atiende las consultas sobre pagos y devoluciones.'
+MOR_EN = 'Our order process is conducted by our online reseller <a href="https://www.paddle.com">Paddle.com</a>. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns.'
+
+# ---------- Pricing ----------
+plans = '''<div class="plans">
+<div class="plan"><h3><span class="es">Pulp Reader</span><span class="en">Pulp Reader</span></h3><div class="price">US$24.99 <small><span class="es">pago único</span><span class="en">one time</span></small></div>
+<ul><li><span class="es">El lector completo, para siempre</span><span class="en">The full reader, forever</span></li><li><span class="es">Funciona sin conexión</span><span class="en">Works offline</span></li><li><span class="es">PDF, CBZ y CBR; viñeta por viñeta</span><span class="en">PDF, CBZ and CBR; panel by panel</span></li><li><span class="es">Series, listas, progreso y respaldo</span><span class="en">Series, lists, progress and backup</span></li></ul></div>
+<div class="plan hl"><h3>Standard</h3><div class="price">US$3.99 <small><span class="es">al mes</span><span class="en">per month</span></small></div>
+<ul><li><span class="es">Todo lo de Pulp Reader</span><span class="en">Everything in Pulp Reader</span></li><li><span class="es">Traducción de globos</span><span class="en">Balloon translation</span></li><li><span class="es">Fichas de cada número e identificación con IA</span><span class="en">Issue cards and AI identification</span></li><li><span class="es">Los límites diarios de IA más altos</span><span class="en">The higher daily AI limits</span></li></ul></div>
+<div class="plan"><h3>Pro</h3><div class="price">US$7.99 <small><span class="es">al mes</span><span class="en">per month</span></small></div>
+<ul><li><span class="es">Todo lo de Standard</span><span class="en">Everything in Standard</span></li><li><span class="es">Copia privada de tus archivos en la nube</span><span class="en">Private cloud copy of your files</span></li><li><span class="es">Tus cómics en cualquier equipo</span><span class="en">Your comics on any device</span></li></ul></div>
+</div>
+'''
+pricing = (bi('Pulp Reader es un lector de cómics: tú pones tus archivos PDF, CBZ y CBR sin DRM. No vendemos ni distribuimos cómics.',
+              'Pulp Reader is a comic reader: you bring your own DRM-free PDF, CBZ and CBR files. We do not sell or distribute comics.')
+    + plans
+    + bi('<strong>Prueba gratis:</strong> 14 días o 3 cómics, lo que pase primero, sin tarjeta.', '<strong>Free trial:</strong> 14 days or 3 comics, whichever comes first, no card needed.')
+    + bi('<strong>Pase de fundador:</strong> durante la preventa, quienes apoyen a Pulp Reader desde el principio reciben un precio especial de fundador. El precio exacto se muestra en la app antes de pagar.',
+         '<strong>Founder pass:</strong> during the presale, people who back Pulp Reader from the start get a special founder price. The exact price is shown in the app before you pay.')
+    + bi('Los precios están en dólares estadounidenses. Según tu país, al pagar se suman los impuestos que correspondan (IVA o impuesto sobre ventas). Las suscripciones se renuevan solas y las cancelas cuando quieras desde el enlace de tu recibo o escribiendo a hola@pulpreader.com.',
+         'Prices are in US dollars. Depending on your country, applicable taxes (VAT or sales tax) are added at checkout. Subscriptions renew automatically and you can cancel anytime from the link in your receipt or by writing to hola@pulpreader.com.')
+    + bi(MOR_ES, MOR_EN))
+
+# ---------- Terms ----------
+terms = (bi(f'Estos términos regulan el uso de Pulp Reader (la app en app.pulpreader.com, el sitio pulpreader.com y las apps que publiquemos). Pulp Reader lo ofrece {html.escape(SELLER)}, con domicilio en {COUNTRY_ES} ("nosotros"). Al usar Pulp Reader aceptas estos términos.',
+            f'These terms govern your use of Pulp Reader (the app at app.pulpreader.com, the website pulpreader.com and any apps we publish). Pulp Reader is provided by {html.escape(SELLER)}, based in {COUNTRY_EN} ("we", "us"). By using Pulp Reader you agree to these terms.')
+    + h2('1. Qué es Pulp Reader', '1. What Pulp Reader is')
+    + bi('Un lector para tus propios archivos de cómics y libros. No vendemos, alojamos ni distribuimos cómics de terceros. Tú eres responsable de tener derecho a leer los archivos que agregas. Tus archivos se quedan en tu equipo salvo que contrates una copia en la nube (plan Pro).',
+         'A reader for your own comic and book files. We do not sell, host or distribute third-party comics. You are responsible for having the right to read the files you add. Your files stay on your device unless you choose a cloud copy (Pro plan).')
+    + h2('2. Tu cuenta', '2. Your account')
+    + bi('Para sincronizar y usar las funciones con IA necesitas una cuenta con tu correo. Cuida el acceso a tu correo: con él entras a tu cuenta. Puedes borrar tu cuenta cuando quieras escribiéndonos.',
+         'Sync and AI features need an account with your email. Keep your email secure: it is how you sign in. You can delete your account anytime by writing to us.')
+    + h2('3. Compras y suscripciones', '3. Purchases and subscriptions')
+    + bi(MOR_ES + ' Al comprar también aceptas los <a href="https://www.paddle.com/legal/checkout-buyer-terms">términos para compradores de Paddle</a>.',
+         MOR_EN + ' When you buy, you also accept <a href="https://www.paddle.com/legal/checkout-buyer-terms">Paddle\'s buyer terms</a>.')
+    + bi('Los precios vigentes están en <a href="precios">Precios</a>. Las suscripciones se cobran por adelantado en cada periodo y se renuevan solas hasta que las canceles; al cancelar conservas el acceso hasta el final del periodo pagado. Si cambiamos un precio, te avisamos por correo antes de tu siguiente renovación.',
+         'Current prices are on <a href="precios">Pricing</a>. Subscriptions are charged in advance each period and renew automatically until you cancel; after cancelling you keep access until the end of the paid period. If we change a price, we email you before your next renewal.')
+    + h2('4. Funciones con IA y límites', '4. AI features and limits')
+    + bi('Algunas funciones (traducción de globos, fichas, identificación) usan inteligencia artificial y pueden equivocarse. Cada plan tiene un límite diario de uso, que se muestra en la app. Podemos ajustar esos límites para mantener el servicio funcionando para todos.',
+         'Some features (balloon translation, issue cards, identification) use artificial intelligence and can make mistakes. Each plan has a daily usage limit shown in the app. We may adjust these limits to keep the service running for everyone.')
+    + h2('5. Uso aceptable', '5. Acceptable use')
+    + bi('No uses Pulp Reader para infringir derechos de autor, compartir archivos que no te pertenecen, atacar el servicio o revender el acceso. Podemos suspender cuentas que lo hagan.',
+         'Do not use Pulp Reader to infringe copyright, share files you do not own, attack the service or resell access. We may suspend accounts that do.')
+    + h2('6. Garantía y responsabilidad', '6. Warranty and liability')
+    + bi('Pulp Reader se ofrece "tal cual". Hacemos lo posible para que funcione bien y para no perder tus datos, pero te recomendamos guardar tus respaldos. En la medida que permita la ley, nuestra responsabilidad se limita a lo que pagaste en los últimos 12 meses. Nada de esto limita tus derechos como consumidor.',
+         'Pulp Reader is provided "as is". We work to keep it running well and your data safe, but we recommend keeping your backups. To the extent the law allows, our liability is limited to what you paid in the last 12 months. Nothing here limits your consumer rights.')
+    + h2('7. Cambios y contacto', '7. Changes and contact')
+    + bi(f'Si cambiamos estos términos, publicamos la nueva versión aquí y te avisamos si el cambio es importante. Aplican las leyes de {COUNTRY_ES}, sin quitarte la protección de las leyes de tu país. Dudas: <a href="mailto:hola@pulpreader.com">hola@pulpreader.com</a>.',
+         f'If we change these terms we publish the new version here and tell you if the change matters. The laws of {COUNTRY_EN} apply, without removing the protection of the laws of your country. Questions: <a href="mailto:hola@pulpreader.com">hola@pulpreader.com</a>.'))
+
+# ---------- Privacy ----------
+privacy = (bi(f'Responsable de tus datos: {html.escape(SELLER)}, {COUNTRY_ES}. Contacto: <a href="mailto:hola@pulpreader.com">hola@pulpreader.com</a>. Recogemos lo mínimo para que Pulp Reader funcione y nunca vendemos tus datos.',
+              f'Data controller: {html.escape(SELLER)}, {COUNTRY_EN}. Contact: <a href="mailto:hola@pulpreader.com">hola@pulpreader.com</a>. We collect the minimum needed to run Pulp Reader and we never sell your data.')
+    + h2('Qué datos usamos y para qué', 'What we use and why')
+    + ul([('<strong>Tu correo</strong>, para tu cuenta, para la lista de espera y para la newsletter si te anotas.', '<strong>Your email</strong>, for your account, the waitlist and the newsletter if you join.'),
+          ('<strong>Los datos de tu biblioteca</strong> (nombres de archivo, series, progreso, listas, calificaciones y notas), para sincronizarlos entre tus equipos. Los archivos de tus cómics no se suben, salvo que contrates la copia en la nube del plan Pro.', '<strong>Your library data</strong> (file names, series, progress, lists, ratings and notes), to sync it across your devices. Your comic files are not uploaded unless you choose the Pro cloud copy.'),
+          ('<strong>Las páginas que mandas a la IA</strong> cuando usas traducción, fichas o identificación. Se envían para procesarse y no las guardamos después.', '<strong>Pages you send to the AI</strong> when you use translation, issue cards or identification. They are sent for processing and we do not keep them afterwards.'),
+          ('<strong>Tus compras</strong>: Paddle procesa el pago y nos dice qué plan tienes, tu correo y el país para impuestos. Nunca vemos tu tarjeta.', '<strong>Your purchases</strong>: Paddle processes the payment and tells us your plan, email and country for tax. We never see your card.'),
+          ('<strong>Un contador de uso diario</strong> de las funciones con IA, para aplicar los límites de cada plan.', '<strong>A daily usage counter</strong> for AI features, to apply each plan\'s limits.')])
+    + h2('Quién nos ayuda', 'Who helps us')
+    + ul([('Supabase (cuentas y sincronización), Cloudflare (sitio y servidor), Anthropic (IA), Paddle (pagos) y nuestro proveedor de correo para la newsletter. Solo usan tus datos para darnos ese servicio.', 'Supabase (accounts and sync), Cloudflare (website and server), Anthropic (AI), Paddle (payments) and our email provider for the newsletter. They only use your data to provide that service to us.')])
+    + h2('Cookies', 'Cookies')
+    + bi('El sitio no usa cookies ni rastreadores. La app guarda tu biblioteca y tus preferencias en tu propio navegador (almacenamiento local), no para seguirte.',
+         'The website uses no cookies or trackers. The app keeps your library and settings in your own browser (local storage), not to track you.')
+    + h2('Tus derechos', 'Your rights')
+    + bi('Puedes pedir ver, corregir, llevarte o borrar tus datos, o darte de baja de la newsletter con un clic. Escríbenos a hola@pulpreader.com y respondemos en menos de 30 días. Esto aplica bajo la Ley Federal de Protección de Datos Personales en México, el RGPD en Europa y las leyes de tu país.',
+         'You can ask to see, correct, export or delete your data, or unsubscribe from the newsletter with one click. Write to hola@pulpreader.com and we answer within 30 days. This applies under Mexico\'s federal data protection law, the GDPR in Europe and the laws of your country.')
+    + h2('Cuánto tiempo los guardamos', 'How long we keep it')
+    + bi('Mientras tengas cuenta. Si la borras, eliminamos tus datos en 30 días, salvo los registros de compra que la ley obliga a conservar.',
+         'While you have an account. If you delete it, we erase your data within 30 days, except purchase records the law requires us to keep.'))
+
+# ---------- Refunds ----------
+refunds = (bi('Si Pulp Reader no es para ti, te devolvemos tu dinero.', 'If Pulp Reader is not for you, we refund you.')
+    + ul([('<strong>14 días</strong> desde tu compra o desde cada renovación para pedir el reembolso completo, sin preguntas.', '<strong>14 days</strong> from your purchase or from each renewal to ask for a full refund, no questions asked.'),
+          ('Pídelo respondiendo a tu recibo de Paddle, en <a href="https://paddle.net">paddle.net</a> o escribiendo a <a href="mailto:hola@pulpreader.com">hola@pulpreader.com</a> con el correo de tu compra.', 'Ask by replying to your Paddle receipt, at <a href="https://paddle.net">paddle.net</a> or by writing to <a href="mailto:hola@pulpreader.com">hola@pulpreader.com</a> with your purchase email.'),
+          ('El reembolso vuelve a tu método de pago original; según tu banco tarda de 5 a 10 días hábiles.', 'The refund goes back to your original payment method; depending on your bank it takes 5 to 10 business days.'),
+          ('Al reembolsar, el plan pagado se desactiva en tu cuenta. Tus cómics y tu biblioteca se quedan contigo.', 'Once refunded, the paid plan is switched off in your account. Your comics and library stay with you.'),
+          ('Después de 14 días puedes cancelar la suscripción cuando quieras y no se vuelve a cobrar; conservas el acceso hasta el final del periodo pagado.', 'After 14 days you can cancel your subscription anytime and you will not be charged again; you keep access until the end of the paid period.')])
+    + bi(MOR_ES, MOR_EN))
+
+for slug, es, en, body in [('precios', 'Precios', 'Pricing', pricing), ('terminos', 'Términos de servicio', 'Terms of service', terms),
+                           ('privacidad', 'Aviso de privacidad', 'Privacy policy', privacy), ('reembolsos', 'Política de reembolsos', 'Refund policy', refunds)]:
+    open(os.path.join(OUT, slug + '.html'), 'w').write(page(slug, es, en, body))
+print('ok')
