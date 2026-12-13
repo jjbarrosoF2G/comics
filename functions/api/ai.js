@@ -201,18 +201,18 @@ Search the web (1 to 3 searches) to find the story arc this issue belongs to and
 Reply with ONLY one JSON object, no other text:
 {"story_title": string or null,
  "premise": "1 or 2 sentences that set up the issue WITHOUT spoilers (nothing past its first pages)",
- "arc": null or {"name": string, "part": number or null, "parts": number or null, "issues": [{"series": string, "issue": string, "year": number or null}]},
+ "arc": null or {"name": string, "part": number or null, "parts": number or null, "issues": [{"series": string, "issue": string, "volume_year": number or null}]},
  "characters": [{"name": string, "alias": string or null, "who": "one short line: who they are, no spoilers"}],
  "writer": string or null, "artist": string or null,
  "confidence": "high" | "medium" | "low"}
-Rules: arc only if a source names it; issues in reading order, this issue included, at most 12; at most 8 main characters, most important first; names as printed in the original; write premise and "who" in ${lang}; never invent: use null or leave things out when unsure.`;
+Rules: in arc.issues, write every issue of this same series with exactly the series name "${clip(b.series, 120)}" and volume_year = the year that volume started${b.year ? ' (' + (+b.year) + ')' : ''}; other series by their usual name and the year their volume started; arc only if a source names it; issues in reading order, this issue included, at most 12; at most 8 main characters, most important first; names as printed in the original; write premise and "who" in ${lang}; never invent: use null or leave things out when unsure.`;
 function cardParse(text) {
   const a = text.indexOf('{'), z = text.lastIndexOf('}');
   if (a < 0 || z <= a) return null;
   let o; try { o = JSON.parse(text.slice(a, z + 1)); } catch (e) { return null; }
   const s = (v, n) => v == null || v === '' ? null : clip(v, n);
   const arc = o.arc && o.arc.name ? { name: s(o.arc.name, 120), part: +o.arc.part || null, parts: +o.arc.parts || null,
-    issues: (Array.isArray(o.arc.issues) ? o.arc.issues : []).slice(0, 12).filter(x => x && x.series && x.issue != null).map(x => ({ series: s(x.series, 120), issue: s(x.issue, 20), year: +x.year || null })) } : null;
+    issues: (Array.isArray(o.arc.issues) ? o.arc.issues : []).slice(0, 12).filter(x => x && x.series && x.issue != null).map(x => ({ series: s(x.series, 120), issue: s(x.issue, 20), volume_year: +x.volume_year || +x.year || null })) } : null;
   return { story_title: s(o.story_title, 200), premise: s(o.premise, 600), arc,
     characters: (Array.isArray(o.characters) ? o.characters : []).slice(0, 8).filter(x => x && x.name).map(x => ({ name: s(x.name, 80), alias: s(x.alias, 80), who: s(x.who, 200) })),
     writer: s(o.writer, 120), artist: s(o.artist, 120), confidence: ['high', 'medium', 'low'].indexOf(o.confidence) >= 0 ? o.confidence : 'low' };
@@ -221,7 +221,7 @@ async function cardTask(env, token, b) {
   const series = clip(b.series, 120).trim(), issue = clip(b.issue, 20).trim(), lang = LANGS[b.lang] ? b.lang : 'es';
   if (!series || !issue) return fail(400, 'bad_input', 'Missing series or issue.');
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const key = new Request('https://cache.pulpreader.com/card/v1/' + lang + '/' + encodeURIComponent(norm(series)) + '/' + (+b.year || '') + '/' + encodeURIComponent(issue.toLowerCase()));
+  const key = new Request('https://cache.pulpreader.com/card/v2/' + lang + '/' + encodeURIComponent(norm(series)) + '/' + (+b.year || '') + '/' + encodeURIComponent(issue.toLowerCase()));
   if (cache) { const hit = await cache.match(key); if (hit) { const result = await hit.json(); return json({ ok: true, task: 'card', result, cached: true }); } }
 
   const limit = limitsOf(env).explain || 0;
