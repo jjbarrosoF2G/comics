@@ -239,6 +239,10 @@ h2{font:400 clamp(30px,4.2vw,48px)/1.08 "Dela Gothic One","Hanken Grotesk",sans-
 .fpass .price{font:800 40px/1 "Hanken Grotesk",sans-serif;color:#fff;margin:6px 0 4px}.fpass .price small{font-size:17px;color:var(--mut);font-weight:700}
 .fpass ul{margin:18px 0 22px;padding:0;list-style:none}.fpass li{padding:7px 0 7px 30px;position:relative;color:#d7dcf3}.fpass li:before{content:"★";position:absolute;left:4px;color:var(--yl)}
 .fpass .fine{font-size:13px;color:var(--mut);margin-top:14px}.fpass .fine a{color:var(--mut)}
+.fpass .duo{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;max-width:980px;margin:0 auto;align-items:start}.fpass .duo .card{max-width:none;margin:0}
+.fpass .card.free{box-shadow:none}.fpass .card.free li:before{content:"✓";color:var(--mut)}.fpass .card.free .price{color:#d7dcf3}
+.fpass .ftag{font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+@media (max-width:820px){.fpass .duo{grid-template-columns:1fr}}
 .join{text-align:center;position:relative;overflow:hidden;isolation:isolate}
 .join .floor{height:60%}
 .join h2,.join .sub{margin-left:auto;margin-right:auto}
@@ -390,11 +394,27 @@ footer a{color:var(--ink)}
  <div class="wrap">
   <div class="eyebrow" style="justify-content:center"><span class="es">Preventa</span><span class="en">Presale</span> <span class="kana">ファウンダー</span></div>
   <h2 style="text-align:center"><span class="es">Hazte fundador de Pulp Reader.</span><span class="en">Become a Pulp Reader founder.</span></h2>
-  <p class="sub" style="text-align:center;margin-left:auto;margin-right:auto"><span class="es">Para quienes quieren a Pulp desde el principio, con un precio de preventa que no sube. Solo hasta el 6 de enero.</span><span class="en">For people who want Pulp from the start, with a presale price that never goes up. Only until January 6.</span></p>
+  <p class="sub" style="text-align:center;margin-left:auto;margin-right:auto"><span class="es">Leer es gratis, siempre. El pase de fundador suma la IA, todos los temas y las apps, con un precio de preventa que no sube. Solo hasta el 6 de enero.</span><span class="en">Reading is free, always. The founder pass adds the AI, every theme and the apps, at a presale price that never goes up. Only until January 6.</span></p>
+  <div class="duo">
+  <div class="card free">
+   <div class="ftag"><span class="es">Gratis, siempre</span><span class="en">Free, always</span></div>
+   <div class="price">US$0</div>
+   <ul>
+    <li><span class="es">El lector completo en el navegador: tus PDF, CBZ y CBR.</span><span class="en">The full reader in your browser: your PDF, CBZ and CBR files.</span></li>
+    <li><span class="es">Todos los modos: página, doble página, viñeta por viñeta e infinite scroll.</span><span class="en">Every mode: page, two-page spread, panel by panel and infinite scroll.</span></li>
+    <li><span class="es">Series, listas, progreso y sincronización entre tus equipos.</span><span class="en">Series, lists, progress and sync across your devices.</span></li>
+    <li><span class="es">Temas Cyberpunk y Minimalista.</span><span class="en">Cyberpunk and Minimal themes.</span></li>
+    <li><span class="es">Una probadita de IA cada día.</span><span class="en">A taste of the AI each day.</span></li>
+   </ul>
+   <a class="btn ghost" href="https://app.pulpreader.com/" target="_blank" rel="noopener"><span class="es">Empieza a leer</span><span class="en">Start reading</span></a>
+   <p class="fine"><span class="es">Sin prueba con fecha de corte y sin tarjeta.</span><span class="en">No trial cut-off and no card.</span></p>
+  </div>
   <div class="card">
+   <div class="ftag"><span class="es">Fundador</span><span class="en">Founder</span></div>
    <div class="price">US$19.99 <small><span class="es">al año</span><span class="en">a year</span></small></div>
    <ul>
     <li><span class="es">Todo lo de Standard desde hoy en la web: traducción de globos, fichas de cada número e identificación con IA, con límites diarios más altos.</span><span class="en">Everything in Standard on the web from today: balloon translation, issue cards and AI identification, with higher daily limits.</span></li>
+    <li><span class="es">Todos los temas: Heroes, Villanos y Pulp también.</span><span class="en">Every theme: Heroes, Villains and Pulp too.</span></li>
     <li><span class="es">La app completa para iPhone, iPad, Android y compu cuando salga, incluida.</span><span class="en">The full app for iPhone, iPad, Android and computer when it comes out, included.</span></li>
     <li><span class="es">Las novedades antes que nadie.</span><span class="en">New features before anyone else.</span></li>
     <li><span class="es">Tu precio congelado mientras sigas suscrito.</span><span class="en">Your price locked for as long as you stay subscribed.</span></li>
@@ -402,6 +422,7 @@ footer a{color:var(--ink)}
    </ul>
    <a class="btn" href="https://app.pulpreader.com/#fundador" target="_blank" rel="noopener"><span class="es">Hazte fundador</span><span class="en">Become a founder</span> <span aria-hidden="true">→</span></a>
    <p class="fine"><span class="es">Pago seguro con Paddle, que cobra los impuestos de tu país. Reembolso completo en 14 días, sin preguntas. Cancela cuando quieras.</span><span class="en">Secure payment through Paddle, which handles your country's taxes. Full refund within 14 days, no questions asked. Cancel anytime.</span> <a href="precios"><span class="es">Precios</span><span class="en">Pricing</span></a> · <a href="reembolsos"><span class="es">Reembolsos</span><span class="en">Refunds</span></a></p>
+  </div>
   </div>
  </div>
 </section>

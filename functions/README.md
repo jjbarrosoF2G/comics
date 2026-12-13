@@ -36,6 +36,7 @@
 | `PADDLE_PLANS` | Text | optional | JSON `{"pri_...":"founder","pri_...":"plus"}`; any other price counts as founder |
 | `PAY_LABEL_ES`, `PAY_LABEL_EN` | Text | payments | price as shown in the app, e.g. `US$19.99 el primer año` |
 | `PAY_OPEN` | Text | optional | `0` hides the founder button |
+| `FREE_THEMES` | Text | optional | extra themes open to everyone, comma separated (ids: `heroes`, `villains`, `classic`). Cyberpunk and Minimal are always free. Example: `villains` on the Lex Luthor's Lair announcement day |
 | `SUPABASE_SECRET_KEY` | Secret | payments | Supabase secret key (`sb_secret_...`), only the webhook uses it |
 | `PULP_FILES` | R2 binding | cloud | Bindings > Add > R2 bucket, bucket `pulp-files` (private, no public access) |
 | `CLOUD_GB` | Text | optional | cloud storage per Pro person in GB (default 100) |
