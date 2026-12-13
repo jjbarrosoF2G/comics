@@ -2,7 +2,7 @@
 # Edit the texts below and run: python3 site/legal-src/build.py
 import os, html
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-SELLER = os.environ.get('PULP_SELLER', '[NOMBRE LEGAL DEL VENDEDOR]')  # legal name of the person or company that sells Pulp Reader
+SELLER = os.environ.get('PULP_SELLER', 'Jose Joaquín Barroso Rodriguez')  # legal name of the person or company that sells Pulp Reader
 COUNTRY_ES, COUNTRY_EN = 'México', 'Mexico'
 UPDATED_ES, UPDATED_EN = '13 de diciembre de 2026', 'December 13, 2026'
 
