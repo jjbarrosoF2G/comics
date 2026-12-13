@@ -10,6 +10,9 @@
 - `api/paddle.js`: `POST /api/paddle`, Paddle webhook. Checks the `Paddle-Signature`, then writes each completed payment
   to Supabase `pulp_entitlements` (plan, buyer email, account, end of the paid period + 3 days) and switches off full
   refunds and chargebacks. Paddle is the merchant of record: it charges and handles sales tax, VAT and IVA.
+- `api/files.js`: the Pro cloud library, `/api/files`. Each person's comic files in the private R2 bucket bound as
+  `PULP_FILES`, under `u/<user id>/`; the list is the Supabase table `pulp_cloud_files` (`supabase/cloud.sql`). Upload needs
+  the Pro plan (a `pulp_entitlements` row with plan `pro`); files go up in 16 MB parts. Reading and deleting work without Pro.
 - `_lib/limits.js`: daily AI limits per plan, shared by `api/ai.js` and `api/pay.js`. Paid plans: identify 100,
   translate 40, explain 30. Free: identify 30, translate 3, explain 3.
 - `_lib/anthropic.mjs`: the official Anthropic TypeScript SDK (`@anthropic-ai/sdk` 1.20.0) bundled into one file, so
@@ -34,12 +37,15 @@
 | `PAY_LABEL_ES`, `PAY_LABEL_EN` | Text | payments | price as shown in the app, e.g. `US$19.99 el primer año` |
 | `PAY_OPEN` | Text | optional | `0` hides the founder button |
 | `SUPABASE_SECRET_KEY` | Secret | payments | Supabase secret key (`sb_secret_...`), only the webhook uses it |
+| `PULP_FILES` | R2 binding | cloud | Bindings > Add > R2 bucket, bucket `pulp-files` (private, no public access) |
+| `CLOUD_GB` | Text | optional | cloud storage per Pro person in GB (default 100) |
 | `AI_GLOBAL_DAILY` | Text | optional | total calls a day for everyone (default 20000) |
 | `AI_MODEL` | Text | optional | default `claude-haiku-5-5` (identify, explain) |
 | `AI_MODEL_TRANSLATE` | Text | optional | default `claude-sonnet-5-5` (balloon translation) |
 | `AI_MODEL_CARD` | Text | optional | default `claude-sonnet-5-5` with web search (issue card; cached 30 days for everyone, counts under the explain limit) |
 
 Run `supabase/ai-usage.sql` once in Supabase > SQL Editor (project Pulp_reader) before turning it on.
+Run `supabase/cloud.sql` before turning on the cloud library (needs `founders.sql` first).
 Run `supabase/founders.sql` when payments open: from then on, accounts without a paid plan get the free limits.
 
 Local test: `npx wrangler pages dev site --binding ANTHROPIC_API_KEY=... ` (bindings `SUPABASE_URL` and
