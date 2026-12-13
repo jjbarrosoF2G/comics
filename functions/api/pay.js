@@ -1,0 +1,23 @@
+// Pulp Reader payments: GET /api/pay -> what the app needs to open the Paddle checkout.
+// Only public values (Paddle's client-side token is meant for the browser). Change the price in Paddle and
+// in these settings; the app needs no new build.
+//   PADDLE_CLIENT_TOKEN   text  client-side token (Paddle > Developer tools > Authentication), live_... or test_...
+//   PADDLE_PRICE_FOUNDER  text  price id of the founder pass (pri_...)
+//   PADDLE_ENV            text  "sandbox" or "production"
+//   PAY_LABEL_ES, PAY_LABEL_EN  text  the price as people should read it, e.g. "US$19.99 el primer año"
+//   PAY_OPEN              text  "0" hides the button without removing anything (default: open when the token and price exist)
+import { limitsFor } from '../_lib/limits.js';
+
+export function onRequestGet({ env }) {
+  const ready = !!(env.PADDLE_CLIENT_TOKEN && env.PADDLE_PRICE_FOUNDER) && env.PAY_OPEN !== '0';
+  const body = {
+    ready,
+    env: env.PADDLE_ENV === 'sandbox' ? 'sandbox' : 'production',
+    token: ready ? env.PADDLE_CLIENT_TOKEN : null,
+    price: ready ? env.PADDLE_PRICE_FOUNDER : null,
+    label: { es: env.PAY_LABEL_ES || '', en: env.PAY_LABEL_EN || '' },
+    limits: { free: limitsFor(env, 'free'), founder: limitsFor(env, 'founder') },
+  };
+  return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' } });
+}
+export function onRequest() { return new Response('Use GET.', { status: 405 }); }
