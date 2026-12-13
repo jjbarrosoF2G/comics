@@ -46,7 +46,11 @@ async function buyerEmail(env, d) {
 }
 function planOf(env, d) {
   let map = {}; try { if (env.PADDLE_PLANS) map = JSON.parse(env.PADDLE_PLANS); } catch (e) {}
-  for (const it of d.items || []) { const id = it.price && it.price.id || it.price_id; if (id && map[id]) return map[id]; }
+  for (const it of d.items || []) {
+    const id = it.price && it.price.id || it.price_id;
+    if (id && map[id]) return map[id];
+    if (id && (id === env.PADDLE_PRICE_BASIC_MONTH || id === env.PADDLE_PRICE_BASIC_YEAR)) return 'basic';
+  }
   return 'founder';
 }
 

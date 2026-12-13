@@ -37,6 +37,9 @@
 | `PAY_LABEL_ES`, `PAY_LABEL_EN` | Text | payments | price as shown in the app, e.g. `US$19.99 el primer año` |
 | `PAY_OPEN` | Text | optional | `0` hides the founder button |
 | `FREE_THEMES` | Text | optional | extra themes open to everyone, comma separated (ids: `heroes`, `villains`, `classic`). Cyberpunk and Minimal are always free. Example: `villains` on the Lex Luthor's Lair announcement day |
+| `PADDLE_PRICE_BASIC_MONTH`, `PADDLE_PRICE_BASIC_YEAR` | Text | Basic | price ids of Pulp Reader Basic (reader only, AI stays at the free taste). Without them the app offers only the founder pass |
+| `PAY_BASIC_LABEL_ES`, `PAY_BASIC_LABEL_EN` | Text | Basic | e.g. `US$1.49 al mes o US$12.99 al año` |
+| `TRIAL_DAYS`, `TRIAL_COMICS` | Text | optional | free trial per device, default `7` days or `10` comics, whichever comes first |
 | `SUPABASE_SECRET_KEY` | Secret | payments | Supabase secret key (`sb_secret_...`), only the webhook uses it |
 | `PULP_FILES` | R2 binding | cloud | Bindings > Add > R2 bucket, bucket `pulp-files` (private, no public access) |
 | `CLOUD_GB` | Text | optional | cloud storage per Pro person in GB (default 100) |

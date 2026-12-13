@@ -34,7 +34,7 @@
 <meta name="twitter:site" content="@pulpreaderapp">
 <meta name="twitter:image" content="https://pulpreader.com/og.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Pulp Reader","alternateName":"Pulp Reader リーダー","applicationCategory":"EntertainmentApplication","operatingSystem":"Web, iOS, iPadOS, Android","description":"The comic reader for collectors and creators. Reads your own DRM-free PDF, CBZ and CBR files.","url":"https://pulpreader.com/","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free beta"},"sameAs":["https://www.instagram.com/pulpreader","https://www.tiktok.com/@pulpreader","https://www.threads.com/@pulpreader","https://x.com/pulpreaderapp","https://www.youtube.com/@pulpreaderapp"]}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Pulp Reader","alternateName":"Pulp Reader リーダー","applicationCategory":"EntertainmentApplication","operatingSystem":"Web, iOS, iPadOS, Android","description":"The comic reader for collectors and creators. Reads your own DRM-free PDF, CBZ and CBR files.","url":"https://pulpreader.com/","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free trial: 7 days or 10 comics"},"sameAs":["https://www.instagram.com/pulpreader","https://www.tiktok.com/@pulpreader","https://www.threads.com/@pulpreader","https://x.com/pulpreaderapp","https://www.youtube.com/@pulpreaderapp"]}
 </script>
 <style>
 @font-face{font-family:"Hanken Grotesk";src:url(fonts/hanken-grotesk-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -240,7 +240,7 @@ h2{font:400 clamp(30px,4.2vw,48px)/1.08 "Dela Gothic One","Hanken Grotesk",sans-
 .fpass ul{margin:18px 0 22px;padding:0;list-style:none}.fpass li{padding:7px 0 7px 30px;position:relative;color:#d7dcf3}.fpass li:before{content:"★";position:absolute;left:4px;color:var(--yl)}
 .fpass .fine{font-size:13px;color:var(--mut);margin-top:14px}.fpass .fine a{color:var(--mut)}
 .fpass .duo{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;max-width:980px;margin:0 auto;align-items:start}.fpass .duo .card{max-width:none;margin:0}
-.fpass .card.free{box-shadow:none}.fpass .card.free li:before{content:"✓";color:var(--mut)}.fpass .card.free .price{color:#d7dcf3}
+.fpass .card.free{box-shadow:none}.fpass .card.free li:before{content:"✓";color:var(--mut)}.fpass .card.free .price{color:#d7dcf3}.fpass .card.free .price small{display:block;margin-top:8px}
 .fpass .ftag{font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 @media (max-width:820px){.fpass .duo{grid-template-columns:1fr}}
 .join{text-align:center;position:relative;overflow:hidden;isolation:isolate}
@@ -312,7 +312,7 @@ footer a{color:var(--ink)}
     <span class="en">Read your own DRM-free PDF, CBZ and CBR files the way they deserve: page by page, as two-page spreads, panel by panel or in infinite scroll. Built Spanish-first. Your library lives on your device. We don't sell or distribute comics: this is the reader for yours.</span>
    </p>
    <div class="ctas">
-    <a class="btn" href="https://app.pulpreader.com/" target="_blank" rel="noopener"><span class="es">Prueba la beta gratis</span><span class="en">Try the free beta</span> <span aria-hidden="true">→</span></a>
+    <a class="btn" href="https://app.pulpreader.com/" target="_blank" rel="noopener"><span class="es">Pruébalo gratis 7 días</span><span class="en">Try it free for 7 days</span> <span aria-hidden="true">→</span></a>
     <a class="btn ghost" href="#fundadores"><span class="es">Hazte fundador</span><span class="en">Become a founder</span></a>
    </div>
    <p class="note"><span class="es">Funciona en el navegador del celular, la tablet y la compu. Sin cuenta.</span><span class="en">Runs in the browser on your phone, tablet and computer. No account needed.</span></p>
@@ -394,11 +394,11 @@ footer a{color:var(--ink)}
  <div class="wrap">
   <div class="eyebrow" style="justify-content:center"><span class="es">Preventa</span><span class="en">Presale</span> <span class="kana">ファウンダー</span></div>
   <h2 style="text-align:center"><span class="es">Hazte fundador de Pulp Reader.</span><span class="en">Become a Pulp Reader founder.</span></h2>
-  <p class="sub" style="text-align:center;margin-left:auto;margin-right:auto"><span class="es">Leer es gratis, siempre. El pase de fundador suma la IA, todos los temas y las apps, con un precio de preventa que no sube. Solo hasta el 6 de enero.</span><span class="en">Reading is free, always. The founder pass adds the AI, every theme and the apps, at a presale price that never goes up. Only until January 6.</span></p>
+  <p class="sub" style="text-align:center;margin-left:auto;margin-right:auto"><span class="es">Pruébalo gratis 7 días o 10 cómics. Después, el Básico cuesta menos que un café al mes, y el pase de fundador suma la IA, todos los temas y las apps, con un precio de preventa que no sube. Solo hasta el 6 de enero.</span><span class="en">Try it free for 7 days or 10 comics. After that, Basic costs less than a coffee a month, and the founder pass adds the AI, every theme and the apps, at a presale price that never goes up. Only until January 6.</span></p>
   <div class="duo">
   <div class="card free">
-   <div class="ftag"><span class="es">Gratis, siempre</span><span class="en">Free, always</span></div>
-   <div class="price">US$0</div>
+   <div class="ftag"><span class="es">Básico</span><span class="en">Basic</span></div>
+   <div class="price">US$1.49 <small><span class="es">al mes o US$12.99 al año</span><span class="en">a month or US$12.99 a year</span></small></div>
    <ul>
     <li><span class="es">El lector completo en el navegador: tus PDF, CBZ y CBR.</span><span class="en">The full reader in your browser: your PDF, CBZ and CBR files.</span></li>
     <li><span class="es">Todos los modos: página, doble página, viñeta por viñeta e infinite scroll.</span><span class="en">Every mode: page, two-page spread, panel by panel and infinite scroll.</span></li>
@@ -406,14 +406,14 @@ footer a{color:var(--ink)}
     <li><span class="es">Temas Cyberpunk y Minimalista.</span><span class="en">Cyberpunk and Minimal themes.</span></li>
     <li><span class="es">Una probadita de IA cada día.</span><span class="en">A taste of the AI each day.</span></li>
    </ul>
-   <a class="btn ghost" href="https://app.pulpreader.com/" target="_blank" rel="noopener"><span class="es">Empieza a leer</span><span class="en">Start reading</span></a>
-   <p class="fine"><span class="es">Sin prueba con fecha de corte y sin tarjeta.</span><span class="en">No trial cut-off and no card.</span></p>
+   <a class="btn ghost" href="https://app.pulpreader.com/" target="_blank" rel="noopener"><span class="es">Pruébalo gratis</span><span class="en">Try it free</span></a>
+   <p class="fine"><span class="es">Prueba gratis de 7 días o 10 cómics, lo que pase primero, con todo incluido. Sin tarjeta.</span><span class="en">Free trial of 7 days or 10 comics, whichever comes first, with everything included. No card.</span></p>
   </div>
   <div class="card">
    <div class="ftag"><span class="es">Fundador</span><span class="en">Founder</span></div>
    <div class="price">US$19.99 <small><span class="es">al año</span><span class="en">a year</span></small></div>
    <ul>
-    <li><span class="es">Todo lo de Standard desde hoy en la web: traducción de globos, fichas de cada número e identificación con IA, con límites diarios más altos.</span><span class="en">Everything in Standard on the web from today: balloon translation, issue cards and AI identification, with higher daily limits.</span></li>
+    <li><span class="es">Todo lo del Básico, más todo lo de Standard desde hoy en la web: traducción de globos, fichas de cada número e identificación con IA, con límites diarios más altos.</span><span class="en">Everything in Basic, plus everything in Standard on the web from today: balloon translation, issue cards and AI identification, with higher daily limits.</span></li>
     <li><span class="es">Todos los temas: Heroes, Villanos y Pulp también.</span><span class="en">Every theme: Heroes, Villains and Pulp too.</span></li>
     <li><span class="es">La app completa para iPhone, iPad, Android y compu cuando salga, incluida.</span><span class="en">The full app for iPhone, iPad, Android and computer when it comes out, included.</span></li>
     <li><span class="es">Las novedades antes que nadie.</span><span class="en">New features before anyone else.</span></li>
