@@ -20,6 +20,8 @@ create index if not exists pulp_entitlements_email on public.pulp_entitlements (
 create index if not exists pulp_entitlements_user on public.pulp_entitlements (user_id);
 alter table public.pulp_entitlements enable row level security;
 -- no policies on purpose: only the secret key (webhook) and the functions below touch it
+-- new tables in this project are not exposed to the API keys by default: let the secret key (service_role) write it
+grant select, insert, update on public.pulp_entitlements to service_role;
 
 -- the signed-in person's plan: {"plan": "founder"|"free", "until": timestamp or null, "since": timestamp or null}
 create or replace function public.pulp_plan()
