@@ -8,6 +8,7 @@
 //   { task: "identify",  name, pages?, cover?: dataURL/base64 jpeg, info?: {ComicInfo fields} }
 //   { task: "translate", image: dataURL/base64 jpeg|png|webp, lang: "es" }
 //   { task: "explain",   image, question?, title?, lang? }
+//   { task: "quote",     image, lang? }  (Pad: the words inside one clipped panel; counts as explain)
 //   { task: "card",      series, issue, year?, publisher?, title?, gcd?, lang? }  (issue card; counts as explain)
 // Answer: { ok: true, task, result, usage: { used, limit } } or { ok: false, error, code } with an HTTP status.
 import Anthropic from '../_lib/anthropic.mjs';
@@ -112,7 +113,26 @@ function explainRequest(b) {
   };
 }
 
-const TASKS = { identify: identifyRequest, translate: translateRequest, explain: explainRequest };
+// Pad: read the words of one clipped panel so the reader can keep them as a quote
+const QUOTE_SCHEMA = {
+  type: 'object', additionalProperties: false, required: ['quotes'],
+  properties: { quotes: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['speaker', 'text'], properties: { speaker: nul('string'), text: { type: 'string' } } } } },
+};
+function quoteRequest(b) {
+  const img = imageOf(b.image);
+  if (!img) return null;
+  return {
+    max_tokens: 1200, schema: QUOTE_SCHEMA,
+    messages: [{ role: 'user', content: [img, { type: 'text', text: 'This picture is one panel (or a piece of a page) that a reader clipped from a comic or a book to keep as a quote. ' +
+      'Transcribe the lettered words in reading order, one item per balloon, caption or paragraph. Keep the original language (do not translate). ' +
+      'Comics letter in capitals: write the words in normal sentence case instead (keep names, acronyms and shouted words that are clearly emphasised in capitals), and join words split across lines. ' +
+      'Leave out sound effects unless they are the only words. speaker = the character who says it when the picture makes it clear, Narrator for captions, otherwise null. If there are no words, return an empty list.' }] }],
+  };
+}
+
+const TASKS = { identify: identifyRequest, translate: translateRequest, explain: explainRequest, quote: quoteRequest };
+// tasks that share another task's daily allowance (the database only knows identify, translate and explain)
+const QUOTA_OF = { quote: 'explain' };
 
 /* ---------- Supabase: who is asking, and count the use (atomic, in the database) ---------- */
 async function takeQuota(env, token, task) {
@@ -276,9 +296,10 @@ export async function onRequestPost(ctx) {
   const req = TASKS[task](b);
   if (!req) return fail(400, 'bad_input', task === 'identify' ? 'Missing the file name.' : 'Missing or unreadable picture.');
 
-  const limit = limitsOf(env)[task] || 0;
+  const kind = QUOTA_OF[task] || task;
+  const limit = limitsOf(env)[kind] || 0;
   let q;
-  try { q = await takeQuota(env, token, task); } catch (e) { return fail(502, 'usage_down', 'Could not check your daily limit. Try again in a moment.'); }
+  try { q = await takeQuota(env, token, kind); } catch (e) { return fail(502, 'usage_down', 'Could not check your daily limit. Try again in a moment.'); }
   if (!q.auth) return fail(401, 'signin', 'Your session ended. Sign in again.');
   if (q.used > limit) return json({ ok: false, code: 'limit', error: 'You reached today\'s limit for this feature. It resets at midnight UTC.', usage: { used: limit, limit } }, 429);
   if (q.total > intEnv(env.AI_GLOBAL_DAILY, GLOBAL_DAILY)) return fail(503, 'busy', 'The AI features are resting for today. Try again tomorrow.');
