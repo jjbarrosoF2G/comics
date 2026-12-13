@@ -1,8 +1,8 @@
 // Pulp Reader web beta: keeps the app itself on the device so it opens with no connection.
 // Comics are not here: they live in IndexedDB. A new build changes VERSION, which installs a fresh copy and drops the old one.
-const VERSION = 'a1a952712a';
+const VERSION = '00006449c1';
 const CACHE = 'pulp-app-' + VERSION;
-const FILES = ['./', 'manifest.webmanifest', 'pdf.min.js', 'pdf.worker.min.js', 'unrar-worker.js', 'unrar.wasm', 'icon.png', 'icon-192.png', 'icon-512.png', 'favicon.png', 'comic-neue-700.woff2', 'comic-neue-700i.woff2'];
+const FILES = ['./', 'manifest.webmanifest', 'pdf.min.js', 'pdf.worker.min.js', 'unrar-worker.js', 'unrar.wasm', 'icon.png', 'icon-192.png', 'icon-512.png', 'favicon.png', 'comic-neue-700.woff2', 'comic-neue-700i.woff2', 'bangers-latin.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
