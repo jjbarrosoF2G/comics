@@ -12,14 +12,13 @@
 //   { task: "card",      series, issue, year?, publisher?, title?, gcd?, lang? }  (issue card; counts as explain)
 // Answer: { ok: true, task, result, usage: { used, limit } } or { ok: false, error, code } with an HTTP status.
 import Anthropic from '../_lib/anthropic.mjs';
+import { limitsFor } from '../_lib/limits.js';
 
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const SB_KEY = 'sb_publishable_olo4fOR9i7YuN5uoWXj7ww_EsJbLZ9t'; // public key, same one the app uses
 const MODEL = 'claude-haiku-5-5';
 // balloon translation needs precise balloon positions: Haiku placed them badly in real pages, Sonnet 5.5 does it well
 const TRANSLATE_MODEL = 'claude-sonnet-5-5';
-// per person per day; override with the AI_LIMITS variable, e.g. {"identify":100,"translate":60,"explain":30}
-const LIMITS = { identify: 100, translate: 40, explain: 30 };
 const GLOBAL_DAILY = 20000; // all users together; override with AI_GLOBAL_DAILY
 const MAX_IMAGE = 2.5 * 1024 * 1024; // base64 characters
 
@@ -29,11 +28,7 @@ const json = (o, status) => new Response(JSON.stringify(o), { status: status || 
 const fail = (status, code, error) => json({ ok: false, code, error }, status);
 
 function intEnv(v, d) { const n = parseInt(v, 10); return n > 0 ? n : d; }
-function limitsOf(env) {
-  let L = LIMITS;
-  try { if (env.AI_LIMITS) L = Object.assign({}, LIMITS, JSON.parse(env.AI_LIMITS)); } catch (e) {}
-  return L;
-}
+const limitsOf = limitsFor;
 // "data:image/jpeg;base64,...." or bare base64 -> { media_type, data }
 function imageOf(s) {
   if (typeof s !== 'string' || !s) return null;
@@ -144,7 +139,7 @@ async function takeQuota(env, token, task) {
   let d = null; try { d = await r.json(); } catch (e) {}
   if (r.status === 401 || r.status === 403) return { auth: false };
   if (!r.ok || !d) throw new Error('usage counter failed (' + r.status + ')' + (d && d.message ? ': ' + d.message : ''));
-  return { auth: true, used: +d.used || 0, total: +d.total || 0 };
+  return { auth: true, used: +d.used || 0, total: +d.total || 0, plan: d.plan || null };
 }
 
 /* ---------- Grand Comics Database (optional, preferred): confirm series + issue when GCD_USER + GCD_PASS (or GCD_TOKEN) are set ----------
@@ -244,11 +239,11 @@ async function cardTask(env, token, b) {
   const key = new Request('https://cache.pulpreader.com/card/v2/' + lang + '/' + encodeURIComponent(norm(series)) + '/' + (+b.year || '') + '/' + encodeURIComponent(issue.toLowerCase()));
   if (cache) { const hit = await cache.match(key); if (hit) { const result = await hit.json(); return json({ ok: true, task: 'card', result, cached: true }); } }
 
-  const limit = limitsOf(env).explain || 0;
   let q;
   try { q = await takeQuota(env, token, 'explain'); } catch (e) { return fail(502, 'usage_down', 'Could not check your daily limit. Try again in a moment.'); }
   if (!q.auth) return fail(401, 'signin', 'Your session ended. Sign in again.');
-  if (q.used > limit) return json({ ok: false, code: 'limit', error: 'You reached today\'s limit for this feature. It resets at midnight UTC.', usage: { used: limit, limit } }, 429);
+  const limit = limitsOf(env, q.plan).explain || 0;
+  if (q.used > limit) return json({ ok: false, code: 'limit', error: 'You reached today\'s limit for this feature. It resets at midnight UTC.', usage: { used: limit, limit, plan: q.plan || null } }, 429);
   if (q.total > intEnv(env.AI_GLOBAL_DAILY, GLOBAL_DAILY)) return fail(503, 'busy', 'The AI features are resting for today. Try again tomorrow.');
 
   const facts = await gcdFacts(env, b);
@@ -297,11 +292,11 @@ export async function onRequestPost(ctx) {
   if (!req) return fail(400, 'bad_input', task === 'identify' ? 'Missing the file name.' : 'Missing or unreadable picture.');
 
   const kind = QUOTA_OF[task] || task;
-  const limit = limitsOf(env)[kind] || 0;
   let q;
   try { q = await takeQuota(env, token, kind); } catch (e) { return fail(502, 'usage_down', 'Could not check your daily limit. Try again in a moment.'); }
   if (!q.auth) return fail(401, 'signin', 'Your session ended. Sign in again.');
-  if (q.used > limit) return json({ ok: false, code: 'limit', error: 'You reached today\'s limit for this feature. It resets at midnight UTC.', usage: { used: limit, limit } }, 429);
+  const limit = limitsOf(env, q.plan)[kind] || 0;
+  if (q.used > limit) return json({ ok: false, code: 'limit', error: 'You reached today\'s limit for this feature. It resets at midnight UTC.', usage: { used: limit, limit, plan: q.plan || null } }, 429);
   if (q.total > intEnv(env.AI_GLOBAL_DAILY, GLOBAL_DAILY)) return fail(503, 'busy', 'The AI features are resting for today. Try again tomorrow.');
 
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1, timeout: 60000 });
@@ -337,7 +332,7 @@ export async function onRequestPost(ctx) {
     if (!g || !g.found) { const m = await metronCheck(env, result); if (m) result.metron = m; }
   }
   console.log('ai', task, 'in', msg.usage && msg.usage.input_tokens, 'out', msg.usage && msg.usage.output_tokens);
-  return json({ ok: true, task, result, usage: { used: q.used, limit } });
+  return json({ ok: true, task, result, usage: { used: q.used, limit, plan: q.plan || null } });
 }
 
 export function onRequest() { return fail(405, 'method', 'Use POST.'); }
