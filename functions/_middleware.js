@@ -3,7 +3,8 @@
 const NOCACHE = /(^\/$|\.html$|\/sw\.js$|\.webmanifest$)/;
 export async function onRequest(ctx) {
   const url = new URL(ctx.request.url);
-  if (!url.hostname.startsWith('app.')) return ctx.next();
+  // the AI server (functions/api/) answers on every host
+  if (!url.hostname.startsWith('app.') || url.pathname.startsWith('/api/')) return ctx.next();
   const inner = new URL(url);
   inner.pathname = '/app' + url.pathname;
   let res = await ctx.env.ASSETS.fetch(new Request(inner, ctx.request));
