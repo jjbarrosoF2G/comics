@@ -7,7 +7,7 @@
 //   PADDLE_WEBHOOK_SECRET  secret   the notification destination's secret key (Paddle > Developer tools > Notifications)
 //   PADDLE_API_KEY         secret   API key, only to look up the buyer's email when the app did not send it
 //   PADDLE_ENV             text     "sandbox" while testing, "production" when live (default production)
-//   PADDLE_PLANS           text     optional JSON {"pri_...": "founder", "pri_...": "plus"}; any other price = founder
+//   PADDLE_PLANS           text     optional JSON {"pri_...": "founder", "pri_...": "standard", "pri_...": "pro"}; any other price = founder
 //   SUPABASE_SECRET_KEY    secret   Supabase secret key (sb_secret_...), Project Settings > API Keys
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const GRACE_DAYS = 3; // a late renewal does not switch anyone off at once

@@ -10,7 +10,7 @@ create table if not exists public.pulp_entitlements (
   ref text not null unique,              -- payment id from the payment provider (e.g. Paddle txn_...)
   email text not null,
   user_id uuid references auth.users (id) on delete set null,
-  plan text not null default 'founder',  -- founder | plus
+  plan text not null default 'founder',  -- founder | standard | pro | lifetime (anything but free counts as paid)
   source text not null default 'paddle',
   expires_at timestamptz,                -- null = never (one-time purchase)
   revoked boolean not null default false,-- refund or chargeback
