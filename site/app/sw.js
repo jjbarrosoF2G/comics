@@ -1,6 +1,6 @@
 // Pulp Reader web beta: keeps the app itself on the device so it opens with no connection.
 // Comics are not here: they live in IndexedDB. A new build changes VERSION, which installs a fresh copy and drops the old one.
-const VERSION = '92e5e34a36';
+const VERSION = 'b64b2b4cfa';
 const CACHE = 'pulp-app-' + VERSION;
 const FILES = ['./', 'manifest.webmanifest', 'pdf.min.js', 'pdf.worker.min.js', 'unrar-worker.js', 'unrar.wasm', 'icon.png', 'icon-192.png', 'icon-512.png', 'favicon.png'];
 self.addEventListener('install', e => {
