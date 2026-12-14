@@ -1,6 +1,6 @@
 // Pulp Reader web beta: keeps the app itself on the device so it opens with no connection.
 // Comics are not here: they live in IndexedDB. A new build changes VERSION, which installs a fresh copy and drops the old one.
-const VERSION = 'bea28dc389';
+const VERSION = 'f1a1ab1286';
 const CACHE = 'pulp-app-' + VERSION;
 const FILES = ['./', 'manifest.webmanifest', 'pdf.min.js', 'pdf.worker.min.js', 'unrar-worker.js', 'unrar.wasm', 'icon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'favicon.png', 'comic-neue-700.woff2', 'comic-neue-700i.woff2', 'anton-latin.woff2', 'alfa-slab-latin.woff2', 'rubik-dirt-latin.woff2', 'permanent-marker-latin.woff2'];
 self.addEventListener('install', e => {
@@ -14,15 +14,27 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;
-  // the page: try the network briefly so updates arrive, fall back to the saved copy offline
+  // the page: open the saved copy at once (no waiting on the network at launch), then check for a newer one in the background.
+  // If the page changed, it is saved for next time and the open app is told, so it can swap in quietly or offer an update.
   if (r.mode === 'navigate') {
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
-      try {
-        const net = await Promise.race([fetch(r), new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 4000))]);
-        if (net && net.ok) { c.put('./', net.clone()); return net; }
-        return (await c.match('./')) || net;
-      } catch (err) { return (await c.match('./')) || Response.error(); }
+      const hit = await c.match('./');
+      const old = hit && hit.clone();
+      const net = fetch(r).then(async res => {
+        if (!res || !res.ok || res.type !== 'basic') return res;
+        if (!old) { await c.put('./', res.clone()); return res; }
+        const id = t => { const m = /<meta name="pulp-build" content="([^"]+)"/.exec(t); return m ? m[1] : ''; };
+        const [a, b] = await Promise.all([old.text(), res.clone().text()]);
+        if (id(b) && id(a) !== id(b)) {
+          await c.put('./', res.clone());
+          const cs = await self.clients.matchAll({ type: 'window' });
+          cs.forEach(x => x.postMessage({ pulp: 'new' }));
+        }
+        return res;
+      });
+      if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+      try { return await net; } catch (err) { return Response.error(); }
     })());
     return;
   }
