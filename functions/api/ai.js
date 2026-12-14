@@ -1,25 +1,27 @@
 // Pulp Reader AI server: POST /api/ai (app.pulpreader.com/api/ai and pulpreader.com/api/ai).
 // The Anthropic API key lives only here, as the Cloudflare secret ANTHROPIC_API_KEY.
 // Every call needs a signed-in Pulp Reader account (Supabase access token in Authorization: Bearer ...).
-// Supabase counts uses per person per day (function public.pulp_ai_take, see supabase/ai-usage.sql),
-// so nobody can spend more than the daily limits below, and there is a total cap for everyone together.
+// Supabase counts uses per person per day (function public.pulp_ai_take, see supabase/ai-limits.sql), and
+// _lib/limits.js decides per plan: daily + monthly limits for paid plans, no AI for Basic, a small total during the
+// first days of a free account (the trial). There is also a daily cap for everyone together (AI_GLOBAL_DAILY).
 //
 // Tasks (JSON body):
 //   { task: "identify",  name, pages?, cover?: dataURL/base64 jpeg, info?: {ComicInfo fields} }
 //   { task: "translate", image: dataURL/base64 jpeg|png|webp, lang: "es" }
 //   { task: "explain",   image, question?, title?, lang? }
 //   { task: "quote",     image, lang? }  (Pad: the words inside one clipped panel; counts as explain)
-//   { task: "card",      series, issue, year?, publisher?, title?, gcd?, lang? }  (issue card; counts as explain)
-// Answer: { ok: true, task, result, usage: { used, limit } } or { ok: false, error, code } with an HTTP status.
+//   { task: "card",      series, issue, year?, publisher?, title?, gcd?, lang? }  (issue card; its own limit, "card")
+// Answer: { ok: true, task, result, usage: { used, plan } } or { ok: false, error, code } with an HTTP status.
+// Codes when a limit stops the use: limit (today's), month (this month's), plan (Basic: no AI), trial (free trial used up or over).
 import Anthropic from '../_lib/anthropic.mjs';
-import { limitsFor } from '../_lib/limits.js';
+import { checkLimit } from '../_lib/limits.js';
 
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const SB_KEY = 'sb_publishable_olo4fOR9i7YuN5uoWXj7ww_EsJbLZ9t'; // public key, same one the app uses
 const MODEL = 'claude-haiku-5-5';
 // balloon translation needs precise balloon positions: Haiku placed them badly in real pages, Sonnet 5.5 does it well
 const TRANSLATE_MODEL = 'claude-sonnet-5-5';
-const GLOBAL_DAILY = 20000; // all users together; override with AI_GLOBAL_DAILY
+const GLOBAL_DAILY = 2000; // all users together; override with AI_GLOBAL_DAILY
 const MAX_IMAGE = 2.5 * 1024 * 1024; // base64 characters
 
 const LANGS = { es: 'Spanish (Latin America)', 'es-419': 'Spanish (Latin America)', 'es-ES': 'Spanish (Spain)', en: 'English', fr: 'French', it: 'Italian', pt: 'Portuguese (Brazil)', de: 'German' };
@@ -28,7 +30,6 @@ const json = (o, status) => new Response(JSON.stringify(o), { status: status || 
 const fail = (status, code, error) => json({ ok: false, code, error }, status);
 
 function intEnv(v, d) { const n = parseInt(v, 10); return n > 0 ? n : d; }
-const limitsOf = limitsFor;
 // "data:image/jpeg;base64,...." or bare base64 -> { media_type, data }
 function imageOf(s) {
   if (typeof s !== 'string' || !s) return null;
@@ -126,7 +127,7 @@ function quoteRequest(b) {
 }
 
 const TASKS = { identify: identifyRequest, translate: translateRequest, explain: explainRequest, quote: quoteRequest };
-// tasks that share another task's daily allowance (the database only knows identify, translate and explain)
+// tasks that share another task's allowance (the database knows identify, translate, explain and card)
 const QUOTA_OF = { quote: 'explain' };
 
 /* ---------- Supabase: who is asking, and count the use (atomic, in the database) ---------- */
@@ -138,8 +139,11 @@ async function takeQuota(env, token, task) {
   });
   let d = null; try { d = await r.json(); } catch (e) {}
   if (r.status === 401 || r.status === 403) return { auth: false };
+  // before supabase/ai-limits.sql the counter only knows identify/translate/explain: count cards as explain
+  if (!r.ok && task === 'card' && d && /unknown kind/.test(d.message || '')) return takeQuota(env, token, 'explain');
   if (!r.ok || !d) throw new Error('usage counter failed (' + r.status + ')' + (d && d.message ? ': ' + d.message : ''));
-  return { auth: true, used: +d.used || 0, total: +d.total || 0, plan: d.plan || null };
+  const num = v => v == null ? null : +v || 0;
+  return { auth: true, used: +d.used || 0, month: num(d.month), ever: num(d.ever), joined: d.joined || null, total: +d.total || 0, plan: d.plan || null };
 }
 
 /* ---------- Grand Comics Database (optional, preferred): confirm series + issue when GCD_USER + GCD_PASS (or GCD_TOKEN) are set ----------
@@ -192,7 +196,7 @@ async function metronCheck(env, r) {
 /* ---------- issue card ("Ficha del número"): story arc, other issues of the arc, characters, premise ----------
    Facts from the Grand Comics Database when it is set up, then Claude Sonnet with web search fills in the arc and
    checks the rest. Cards are the same for everybody, so each one is kept 30 days in Cloudflare's cache and a cached
-   card costs nobody any quota. Counted under the "explain" daily limit. */
+   card costs nobody any quota. Has its own limit ("card"): it is the most expensive AI use. */
 const CARD_MODEL = 'claude-sonnet-5-5';
 const CARD_TTL = 30 * 86400;
 const strs = v => Array.isArray(v) ? v.map(x => typeof x === 'string' ? x : x && (x.name || (x.character && x.character.name) || (x.creator && x.creator.name)) || '').filter(Boolean) : typeof v === 'string' ? v.split(/;\s*/).filter(Boolean) : [];
@@ -240,10 +244,10 @@ async function cardTask(env, token, b) {
   if (cache) { const hit = await cache.match(key); if (hit) { const result = await hit.json(); return json({ ok: true, task: 'card', result, cached: true }); } }
 
   let q;
-  try { q = await takeQuota(env, token, 'explain'); } catch (e) { return fail(502, 'usage_down', 'Could not check your daily limit. Try again in a moment.'); }
+  try { q = await takeQuota(env, token, 'card'); } catch (e) { return fail(502, 'usage_down', 'Could not check your daily limit. Try again in a moment.'); }
   if (!q.auth) return fail(401, 'signin', 'Your session ended. Sign in again.');
-  const limit = limitsOf(env, q.plan).explain || 0;
-  if (q.used > limit) return json({ ok: false, code: 'limit', error: 'You reached today\'s limit for this feature. It resets at midnight UTC.', usage: { used: limit, limit, plan: q.plan || null } }, 429);
+  const no = checkLimit(env, q, 'card');
+  if (no) return json({ ok: false, code: no.code, error: no.error, usage: { used: no.limit, limit: no.limit, plan: q.plan || null } }, no.status);
   if (q.total > intEnv(env.AI_GLOBAL_DAILY, GLOBAL_DAILY)) return fail(503, 'busy', 'The AI features are resting for today. Try again tomorrow.');
 
   const facts = await gcdFacts(env, b);
@@ -272,7 +276,7 @@ async function cardTask(env, token, b) {
   card.made = new Date().toISOString().slice(0, 10);
   console.log('ai card in', msg.usage && msg.usage.input_tokens, 'out', msg.usage && msg.usage.output_tokens);
   if (cache && card.confidence !== 'low') await cache.put(key, new Response(JSON.stringify(card), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=' + CARD_TTL } }));
-  return json({ ok: true, task: 'card', result: card, usage: { used: q.used, limit } });
+  return json({ ok: true, task: 'card', result: card, usage: { used: q.used, plan: q.plan || null } });
 }
 
 /* ---------- the endpoint ---------- */
@@ -295,8 +299,8 @@ export async function onRequestPost(ctx) {
   let q;
   try { q = await takeQuota(env, token, kind); } catch (e) { return fail(502, 'usage_down', 'Could not check your daily limit. Try again in a moment.'); }
   if (!q.auth) return fail(401, 'signin', 'Your session ended. Sign in again.');
-  const limit = limitsOf(env, q.plan)[kind] || 0;
-  if (q.used > limit) return json({ ok: false, code: 'limit', error: 'You reached today\'s limit for this feature. It resets at midnight UTC.', usage: { used: limit, limit, plan: q.plan || null } }, 429);
+  const no = checkLimit(env, q, kind);
+  if (no) return json({ ok: false, code: no.code, error: no.error, usage: { used: no.limit, limit: no.limit, plan: q.plan || null } }, no.status);
   if (q.total > intEnv(env.AI_GLOBAL_DAILY, GLOBAL_DAILY)) return fail(503, 'busy', 'The AI features are resting for today. Try again tomorrow.');
 
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1, timeout: 60000 });
@@ -332,7 +336,7 @@ export async function onRequestPost(ctx) {
     if (!g || !g.found) { const m = await metronCheck(env, result); if (m) result.metron = m; }
   }
   console.log('ai', task, 'in', msg.usage && msg.usage.input_tokens, 'out', msg.usage && msg.usage.output_tokens);
-  return json({ ok: true, task, result, usage: { used: q.used, limit, plan: q.plan || null } });
+  return json({ ok: true, task, result, usage: { used: q.used, plan: q.plan || null } });
 }
 
 export function onRequest() { return fail(405, 'method', 'Use POST.'); }

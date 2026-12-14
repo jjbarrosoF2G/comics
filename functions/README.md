@@ -1,10 +1,10 @@
 # Pulp Reader server code (Cloudflare Pages Functions)
 
 - `_middleware.js`: app.pulpreader.com serves the web beta from `site/app/`; `/api/*` passes through on every host.
-- `api/ai.js`: the AI server, `POST /api/ai`. Tasks `identify`, `translate`, `explain`. Model Claude Haiku 5.5.
-  Needs a signed-in Pulp Reader account (Supabase access token as `Authorization: Bearer`). Daily limits per person
-  (identify 100, translate 40, explain 30) are counted in Supabase by `supabase/ai-usage.sql`, plus a cap of 20,000
-  calls a day for everyone together.
+- `api/ai.js`: the AI server, `POST /api/ai`. Tasks `identify`, `explain`, `quote` (Claude Haiku 5.5), `translate`
+  and `card` (Claude Sonnet 5.5, the card with web search). Needs a signed-in Pulp Reader account (Supabase access token
+  as `Authorization: Bearer`). Uses are counted in Supabase (`supabase/ai-limits.sql`) and checked against
+  `_lib/limits.js`, plus a cap of 2,000 calls a day for everyone together (`AI_GLOBAL_DAILY`).
 - `api/pay.js`: `GET /api/pay`, public settings the app needs to open the Paddle checkout (token, price id, price label,
   daily AI limits per plan). Change the price in Paddle and in the variables below; the app needs no new build.
 - `api/paddle.js`: `POST /api/paddle`, Paddle webhook. Checks the `Paddle-Signature`, then writes each completed payment
@@ -18,8 +18,18 @@
   Supabase `pulp_delete_me()` (`supabase/account.sql`) removes the synced library, AI counts, cloud file list and the
   sign-in, then the person's files in R2 go. Purchase records stay, unlinked, because tax law asks us to keep them.
   Deleting does not cancel a Paddle subscription; the app asks people to cancel first.
-- `_lib/limits.js`: daily AI limits per plan, shared by `api/ai.js` and `api/pay.js`. Paid plans: identify 100,
-  translate 40, explain 30. Free: identify 30, translate 3, explain 3.
+- `_lib/limits.js`: AI limits per plan, shared by `api/ai.js` and `api/pay.js`:
+
+  | Plan | identify | translate (pages) | explain + Pad quotes | issue card |
+  | --- | --- | --- | --- | --- |
+  | Founder / Standard, per day | 100 | 40 | 30 | 10 |
+  | Founder / Standard, per month | 1,000 | 400 | 300 | 15 |
+  | Pro, per month (same daily) | 1,000 | 800 | 300 | 20 |
+  | Basic | 0 | 0 | 0 | 0 |
+  | Free (trial), in total, first 7 days of the account | 30 | 10 | 10 | 2 |
+
+  Worst case per month at these limits: Founder ~US$7.50 of AI, Pro ~US$14 + up to US$1.85 of R2, trial ~US$0.30 once.
+  Most people never reach them; the Anthropic Console monthly spend limit caps the total.
 - `_lib/anthropic.mjs`: the official Anthropic TypeScript SDK (`@anthropic-ai/sdk` 1.20.0) bundled into one file, so
   the Pages project needs no build step. Rebuild: `npm i @anthropic-ai/sdk esbuild`, then
   `echo "export { default } from '@anthropic-ai/sdk';" > entry.js && npx esbuild entry.js --bundle --format=esm --platform=browser --conditions=workerd,worker,browser --target=es2022 --minify --legal-comments=eof --outfile=anthropic.mjs`.
@@ -31,8 +41,12 @@
 | `ANTHROPIC_API_KEY` | Secret | yes | Anthropic API key (console.anthropic.com) |
 | `GCD_USER`, `GCD_PASS` | Secret | optional | Grand Comics Database account: confirms series/issue (CC BY-SA 4.0 data, 2,000 requests/day per account) |
 | `METRON_USER`, `METRON_PASS` | Secret | optional | Metron account, used only if GCD is not set or finds nothing. Commercial terms unpublished. |
-| `AI_LIMITS` | Text | optional | paid plans, JSON, e.g. `{"identify":100,"translate":40,"explain":30}` |
-| `AI_LIMITS_FREE` | Text | optional | free accounts, JSON, default `{"identify":30,"translate":3,"explain":3}` |
+| `AI_LIMITS` | Text | optional | paid plans per day, JSON with any of identify/translate/explain/card, e.g. `{"translate":20}` |
+| `AI_LIMITS_MONTH` | Text | optional | founder/standard per month, JSON, e.g. `{"translate":400,"card":15}` |
+| `AI_LIMITS_PRO_MONTH` | Text | optional | pro per month, JSON |
+| `AI_LIMITS_FREE` | Text | optional | free accounts (trial), totals, JSON, default `{"identify":30,"translate":10,"explain":10,"card":2}` |
+| `AI_TRIAL_DAYS` | Text | optional | days after sign-up a free account may use the AI (default `TRIAL_DAYS`, else 7) |
+| `AI_GLOBAL_DAILY` | Text | optional | AI calls a day for everyone together (default 2000) |
 | `PADDLE_CLIENT_TOKEN` | Text | payments | client-side token (Paddle > Developer tools > Authentication) |
 | `PADDLE_PRICE_FOUNDER` | Text | payments | price id of the founder pass (`pri_...`) |
 | `PADDLE_ENV` | Text | payments | `sandbox` while testing, `production` when live |
@@ -76,6 +90,8 @@ Run `supabase/ai-usage.sql` once in Supabase > SQL Editor (project Pulp_reader) 
 Run `supabase/cloud.sql` before turning on the cloud library (needs `founders.sql` first).
 Run `supabase/account.sql` once for "Delete my account".
 Run `supabase/founders.sql` when payments open: from then on, accounts without a paid plan get the free limits.
+Run `supabase/ai-limits.sql` (after founders.sql) for monthly limits, the trial window and the card counter. Until it
+runs, the server still works: cards count as explain and only the daily limits apply.
 
 Local test: `npx wrangler pages dev site --binding ANTHROPIC_API_KEY=... ` (bindings `SUPABASE_URL` and
 `ANTHROPIC_BASE_URL` point the function at mocks).
