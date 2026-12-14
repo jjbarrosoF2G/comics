@@ -48,6 +48,16 @@
 | `AI_MODEL_TRANSLATE` | Text | optional | default `claude-sonnet-5-5` (balloon translation) |
 | `AI_MODEL_CARD` | Text | optional | default `claude-sonnet-5-5` with web search (issue card; cached 30 days for everyone, counts under the explain limit) |
 
+Discount codes: create them in Paddle > Catalog > Discounts (check "Enable checkout recurring discount code" only if the
+discount should repeat on renewals) and turn on "Allow buyers to add a discount code" in Paddle > Checkout > Checkout settings.
+The app has a "Have a code?" field under the buy buttons (account sheet and trial wall) and sends it as `discountCode`;
+a link like `https://app.pulpreader.com/?codigo=LLL20#fundador` fills it in. A code Paddle refuses closes the checkout
+and the app asks to try again without it. No server change: Paddle checks and counts the code.
+
+Courtesy plans (free, no Paddle): Supabase > SQL Editor:
+`insert into public.pulp_entitlements (ref, email, plan, source, expires_at) values ('courtesy-<name>', '<email>', 'founder', 'courtesy', now() + interval '1 year');`
+The person signs in to the app with that email and gets the plan. To end it early: `update public.pulp_entitlements set revoked = true where ref = 'courtesy-<name>';`
+
 Run `supabase/ai-usage.sql` once in Supabase > SQL Editor (project Pulp_reader) before turning it on.
 Run `supabase/cloud.sql` before turning on the cloud library (needs `founders.sql` first).
 Run `supabase/founders.sql` when payments open: from then on, accounts without a paid plan get the free limits.
