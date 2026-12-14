@@ -13,8 +13,10 @@ const WHERE = [['country', 'País'], ['people', 'Personas'], ['phone', 'Teléfon
 const table = (rows, cols) => rows.length ? '<div class="wrap"><table><tr>' + cols.map(c => '<th>' + c[1] + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + cols.map(c => '<td>' + esc(r[c[0]]) + '</td>').join('') + '</tr>').join('') + '</table></div>' : '<p class="mut">Sin datos todavía.</p>';
 
 export async function onRequestGet({ request, env }) {
-  const k = new URL(request.url).searchParams.get('k') || '';
-  if (!env.STATS_KEY || !same(k, env.STATS_KEY)) return page('<h1>No encontrado</h1>', 404);
+  const k = (new URL(request.url).searchParams.get('k') || '').trim(), want = String(env.STATS_KEY || '').trim();
+  // say which one is wrong (the key itself is never shown): no STATS_KEY in this deployment, or a different one
+  if (!want) return page('<h1>Falta STATS_KEY</h1><p class="mut">Esta versión del sitio no tiene la variable STATS_KEY. Agrégala en Cloudflare &gt; comics &gt; Settings &gt; Variables and secrets, en <b>Production</b>, y vuelve a desplegar (Deployments &gt; la última de producción &gt; Retry deployment).</p>', 404);
+  if (!same(k, want)) return page('<h1>Clave incorrecta</h1><p class="mut">La clave del enlace no coincide con STATS_KEY.</p>', 404);
   if (!env.SUPABASE_SECRET_KEY) return page('<h1>Falta SUPABASE_SECRET_KEY</h1>', 503);
   const get = async view => {
     const r = await fetch((env.SUPABASE_URL || SB_URL) + '/rest/v1/' + view + (view === 'pulp_stats_daily' ? '?limit=60' : '?limit=40'), { headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: 'Bearer ' + env.SUPABASE_SECRET_KEY } });
