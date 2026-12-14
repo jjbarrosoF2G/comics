@@ -40,7 +40,8 @@
 | `PADDLE_PRICE_BASIC_MONTH`, `PADDLE_PRICE_BASIC_YEAR` | Text | Basic | price ids of Pulp Reader Basic (reader only, AI stays at the free taste). Without them the app offers only the founder pass |
 | `PAY_BASIC_LABEL_ES`, `PAY_BASIC_LABEL_EN` | Text | Basic | e.g. `US$12.99 al año o US$1.99 al mes` |
 | `TRIAL_DAYS`, `TRIAL_COMICS` | Text | optional | free trial per device, default `7` days or `10` comics, whichever comes first |
-| `SUPABASE_SECRET_KEY` | Secret | payments | Supabase secret key (`sb_secret_...`), only the webhook uses it |
+| `SUPABASE_SECRET_KEY` | Secret | payments | Supabase secret key (`sb_secret_...`); used by the payment webhook, the cloud library and the usage counts |
+| `STATS_KEY` | Secret | stats | any long random text; the private usage page is `https://pulpreader.com/api/stats?k=<STATS_KEY>` (off without it) |
 | `PULP_FILES` | R2 binding | cloud | Bindings > Add > R2 bucket, bucket `pulp-files` (private, no public access) |
 | `CLOUD_GB` | Text | optional | cloud storage per Pro person in GB (default 100) |
 | `AI_GLOBAL_DAILY` | Text | optional | total calls a day for everyone (default 20000) |
@@ -57,6 +58,13 @@ and the app asks to try again without it. No server change: Paddle checks and co
 Courtesy plans (free, no Paddle): Supabase > SQL Editor:
 `insert into public.pulp_entitlements (ref, email, plan, source, expires_at) values ('courtesy-<name>', '<email>', 'founder', 'courtesy', now() + interval '1 year');`
 The person signs in to the app with that email and gets the plan. To end it early: `update public.pulp_entitlements set revoked = true where ref = 'courtesy-<name>';`
+
+Usage counts (anonymous): the web app sends a few events (first visit, active day, comics added, comic opened, trial
+ended, plans wall, checkout opened, paid, sign-in) to `POST /api/ev`, which stores them in `pulp_events` with a random
+device id, never comic names, email, account or IP (country comes from Cloudflare). Run `supabase/stats.sql` once, set
+`STATS_KEY`, then open `/api/stats?k=...`; or in the SQL Editor `select * from pulp_stats_funnel;` (also
+`pulp_stats_daily`, `pulp_stats_where`). `?nostats=1` on the app turns it off on that device (`?nostats=0` back on).
+Page visits: Workers & Pages > comics > Metrics > Web Analytics > Enable (no cookies; covers pulpreader.com and app.).
 
 Run `supabase/ai-usage.sql` once in Supabase > SQL Editor (project Pulp_reader) before turning it on.
 Run `supabase/cloud.sql` before turning on the cloud library (needs `founders.sql` first).
