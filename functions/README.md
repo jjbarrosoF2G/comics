@@ -18,12 +18,12 @@
   | Plan | identify | translate (pages) | explain + Pad quotes | issue card |
   | --- | --- | --- | --- | --- |
   | Founder / Standard, per day | 100 | 40 | 30 | 10 |
-  | Founder / Standard, per month | 1,000 | 300 | 300 | 15 |
-  | Pro, per month (same daily) | 1,000 | 600 | 300 | 20 |
+  | Founder / Standard, per month | 1,000 | 400 | 300 | 15 |
+  | Pro, per month (same daily) | 1,000 | 800 | 300 | 20 |
   | Basic | 0 | 0 | 0 | 0 |
   | Free (trial), in total, first 7 days of the account | 30 | 10 | 10 | 2 |
 
-  Worst case per month at these limits: Founder ~US$6 of AI, Pro ~US$11 + up to US$1.85 of R2, trial ~US$0.30 once.
+  Worst case per month at these limits: Founder ~US$7.50 of AI, Pro ~US$14 + up to US$1.85 of R2, trial ~US$0.30 once.
   Most people never reach them; the Anthropic Console monthly spend limit caps the total.
 - `_lib/anthropic.mjs`: the official Anthropic TypeScript SDK (`@anthropic-ai/sdk` 1.20.0) bundled into one file, so
   the Pages project needs no build step. Rebuild: `npm i @anthropic-ai/sdk esbuild`, then
@@ -37,7 +37,7 @@
 | `GCD_USER`, `GCD_PASS` | Secret | optional | Grand Comics Database account: confirms series/issue (CC BY-SA 4.0 data, 2,000 requests/day per account) |
 | `METRON_USER`, `METRON_PASS` | Secret | optional | Metron account, used only if GCD is not set or finds nothing. Commercial terms unpublished. |
 | `AI_LIMITS` | Text | optional | paid plans per day, JSON with any of identify/translate/explain/card, e.g. `{"translate":20}` |
-| `AI_LIMITS_MONTH` | Text | optional | founder/standard per month, JSON, e.g. `{"translate":300,"card":15}` |
+| `AI_LIMITS_MONTH` | Text | optional | founder/standard per month, JSON, e.g. `{"translate":400,"card":15}` |
 | `AI_LIMITS_PRO_MONTH` | Text | optional | pro per month, JSON |
 | `AI_LIMITS_FREE` | Text | optional | free accounts (trial), totals, JSON, default `{"identify":30,"translate":10,"explain":10,"card":2}` |
 | `AI_TRIAL_DAYS` | Text | optional | days after sign-up a free account may use the AI (default `TRIAL_DAYS`, else 7) |
