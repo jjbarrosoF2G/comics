@@ -2,7 +2,7 @@
 # and the pricing page (site/precios.html). Edit prices and rows here, then run: python3 site/legal-src/build.py
 # Prices must match the live Paddle prices and the PAY_*_LABEL vars in Cloudflare.
 
-BASIC_MONTH = '1.49'
+BASIC_MONTH = '1.99'
 BASIC_YEAR = '14.99'
 FOUNDER_YEAR = '19.99'
 PRESALE_END_ES, PRESALE_END_EN = '6 de enero', 'January 6'

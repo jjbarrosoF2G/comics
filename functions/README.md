@@ -38,7 +38,7 @@
 | `PAY_OPEN` | Text | optional | `0` hides the founder button |
 | `FREE_THEMES` | Text | optional | extra themes open to everyone, comma separated (ids: `heroes`, `villains`, `classic`). Cyberpunk and Minimal are always free. Example: `villains` on the Lex Luthor's Lair announcement day |
 | `PADDLE_PRICE_BASIC_MONTH`, `PADDLE_PRICE_BASIC_YEAR` | Text | Basic | price ids of Pulp Reader Basic (reader only, AI stays at the free taste). Without them the app offers only the founder pass |
-| `PAY_BASIC_LABEL_ES`, `PAY_BASIC_LABEL_EN` | Text | Basic | e.g. `US$14.99 al año o US$1.49 al mes` |
+| `PAY_BASIC_LABEL_ES`, `PAY_BASIC_LABEL_EN` | Text | Basic | e.g. `US$14.99 al año o US$1.99 al mes` |
 | `TRIAL_DAYS`, `TRIAL_COMICS` | Text | optional | free trial per device, default `7` days or `10` comics, whichever comes first |
 | `SUPABASE_SECRET_KEY` | Secret | payments | Supabase secret key (`sb_secret_...`); used by the payment webhook, the cloud library and the usage counts |
 | `STATS_KEY` | Secret | stats | any long random text; the private usage page is `https://pulpreader.com/api/stats?k=<STATS_KEY>` (off without it) |
