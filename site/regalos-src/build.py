@@ -13,31 +13,13 @@ def t(es, en):
 # Each pick: id (cover file img/regalos/<id>-v1.webp), title, by, cover credit, why (es, en), buy list, optional note/deadline.
 # buy: (store, url, format es, format en, price es, price en)
 SECTIONS = [
-  ('clasicos', ('Para empezar una colección', 'To start a collection'), [
+  ('empieza', ('Para quien empieza', 'For someone just starting'), [
     dict(id='hellboy', title='Hellboy vol. 1: Seed of Destruction', by='Mike Mignola, John Byrne · Dark Horse',
          credit='© Mike Mignola / Dark Horse Comics',
          why=('El origen de Hellboy, contado y dibujado por Mignola: terror, folclor y humor seco. Para quien vio las películas y nunca leyó el cómic.',
               'Hellboy\'s origin, written and drawn by Mignola: horror, folklore and deadpan humor. For anyone who saw the movies and never read the comic.'),
          buy=[('DriveThruComics', 'https://www.drivethrucomics.com/en/product/537081/hellboy-volume-1-seed-of-destruction',
                'PDF con marca de agua', 'Watermarked PDF', 'US$10.99, hoy en oferta a US$5.50', 'US$10.99, on sale today for US$5.50')]),
-    dict(id='dredd', title='Judge Dredd: The Complete Case Files 01', by='John Wagner, Carlos Ezquerra, Pat Mills y más · 2000 AD|John Wagner, Carlos Ezquerra, Pat Mills and more · 2000 AD',
-         credit='© Rebellion / 2000 AD',
-         why=('Donde empezó el juez más famoso del cómic británico: más de 300 páginas de acción y sátira de los años 70.',
-              'Where British comics\' most famous lawman began: 300+ pages of 1970s action and satire.'),
-         buy=[('Tienda de 2000 AD|2000 AD shop', 'https://shop.2000ad.com/catalogue/GRN260', 'CBZ y PDF', 'CBZ and PDF', 'US$9.99', 'US$9.99'),
-              ('DriveThruComics', 'https://www.drivethrucomics.com/en/product/112762/judge-dredd-the-complete-case-files-1',
-               'PDF con marca de agua', 'Watermarked PDF', 'US$10.99', 'US$10.99')],
-         note=('Por derechos, no se vende en todos los países.', 'Due to rights, it is not sold in every country.')),
-    dict(id='halo', title='The Ballad of Halo Jones', by='Alan Moore, Ian Gibson · 2000 AD',
-         credit='© Rebellion / 2000 AD',
-         why=('La space opera de Alan Moore antes de Watchmen: una chica común que se escapa a recorrer la galaxia.',
-              'Alan Moore\'s space opera from before Watchmen: an ordinary girl who escapes to see the galaxy.'),
-         buy=[('Tienda de 2000 AD|2000 AD shop', 'https://shop.2000ad.com/catalogue/GRN783', 'CBZ y PDF, edición a color', 'CBZ and PDF, full colour edition', 'US$9.99', 'US$9.99'),
-              ('DriveThruComics', 'https://www.drivethrucomics.com/en/product/64310/the-ballad-of-halo-jones',
-               'PDF con marca de agua, blanco y negro', 'Watermarked PDF, black and white', 'US$10.99', 'US$10.99')],
-         note=('Por derechos, no se vende en todos los países.', 'Due to rights, it is not sold in every country.')),
-  ]),
-  ('series', ('Series para engancharse', 'Series to binge'), [
     dict(id='saga', title='Saga vol. 1', by='Brian K. Vaughan, Fiona Staples · Image',
          credit='© Brian K. Vaughan, Fiona Staples / Image Comics',
          why=('Una space opera sobre una familia en medio de una guerra galáctica. Una de las series más premiadas de los últimos 15 años.',
@@ -52,27 +34,19 @@ SECTIONS = [
          buy=[('Sweet Shop', 'https://sweetshop.app/comics/invincible-vol-1-family-matters', 'PDF sin DRM, se descarga dentro de su app', 'DRM-free PDF, downloaded inside its app',
                'precio de portada US$12.99', 'cover price US$12.99')],
          note=('Para mayores de 16. Sweet Shop vende dentro de su app (iOS y Android); compras ahí y bajas el PDF.', 'For ages 16+. Sweet Shop sells inside its app (iOS and Android); buy there and download the PDF.')),
-    dict(id='monstress', title='Monstress vol. 1: Awakening', by='Marjorie Liu, Sana Takeda · Image',
-         credit='© Marjorie Liu, Sana Takeda / Image Comics',
-         why=('Fantasía oscura con arte deco y monstruos, ganadora de varios Eisner. Visualmente, de lo más bonito que hay.',
-              'Dark fantasy with art deco and monsters, winner of several Eisners. Visually, one of the most beautiful comics out there.'),
-         buy=[('Sweet Shop', 'https://sweetshop.app/comics/monstress-vol-1-tp', 'PDF sin DRM, se descarga dentro de su app', 'DRM-free PDF, downloaded inside its app',
-               'precio de portada US$9.99', 'cover price US$9.99')],
-         note=('Para mayores de 16. Sweet Shop vende dentro de su app (iOS y Android); compras ahí y bajas el PDF.', 'For ages 16+. Sweet Shop sells inside its app (iOS and Android); buy there and download the PDF.')),
-  ]),
-  ('ligeros', ('Para regalar sin pensarlo mucho', 'Easy gifts'), [
+    dict(id='dredd', title='Judge Dredd: The Complete Case Files 01', by='John Wagner, Carlos Ezquerra, Pat Mills y más · 2000 AD|John Wagner, Carlos Ezquerra, Pat Mills and more · 2000 AD',
+         credit='© Rebellion / 2000 AD',
+         why=('Donde empezó el juez más famoso del cómic británico: más de 300 páginas de acción y sátira de los años 70.',
+              'Where British comics\' most famous lawman began: 300+ pages of 1970s action and satire.'),
+         buy=[('Tienda de 2000 AD|2000 AD shop', 'https://shop.2000ad.com/catalogue/GRN260', 'CBZ y PDF', 'CBZ and PDF', 'US$9.99', 'US$9.99'),
+              ('DriveThruComics', 'https://www.drivethrucomics.com/en/product/112762/judge-dredd-the-complete-case-files-1',
+               'PDF con marca de agua', 'Watermarked PDF', 'US$10.99', 'US$10.99')],
+         note=('Por derechos, no se vende en todos los países.', 'Due to rights, it is not sold in every country.')),
     dict(id='archie', title='Archie Comics Digest #9: Winter Special', by='Archie Comics',
          credit='© Archie Comic Publications',
          why=('Historias cortas de invierno con Archie, Betty y Verónica. Ligero, divertido y para todas las edades.',
               'Short winter stories with Archie, Betty and Veronica. Light, fun and for all ages.'),
          buy=[('GlobalComix', 'https://globalcomix.com/c/archie-comics-digest/chapters/en/9', 'PDF (elige «Buy PDF»)', 'PDF (pick "Buy PDF")', 'US$6.99', 'US$6.99')]),
-    dict(id='poorcraft', title='Poorcraft', by='C. Spike Trotman, Diana Nock · Iron Circus',
-         credit='© C. Spike Trotman / Iron Circus Comics',
-         why=('Una guía en cómic para vivir bien gastando poco. El regalo perfecto para la cuesta de enero.',
-              'A comic guide to living well on less. The perfect gift for January.'),
-         buy=[('Iron Circus Comics', 'https://store.ironcircus.com/products/poorcraft', 'ebook en PDF', 'PDF ebook', 'desde US$5', 'from US$5')]),
-  ]),
-  ('paquetes', ('Paquetes por tiempo limitado', 'Limited-time bundles'), [
     dict(id='elfquest', title='The Ultimate ElfQuest', by='Wendy y Richard Pini · Dark Horse|Wendy and Richard Pini · Dark Horse',
          credit='© Warp Graphics / Dark Horse Comics',
          why=('Toda la saga de fantasía de los Pini en un solo paquete, a lo que quieras pagar. Lectura para meses.',
@@ -81,6 +55,38 @@ SECTIONS = [
                'pagas lo que quieras, el paquete completo por US$18', 'pay what you want, the full bundle for US$18')],
          deadline=('Hasta el 21 de diciembre', 'Until December 21'),
          note=('Humble te deja comprarlo como regalo al pagar.', 'Humble lets you buy it as a gift at checkout.')),
+  ]),
+  ('fan', ('Para el fan que ya leyó todo', 'For the fan who has read it all'), [
+    dict(id='riceboy', title='Rice Boy', by='Evan Dahm · Iron Circus',
+         credit='© Evan Dahm / Iron Circus Comics',
+         why=('Fantasía surrealista salida de un webcomic de culto: un pequeño ser y una máquina eterna cruzan un mundo rarísimo para cumplir una profecía. 456 páginas.',
+              'Surreal fantasy from a cult webcomic: a small creature and an ageless machine cross a very strange world to fulfil a prophecy. 456 pages.'),
+         buy=[('Iron Circus Comics', 'https://store.ironcircus.com/products/rice-boy-pdf-ebook-2', 'PDF sin DRM', 'DRM-free PDF', 'desde US$15', 'from US$15')]),
+    dict(id='crow', title='As the Crow Flies', by='Melanie Gillman · Iron Circus',
+         credit='© Melanie Gillman / Iron Circus Comics',
+         why=('Novela gráfica dibujada con lápices de colores: una chica queer en un campamento cristiano de montaña. Mención de honor del premio Stonewall.',
+              'A graphic novel drawn in colored pencil: a queer girl at a Christian mountain camp. A Stonewall Honor Book.'),
+         buy=[('Iron Circus Comics', 'https://store.ironcircus.com/products/as-the-crow-flies', 'PDF sin DRM', 'DRM-free PDF', 'desde US$15', 'from US$15')]),
+    dict(id='skull', title='The Girl Who Married a Skull and Other African Stories', by='Faith Erin Hicks, Carla Speed McNeil y más · Iron Circus|Faith Erin Hicks, Carla Speed McNeil and more · Iron Circus',
+         credit='© Iron Circus Comics y sus autores|© Iron Circus Comics and its creators',
+         why=('15 cuentos tradicionales africanos contados por 15 equipos de autores distintos. Para leer en familia.',
+              '15 traditional African folktales told by 15 different creative teams. Great for reading as a family.'),
+         buy=[('Iron Circus Comics', 'https://store.ironcircus.com/products/girl-who-married-a-skull', 'PDF sin DRM', 'DRM-free PDF', 'desde US$8', 'from US$8')]),
+    dict(id='halo', title='The Ballad of Halo Jones', by='Alan Moore, Ian Gibson · 2000 AD',
+         credit='© Rebellion / 2000 AD',
+         why=('La space opera de Alan Moore antes de Watchmen: una chica común que se escapa a recorrer la galaxia.',
+              'Alan Moore\'s space opera from before Watchmen: an ordinary girl who escapes to see the galaxy.'),
+         buy=[('Tienda de 2000 AD|2000 AD shop', 'https://shop.2000ad.com/catalogue/GRN783', 'CBZ y PDF, edición a color', 'CBZ and PDF, full colour edition', 'US$9.99', 'US$9.99'),
+              ('DriveThruComics', 'https://www.drivethrucomics.com/en/product/64310/the-ballad-of-halo-jones',
+               'PDF con marca de agua, blanco y negro', 'Watermarked PDF, black and white', 'US$10.99', 'US$10.99')],
+         note=('Por derechos, no se vende en todos los países.', 'Due to rights, it is not sold in every country.')),
+    dict(id='monstress', title='Monstress vol. 1: Awakening', by='Marjorie Liu, Sana Takeda · Image',
+         credit='© Marjorie Liu, Sana Takeda / Image Comics',
+         why=('Fantasía oscura con arte deco y monstruos, ganadora de varios Eisner. Visualmente, de lo más bonito que hay.',
+              'Dark fantasy with art deco and monsters, winner of several Eisners. Visually, one of the most beautiful comics out there.'),
+         buy=[('Sweet Shop', 'https://sweetshop.app/comics/monstress-vol-1-tp', 'PDF sin DRM, se descarga dentro de su app', 'DRM-free PDF, downloaded inside its app',
+               'precio de portada US$9.99', 'cover price US$9.99')],
+         note=('Para mayores de 16. Sweet Shop vende dentro de su app (iOS y Android); compras ahí y bajas el PDF.', 'For ages 16+. Sweet Shop sells inside its app (iOS and Android); buy there and download the PDF.')),
     dict(id='euro', title='European Comics Showcase', by='Ablaze y NBM|Ablaze and NBM',
          credit='Portada de Animal Castle © Xavier Dorison, Félix Delep / Ablaze|Animal Castle cover © Xavier Dorison, Félix Delep / Ablaze',
          why=('39 cómics europeos en inglés, de Animal Castle a Cocaine Coast de Luis Bustos, con obras de Conxita Herrero y Maria Llovet.',
@@ -89,6 +95,11 @@ SECTIONS = [
                '3 cómics por US$5, los 39 por US$20', '3 comics for US$5, all 39 for US$20')],
          deadline=('Hasta el 24 de diciembre', 'Until December 24'),
          note=('Humble te deja comprarlo como regalo al pagar.', 'Humble lets you buy it as a gift at checkout.')),
+    dict(id='poorcraft', title='Poorcraft', by='C. Spike Trotman, Diana Nock · Iron Circus',
+         credit='© C. Spike Trotman / Iron Circus Comics',
+         why=('Una guía en cómic para vivir bien gastando poco. El regalo perfecto para la cuesta de enero.',
+              'A comic guide to living well on less. The perfect gift for January.'),
+         buy=[('Iron Circus Comics', 'https://store.ironcircus.com/products/poorcraft', 'ebook en PDF', 'PDF ebook', 'desde US$5', 'from US$5')]),
   ]),
   ('espanol', ('En español', 'In Spanish'), [
     dict(id='privateeye', title='Panel Syndicate: The Private Eye, Friday, Universe!', wide=True,
@@ -100,6 +111,9 @@ SECTIONS = [
          note=('Revisa el idioma en la página de cada título.', 'Check the language on each title\'s page.')),
   ]),
 ]
+
+# Lesser-known picks get a "Hidden gem" badge (page and carousel).
+GEMS = ('riceboy', 'crow', 'skull')
 
 def store_name(s, lang):
     if '|' in s:
@@ -117,6 +131,8 @@ def card(p):
         f' · {t(html.escape(fe), html.escape(fn))} · <b>{t(html.escape(pe), html.escape(pn))}</b></li>'
         for s, u, fe, fn, pe, pn in p['buy'])
     dl = f'<p class="dl">{t(*p["deadline"])}</p>' if p.get('deadline') else ''
+    if p['id'] in GEMS:
+        dl = f'<p class="dl gem">{t("Joya escondida", "Hidden gem")}</p>' + dl
     note = f'<p class="nt">{t(*map(html.escape, p["note"]))}</p>' if p.get('note') else ''
     cls = 'pick wide' if p.get('wide') else 'pick'
     return f'''<article class="{cls}" id="{p['id']}">
@@ -179,6 +195,7 @@ h2{{font-size:26px;margin:46px 0 14px;letter-spacing:-.01em}}
 .pick p{{margin:0 0 10px}}.wh{{font-weight:800;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--yl);margin:14px 0 4px!important}}
 .pick ul{{margin:0;padding-left:18px}}.pick li{{margin:2px 0;font-size:15.5px}}.pick li b{{color:#fff}}
 .dl{{display:inline-block;background:var(--pk);color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.06em;border-radius:99px;padding:3px 10px;margin:0 0 8px!important}}
+.dl.gem{{background:var(--cy);color:#07060f}}
 .nt{{color:var(--mut);font-size:14px;margin-top:8px!important}}
 .box{{border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin:40px 0 0;background:linear-gradient(135deg,#3ef3ff10,#ff3fb410)}}
 .box h2{{margin-top:0}}.cta{{display:inline-block;background:var(--yl);color:#07060f;font-weight:900;text-decoration:none;border-radius:12px;padding:12px 18px;margin-top:6px}}
