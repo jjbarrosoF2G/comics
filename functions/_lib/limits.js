@@ -5,7 +5,8 @@
 export const LIMITS = { identify: 100, translate: 40, explain: 30 };
 export const FREE_LIMITS = { identify: 30, translate: 3, explain: 3 };
 export function limitsFor(env, plan) {
-  const free = plan === 'free', base = free ? FREE_LIMITS : LIMITS, v = free ? env.AI_LIMITS_FREE : env.AI_LIMITS;
+  // Basic pays for the reader only, so its AI is the free taste
+  const free = plan === 'free' || plan === 'basic', base = free ? FREE_LIMITS : LIMITS, v = free ? env.AI_LIMITS_FREE : env.AI_LIMITS;
   try { if (v) return Object.assign({}, base, JSON.parse(v)); } catch (e) {}
   return Object.assign({}, base);
 }
