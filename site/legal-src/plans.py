@@ -1,0 +1,96 @@
+# Plan comparison table, shared by the landing (site/index.html, between the plans:start/end markers)
+# and the pricing page (site/precios.html). Edit prices and rows here, then run: python3 site/legal-src/build.py
+# Prices must match the live Paddle prices and the PAY_*_LABEL vars in Cloudflare.
+
+BASIC_MONTH = '1.99'
+BASIC_YEAR = '14.99'
+FOUNDER_YEAR = '19.99'
+PRESALE_END_ES, PRESALE_END_EN = '6 de enero', 'January 6'
+
+Y, N = 'y', 'n'  # check / dash; any other value is a short note shown in the cell
+
+# columns: trial, basic, founder, pro (coming soon)
+ROWS = [
+    (('El lector completo en el navegador: tus PDF, CBZ y CBR', 'The full reader in your browser: your PDF, CBZ and CBR files'), [Y, Y, Y, Y]),
+    (('Todos los modos: página, doble página, viñeta por viñeta y scroll infinito', 'Every mode: page, two-page spread, panel by panel and infinite scroll'), [Y, Y, Y, Y]),
+    (('Series, listas, progreso y sincronización entre tus equipos', 'Series, lists, progress and sync across your devices'), [Y, Y, Y, Y]),
+    (('Temas Cyberpunk, Minimalista y Villanos', 'Cyberpunk, Minimal and Villains themes'), [Y, Y, Y, Y]),
+    (('Temas Heroes y Pulp', 'Heroes and Pulp themes'), [Y, N, Y, Y]),
+    (('IA: traducción de globos, fichas de cada número e identificación', 'AI: balloon translation, issue cards and identification'), [Y, ('Una probadita al día', 'A daily taste'), ('Límites altos', 'Higher limits'), ('Límites más altos', 'Highest limits')]),
+    (('Biblioteca privada en la nube: tus propios archivos en cualquier equipo', 'Private cloud library: your own files on any device'), [N, N, N, Y]),
+    (('Novedades antes que nadie', 'New features before anyone else'), [N, N, Y, N]),
+    (('Precio congelado mientras sigas suscrito', 'Price locked while you stay subscribed'), [N, N, Y, N]),
+    (('Si cancelas tras el primer año, el lector es tuyo para siempre', 'Cancel after year one and the reader is yours forever'), [N, N, Y, N]),
+]
+
+def _b(es, en):
+    return f'<span class="es">{es}</span><span class="en">{en}</span>'
+
+def _cell(v):
+    if v == Y:
+        return '<span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
+    if v == N:
+        return '<span class="no" role="img" aria-label="No">–</span>'
+    return f'<span class="nt">{_b(*v)}</span>'
+
+def table(app_url='https://app.pulpreader.com/'):
+    cols = [
+        ('', _b('Prueba', 'Trial'), '<small>US$</small>0', _b('7 días o 10 cómics', '7 days or 10 comics'),
+         f'<a class="cbtn ghost" href="{app_url}" target="_blank" rel="noopener">{_b("Pruébalo", "Try it")}</a>'),
+        ('', _b('Básico', 'Basic'), f'<small>US$</small>{BASIC_YEAR}', _b(f'al año, o US${BASIC_MONTH} al mes', f'a year, or US${BASIC_MONTH} a month'),
+         f'<a class="cbtn ghost" href="{app_url}" target="_blank" rel="noopener">{_b("Empieza", "Start")}</a>'),
+        ('hl', _b('Fundador', 'Founder'), f'<small>US$</small>{FOUNDER_YEAR}', _b(f'al año · preventa hasta el {PRESALE_END_ES}', f'a year · presale until {PRESALE_END_EN}'),
+         f'<a class="cbtn" href="{app_url}#fundador" target="_blank" rel="noopener">{_b("Hazte fundador", "Become a founder")}</a>'),
+        ('soon', _b('Pro', 'Pro'), _b('Pronto', 'Soon'), _b('Todo lo del Fundador y tu nube privada', 'Everything in Founder plus your private cloud'),
+         f'<span class="cbtn off">{_b("Próximamente", "Coming soon")}</span>'),
+    ]
+    head = '<tr><th class="ft" scope="col"><span class="vh">' + _b('Qué incluye', 'What you get') + '</span></th>' + ''.join(
+        f'<th scope="col" class="{c}"><span class="pn">{name}</span><span class="pp">{price}</span><span class="pd">{desc}</span></th>'
+        for c, name, price, desc, _ in cols) + '</tr>'
+    body = ''.join(
+        '<tr><th scope="row" class="ft">' + _b(*label) + '</th>' + ''.join(
+            f'<td class="{cols[i][0]}">{_cell(v)}</td>' for i, v in enumerate(vals)) + '</tr>'
+        for label, vals in ROWS)
+    foot = '<tr class="cta"><td class="ft"></td>' + ''.join(f'<td class="{c}">{btn}</td>' for c, _, _, _, btn in cols) + '</tr>'
+    return ('<div class="cmp"><table>' + f'<caption class="vh">{_b("Comparación de planes de Pulp Reader", "Pulp Reader plan comparison")}</caption>'
+            + f'<thead>{head}</thead><tbody>{body}{foot}</tbody></table></div>')
+
+# Needs --card --line --mut --ink --pk --yl --cy from the page.
+CSS = '''
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cmp{max-width:1000px;margin:26px auto 0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px 8px 14px;overflow:hidden}
+.cmp table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:center}
+.cmp th,.cmp td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:15px;line-height:1.35}
+.cmp tr:last-child td{border-bottom:0}
+.cmp .ft{width:34%;text-align:left;color:#d7dcf3;font-weight:600;padding-left:14px}
+.cmp thead th{vertical-align:bottom;padding-top:18px;padding-bottom:14px}
+.cmp .pn{display:block;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.cmp .pp{display:block;font-weight:900;font-size:26px;line-height:1.1;color:#fff;margin:6px 0 4px;white-space:nowrap}
+.cmp .pp small{font-size:.62em;font-weight:800;margin-right:1px}
+.cmp .pd{display:block;font-size:12.5px;line-height:1.3;color:var(--mut);font-weight:600}
+.cmp .hl{background:#ff3fb412;border-left:1px solid #ff3fb466;border-right:1px solid #ff3fb466}
+.cmp thead .hl{border-top:1px solid #ff3fb466;border-radius:16px 16px 0 0}.cmp thead .hl .pn{color:var(--pk)}.cmp thead .hl .pp{color:var(--yl)}
+.cmp tr.cta .hl{border-bottom:1px solid #ff3fb466;border-radius:0 0 16px 16px}
+.cmp .soon{opacity:.62}.cmp thead .soon .pp{font-size:20px;color:var(--cy)}
+.cmp .ck{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#3ef3ff1c;align-items:center;justify-content:center}
+.cmp .ck svg{width:17px;height:17px;fill:none;stroke:var(--cy);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cmp .hl .ck{background:#ff3fb422}.cmp .hl .ck svg{stroke:var(--pk)}
+.cmp .no{color:#5a6190;font-weight:700}
+.cmp .nt{font-size:13px;font-weight:700;color:#d7dcf3}
+.cmp tr.cta td{padding-top:16px;padding-bottom:16px}
+.cmp .cbtn{display:inline-block;padding:10px 14px;border-radius:99px;background:var(--pk);color:#fff;font-weight:800;font-size:14px;line-height:1.15;text-decoration:none}
+.cmp .cbtn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.cmp .cbtn.off{background:none;color:var(--mut);border:1px dashed var(--line);font-weight:700;cursor:default}
+@media (max-width:760px){
+ .cmp{border-radius:16px;padding:2px 0 8px;margin-left:-6px;margin-right:-6px}
+ .cmp th,.cmp td{padding:9px 3px;font-size:12.5px}
+ .cmp .ft{width:31%;padding-left:9px;font-size:12.5px}
+ .cmp .pn{font-size:10px;letter-spacing:.03em}.cmp .pp{font-size:17px}.cmp thead .soon .pp{font-size:14px}.cmp .pd{font-size:10.5px}
+ .cmp .ck{width:21px;height:21px}.cmp .ck svg{width:14px;height:14px}
+ .cmp .nt{font-size:11px}
+ .cmp .cbtn{display:block;padding:8px 2px;font-size:11px;border-radius:10px;white-space:normal}
+ .cmp .cbtn.off{display:none}
+ .cmp .ft{font-size:12px}
+ .cmp .pp small{display:block;font-size:10px;margin:0}
+}
+'''

@@ -1,12 +1,15 @@
 # Builds site/precios.html, terminos.html, privacidad.html, reembolsos.html (Spanish + English, same toggle as the landing).
 # Edit the texts below and run: python3 site/legal-src/build.py
-import os, html
+import os, re, html, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import plans as P
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SELLER = os.environ.get('PULP_SELLER', 'Jose Joaquín Barroso Rodriguez')  # legal name of the person or company that sells Pulp Reader
 COUNTRY_ES, COUNTRY_EN = 'México', 'Mexico'
-UPDATED_ES, UPDATED_EN = '13 de diciembre de 2026', 'December 13, 2026'
+UPDATED_ES, UPDATED_EN = '14 de diciembre de 2026', 'December 14, 2026'
 
 def page(slug, t_es, t_en, body):
+    PLANS_CSS = P.CSS if slug == 'precios' else ''
     nav = ''.join(f'<a href="{s}"><span class="es">{e}</span><span class="en">{n}</span></a>' for s, e, n in [
         ('precios', 'Precios', 'Pricing'), ('terminos', 'Términos', 'Terms'), ('privacidad', 'Privacidad', 'Privacy'), ('reembolsos', 'Reembolsos', 'Refunds')])
     return f'''<!doctype html>
@@ -37,10 +40,7 @@ nav{{display:flex;gap:14px;flex-wrap:wrap;font-size:15px}}nav a{{color:var(--mut
 .lang{{margin-left:auto;display:flex;gap:4px}}.lang button{{all:unset;cursor:pointer;font:700 13px/1 inherit;padding:7px 10px;border:1px solid var(--line);border-radius:99px;color:var(--mut)}}
 main{{padding:34px 0 60px}}h1{{font-size:38px;line-height:1.1;margin:0 0 6px}}h2{{font-size:22px;margin:34px 0 8px}}
 .upd{{color:var(--mut);font-size:14px;margin:0 0 24px}}
-.plans{{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:22px 0}}
-.plan{{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}}.plan.hl{{border-color:var(--pk)}}
-.plan h3{{margin:0 0 4px;font-size:19px}}.price{{font-size:28px;font-weight:900;color:var(--yl);margin:4px 0}}.price small{{display:block;font-size:14px;line-height:1.3;color:var(--mut);font-weight:600;margin-top:2px}}
-.plan ul{{padding-left:18px;margin:8px 0 0;color:var(--mut);font-size:15px}}
+{PLANS_CSS}
 footer{{border-top:1px solid var(--line);padding:22px 0;color:var(--mut);font-size:14px}}
 </style>
 </head>
@@ -66,15 +66,7 @@ MOR_ES = 'Las compras de Pulp Reader las procesa nuestro revendedor en línea <a
 MOR_EN = 'Our order process is conducted by our online reseller <a href="https://www.paddle.com">Paddle.com</a>. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns.'
 
 # ---------- Pricing ----------
-plans = '''<div class="plans">
-<div class="plan"><h3><span class="es">Prueba gratis</span><span class="en">Free trial</span></h3><div class="price">US$0 <small><span class="es">7 días o 10 cómics</span><span class="en">7 days or 10 comics</span></small></div>
-<ul><li><span class="es">Todo incluido, también la IA y todos los temas</span><span class="en">Everything included, AI and every theme too</span></li><li><span class="es">Lo que pase primero</span><span class="en">Whichever comes first</span></li><li><span class="es">Sin tarjeta</span><span class="en">No card needed</span></li></ul></div>
-<div class="plan"><h3><span class="es">Básico</span><span class="en">Basic</span></h3><div class="price">US$12.99 <small><span class="es">al año, o US$1.99 al mes</span><span class="en">a year, or US$1.99 a month</span></small></div>
-<ul><li><span class="es">El lector completo en app.pulpreader.com</span><span class="en">The full reader at app.pulpreader.com</span></li><li><span class="es">PDF, CBZ y CBR; todos los modos, viñeta por viñeta incluida</span><span class="en">PDF, CBZ and CBR; every mode, panel by panel included</span></li><li><span class="es">Series, listas, progreso, respaldo y sincronización</span><span class="en">Series, lists, progress, backup and sync</span></li><li><span class="es">Temas Cyberpunk, Minimalista y Villanos</span><span class="en">Cyberpunk, Minimal and Villains themes</span></li><li><span class="es">Una probadita de IA cada día</span><span class="en">A taste of the AI each day</span></li></ul></div>
-<div class="plan hl"><h3><span class="es">Fundador</span><span class="en">Founder</span></h3><div class="price">US$19.99 <small><span class="es">al año, solo en preventa</span><span class="en">a year, presale only</span></small></div>
-<ul><li><span class="es">Todo lo del Básico</span><span class="en">Everything in Basic</span></li><li><span class="es">Traducción de globos, fichas de cada número e identificación con IA, con los límites diarios más altos</span><span class="en">Balloon translation, issue cards and AI identification, with the higher daily limits</span></li><li><span class="es">Todos los temas</span><span class="en">Every theme</span></li><li><span class="es">Las novedades antes que nadie</span><span class="en">New features before anyone else</span></li><li><span class="es">Si cancelas después del primer año, el lector es tuyo para siempre</span><span class="en">Cancel after the first year and the reader is yours forever</span></li></ul></div>
-</div>
-'''
+plans = P.table()
 pricing = (bi('Pulp Reader es un lector de cómics: tú pones tus archivos PDF, CBZ y CBR sin DRM. No vendemos ni distribuimos cómics.',
               'Pulp Reader is a comic reader: you bring your own DRM-free PDF, CBZ and CBR files. We do not sell or distribute comics.')
     + plans
@@ -147,4 +139,12 @@ refunds = (bi('Si Pulp Reader no es para ti, te devolvemos tu dinero.', 'If Pulp
 for slug, es, en, body in [('precios', 'Precios', 'Pricing', pricing), ('terminos', 'Términos de servicio', 'Terms of service', terms),
                            ('privacidad', 'Aviso de privacidad', 'Privacy policy', privacy), ('reembolsos', 'Política de reembolsos', 'Refund policy', refunds)]:
     open(os.path.join(OUT, slug + '.html'), 'w').write(page(slug, es, en, body))
+
+# Landing: same table between the plans markers in site/index.html, plus the Basic price in the FAQ
+idx = os.path.join(OUT, 'index.html'); L = open(idx).read()
+L = re.sub(r'<!--plans:start-->.*?<!--plans:end-->', lambda m: '<!--plans:start-->' + P.table() + '<!--plans:end-->', L, flags=re.S)
+L = re.sub(r'<!--plancss:start-->.*?<!--plancss:end-->', lambda m: '<!--plancss:start--><style>' + P.CSS.strip() + '</style><!--plancss:end-->', L, flags=re.S)
+L = re.sub(r'<!--basicprice-es-->.*?<!--/-->', lambda m: f'<!--basicprice-es-->US${P.BASIC_YEAR} al año o US${P.BASIC_MONTH} al mes<!--/-->', L, flags=re.S)
+L = re.sub(r'<!--basicprice-en-->.*?<!--/-->', lambda m: f'<!--basicprice-en-->US${P.BASIC_YEAR} a year or US${P.BASIC_MONTH} a month<!--/-->', L, flags=re.S)
+open(idx, 'w').write(L)
 print('ok')
