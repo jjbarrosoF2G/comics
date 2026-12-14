@@ -13,6 +13,11 @@
 - `api/files.js`: the Pro cloud library, `/api/files`. Each person's comic files in the private R2 bucket bound as
   `PULP_FILES`, under `u/<user id>/`; the list is the Supabase table `pulp_cloud_files` (`supabase/cloud.sql`). Upload needs
   the Pro plan (a `pulp_entitlements` row with plan `pro`); files go up in 16 MB parts. Reading and deleting work without Pro.
+- `api/account.js`: `POST /api/account`, self-service for signed-in people. `op=portal` answers a signed-in link to
+  Paddle's customer portal (cancel, change card, invoices), found by the account's email. `op=delete` deletes the account:
+  Supabase `pulp_delete_me()` (`supabase/account.sql`) removes the synced library, AI counts, cloud file list and the
+  sign-in, then the person's files in R2 go. Purchase records stay, unlinked, because tax law asks us to keep them.
+  Deleting does not cancel a Paddle subscription; the app asks people to cancel first.
 - `_lib/limits.js`: AI limits per plan, shared by `api/ai.js` and `api/pay.js`:
 
   | Plan | identify | translate (pages) | explain + Pad quotes | issue card |
@@ -46,7 +51,7 @@
 | `PADDLE_PRICE_FOUNDER` | Text | payments | price id of the founder pass (`pri_...`) |
 | `PADDLE_ENV` | Text | payments | `sandbox` while testing, `production` when live |
 | `PADDLE_WEBHOOK_SECRET` | Secret | payments | secret key of the notification destination pointing at `https://pulpreader.com/api/paddle` |
-| `PADDLE_API_KEY` | Secret | payments | API key, only to read the buyer's email when the app did not send it |
+| `PADDLE_API_KEY` | Secret | payments | API key with the permissions Customers: Read and Customer portal sessions: Write (reads the buyer's email when the app did not send it, and opens "Manage or cancel subscription") |
 | `PADDLE_PLANS` | Text | optional | JSON `{"pri_...":"founder","pri_...":"plus"}`; any other price counts as founder |
 | `PAY_LABEL_ES`, `PAY_LABEL_EN` | Text | payments | price as shown in the app, e.g. `US$19.99 el primer año` |
 | `PAY_OPEN` | Text | optional | `0` hides the founder button |
@@ -55,6 +60,7 @@
 | `PAY_BASIC_LABEL_ES`, `PAY_BASIC_LABEL_EN` | Text | Basic | e.g. `US$14.99 al año o US$1.99 al mes` |
 | `TRIAL_DAYS`, `TRIAL_COMICS` | Text | optional | free trial per device, default `7` days or `10` comics, whichever comes first |
 | `SUPABASE_SECRET_KEY` | Secret | payments | Supabase secret key (`sb_secret_...`); used by the payment webhook, the cloud library and the usage counts |
+| `PADDLE_PORTAL_URL` | Text | optional | your customer portal login page (Paddle > Checkout > Customer portal); used only if the API key cannot make portal links |
 | `STATS_KEY` | Secret | stats | any long random text; the private usage page is `https://pulpreader.com/api/stats?k=<STATS_KEY>` (off without it) |
 | `PULP_FILES` | R2 binding | cloud | Bindings > Add > R2 bucket, bucket `pulp-files` (private, no public access) |
 | `CLOUD_GB` | Text | optional | cloud storage per Pro person in GB (default 100) |
@@ -82,6 +88,7 @@ Page visits: Workers & Pages > comics > Metrics > Web Analytics > Enable (no coo
 
 Run `supabase/ai-usage.sql` once in Supabase > SQL Editor (project Pulp_reader) before turning it on.
 Run `supabase/cloud.sql` before turning on the cloud library (needs `founders.sql` first).
+Run `supabase/account.sql` once for "Delete my account".
 Run `supabase/founders.sql` when payments open: from then on, accounts without a paid plan get the free limits.
 Run `supabase/ai-limits.sql` (after founders.sql) for monthly limits, the trial window and the card counter. Until it
 runs, the server still works: cards count as explain and only the daily limits apply.
