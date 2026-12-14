@@ -1,12 +1,53 @@
-// Daily AI limits per person, shared by the AI server (api/ai.js) and the payment config (api/pay.js).
-// Paid plans (founder, plus): LIMITS, override with the AI_LIMITS variable, e.g. {"identify":100,"translate":60,"explain":30}.
-// Free: a taste of each feature, override with AI_LIMITS_FREE.
-// Until supabase/founders.sql is run, the counter reports no plan and everyone gets LIMITS (beta behaviour).
-export const LIMITS = { identify: 100, translate: 40, explain: 30 };
-export const FREE_LIMITS = { identify: 30, translate: 3, explain: 3 };
-export function limitsFor(env, plan) {
-  // Basic pays for the reader only, so its AI is the free taste
-  const free = plan === 'free' || plan === 'basic', base = free ? FREE_LIMITS : LIMITS, v = free ? env.AI_LIMITS_FREE : env.AI_LIMITS;
+// AI limits per plan, shared by the AI server (api/ai.js) and the payment config (api/pay.js).
+// Kinds: identify (Haiku), translate (Sonnet, one page), explain (Haiku: explain a page, Pad quotes), card (issue card: Sonnet + web search).
+//   founder / standard / lifetime  daily AND monthly limits          override: AI_LIMITS (daily), AI_LIMITS_MONTH (monthly)
+//   pro                            same daily, a bit more each month  override: AI_LIMITS_PRO_MONTH
+//   basic                          no AI (Basic pays for the reader only)
+//   free                           the trial: a few uses in total, only during the first TRIAL_DAYS days of the account
+//                                  override: AI_LIMITS_FREE (totals), AI_TRIAL_DAYS (default TRIAL_DAYS, then 7)
+// Each override is JSON with any of the kinds, e.g. {"translate":100}. Costs behind these numbers: see the
+// "Pulp Reader: costos y margen por plan" doc (a card is ~US$0.075, a translated page ~US$0.015, the rest < US$0.001).
+export const LIMITS = { identify: 100, translate: 40, explain: 30, card: 10 };            // per day, paid plans
+export const MONTH_LIMITS = { identify: 1000, translate: 150, explain: 300, card: 15 };     // per calendar month (UTC), founder
+export const PRO_MONTH_LIMITS = { identify: 1000, translate: 200, explain: 300, card: 20 }; // per calendar month (UTC), pro
+export const FREE_LIMITS = { identify: 30, translate: 10, explain: 10, card: 2 };          // in total, during the trial
+const NONE = { identify: 0, translate: 0, explain: 0, card: 0 };
+
+function over(base, v) {
   try { if (v) return Object.assign({}, base, JSON.parse(v)); } catch (e) {}
   return Object.assign({}, base);
+}
+export const trialDays = env => +env.AI_TRIAL_DAYS || +env.TRIAL_DAYS || 7;
+
+// what the app shows: daily numbers for paid plans, trial totals for free, zeros for basic
+export function limitsFor(env, plan) {
+  if (plan === 'basic') return Object.assign({}, NONE);
+  if (plan === 'free' || !plan) return over(FREE_LIMITS, env.AI_LIMITS_FREE);
+  return over(LIMITS, env.AI_LIMITS);
+}
+export function monthLimitsFor(env, plan) {
+  if (plan === 'pro') return over(PRO_MONTH_LIMITS, env.AI_LIMITS_PRO_MONTH);
+  return over(MONTH_LIMITS, env.AI_LIMITS_MONTH);
+}
+
+/* q = the counter's answer for this use (already counted): { used (today), month, ever, plan, joined }.
+   Returns null when the use is allowed, else { status, code, error, limit }. */
+export function checkLimit(env, q, kind) {
+  const plan = q.plan || 'free';
+  if (plan === 'basic') return { status: 403, code: 'plan', limit: 0, error: 'Your plan does not include the AI features. Founders get them.' };
+  if (plan === 'free') {
+    const L = limitsFor(env, 'free')[kind] || 0;
+    if (q.ever == null) {
+      // counter from before supabase/ai-limits.sql: no totals yet, so use the trial totals as a daily limit
+      return q.used > L ? { status: 429, code: 'limit', limit: L, error: 'You reached today\'s limit for this feature. It resets at midnight UTC.' } : null;
+    }
+    const joined = q.joined ? Date.parse(q.joined) : NaN;
+    if (joined && Date.now() - joined > trialDays(env) * 86400e3) return { status: 403, code: 'trial', limit: L, error: 'Your free trial of the AI features has ended. Founders get them every day.' };
+    return q.ever > L ? { status: 403, code: 'trial', limit: L, error: 'You used the AI included in your free trial. Founders get it every day.' } : null;
+  }
+  const day = limitsFor(env, plan)[kind] || 0;
+  if (q.used > day) return { status: 429, code: 'limit', limit: day, error: 'You reached today\'s limit for this feature. It resets at midnight UTC.' };
+  const month = monthLimitsFor(env, plan)[kind] || 0;
+  if (q.month != null && q.month > month) return { status: 429, code: 'month', limit: month, error: 'You reached this month\'s limit for this feature. It starts again on the 1st (UTC).' };
+  return null;
 }
