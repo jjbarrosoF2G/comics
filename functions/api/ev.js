@@ -6,7 +6,7 @@
 // Settings: SUPABASE_SECRET_KEY (already set for payments). Without it the events are dropped quietly.
 // Rows older than 24 months are deleted now and then (the privacy page says so).
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
-const KINDS = new Set(['first', 'day', 'add', 'open', 'trial_end', 'wall', 'checkout', 'paid', 'signin']);
+const KINDS = new Set(['first', 'day', 'add', 'open', 'trial_end', 'wall', 'checkout', 'paid', 'signin', 'sample']);
 const ST = new Set(['trial', 'over', 'paid']);
 const PLANS = new Set(['free', 'basic', 'founder', 'standard', 'pro', 'lifetime']);
 const PL = new Set(['founder', 'basic-month', 'basic-year']);
