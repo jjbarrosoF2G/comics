@@ -8,8 +8,8 @@
 // Each override is JSON with any of the kinds, e.g. {"translate":100}. Costs behind these numbers: see the
 // "Pulp Reader: costos y margen por plan" doc (a card is ~US$0.075, a translated page ~US$0.015, the rest < US$0.001).
 export const LIMITS = { identify: 100, translate: 40, explain: 30, card: 10 };            // per day, paid plans
-export const MONTH_LIMITS = { identify: 1000, translate: 150, explain: 300, card: 15 };     // per calendar month (UTC), founder
-export const PRO_MONTH_LIMITS = { identify: 1000, translate: 200, explain: 300, card: 20 }; // per calendar month (UTC), pro
+export const MONTH_LIMITS = { identify: 1000, translate: 300, explain: 300, card: 15 };     // per calendar month (UTC), founder
+export const PRO_MONTH_LIMITS = { identify: 1000, translate: 600, explain: 300, card: 20 }; // per calendar month (UTC), pro
 export const FREE_LIMITS = { identify: 30, translate: 10, explain: 10, card: 2 };          // in total, during the trial
 const NONE = { identify: 0, translate: 0, explain: 0, card: 0 };
 
