@@ -144,7 +144,7 @@ def card(p):
 
 body = ''.join(f'<section id="{sid}"><h2>{t(*h)}</h2>' + ''.join(card(p) for p in picks) + '</section>' for sid, h, picks in SECTIONS)
 
-ld = json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": "Guía de regalos de cómics 2026 · Pulp Reader",
+ld = json.dumps({"@context": "https://schema.org", "@type": "ItemList", "author": {"@type": "Person", "name": "Joaquin Barroso"}, "name": "Guía de regalos de cómics 2026 · Pulp Reader",
                  "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": p['title'], "url": p['buy'][0][1]}
                                      for i, p in enumerate(p for _, _, ps in SECTIONS for p in ps)]}, ensure_ascii=False)
 
@@ -199,6 +199,7 @@ h2{{font-size:26px;margin:46px 0 14px;letter-spacing:-.01em}}
 .nt{{color:var(--mut);font-size:14px;margin-top:8px!important}}
 .box{{border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin:40px 0 0;background:linear-gradient(135deg,#3ef3ff10,#ff3fb410)}}
 .box h2{{margin-top:0}}.cta{{display:inline-block;background:var(--yl);color:#07060f;font-weight:900;text-decoration:none;border-radius:12px;padding:12px 18px;margin-top:6px}}
+.author{{display:flex;align-items:center;gap:18px;margin:40px 0 0;padding:20px 22px;border:1px solid var(--line);border-radius:20px;background:var(--card)}}.author img{{width:88px;height:88px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 3px var(--yl)}}.author p{{margin:0}}.al{{color:var(--mut);font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}}.an{{font-size:22px;font-weight:900;line-height:1.2}}.ad{{color:#d7dcf3;font-size:15.5px}}
 .fine{{color:var(--mut);font-size:14px;margin-top:30px}}
 footer{{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);font-size:14px}}
 @media (max-width:560px){{.pick{{grid-template-columns:104px 1fr;gap:14px;padding:16px}}.pick.wide{{grid-template-columns:1fr}}.pick.wide figure{{max-width:260px}}.pick h3{{font-size:19px}}.pick figcaption{{font-size:10.5px}}}}
@@ -217,6 +218,7 @@ footer{{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fo
 <div class="box"><h2>{t('¿Ya lo compraste?', 'Already bought it?')}</h2>
 <p>{t('Descarga el PDF o CBZ y ábrelo en Pulp Reader: todos tus cómics en una sola biblioteca, compres donde compres.', 'Download the PDF or CBZ and open it in Pulp Reader: all your comics in one library, wherever you buy them.')}</p>
 <a class="cta" href="https://app.pulpreader.com/">{t('Abrir Pulp Reader', 'Open Pulp Reader')}</a></div>
+<div class="author"><img src="img/autor/joaquin-v1.webp" alt="Joaquin Barroso" width="88" height="88"><div><p class="al">{t('Guía hecha por', 'Guide by')}</p><p class="an">Joaquin Barroso</p><p class="ad">{t('Lector y coleccionista de cómics por más de 37 años.', 'Comics reader and collector for more than 37 years.')}</p></div></div>
 <p class="fine">{t('Pulp Reader no vende ni distribuye cómics y no gana comisión por estas recomendaciones. Las portadas se muestran solo para identificar cada libro y pertenecen a sus autores y editoriales.', 'Pulp Reader does not sell or distribute comics and earns no commission from these picks. Covers are shown only to identify each book and belong to their creators and publishers.')} <a href="/#donde-conseguir">{t('Más tiendas legales', 'More legal stores')}</a>.</p>
 </div></main>
 <footer><div class="wrap">© 2026 Pulp Reader · <a href="mailto:hola@pulpreader.com">hola@pulpreader.com</a></div></footer>
