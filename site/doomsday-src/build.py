@@ -2,7 +2,7 @@
 # Edit PICKS below and run: python3 site/doomsday-src/build.py
 # Picks = Marvel and WEBTOON's official "Doom Before Doomsday" list (Dec 2026) plus Secret Wars (2015), our addition.
 # Images: official covers and short excerpts of official press previews only, credited; no movie stills.
-# The same content ships as a comic-style PDF/CBZ in site/descargas/ (generator kept in the project files: comic-doom.js).
+# The same content ships as a comic-style PDF/CBZ in site/descargas/ (Spanish and English editions; generator kept in the project files: comic-doom3.js).
 import os, html, json
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'doomsday.html')
@@ -118,7 +118,7 @@ def card(i, p):
 <figure class="cov"><img src="img/doomsday/{p['id']}-v2.webp" alt="{E(p['title'])}" width="560" height="861" loading="lazy" decoding="async"><figcaption>{t('Portada', 'Cover')} © Marvel</figcaption></figure>
 <div class="tx"><p class="mt">{i + 1:02d} / {N} · {t(*p['meta'])}{badge}</p><h3>{E(p['title'])}</h3>
 <ul class="team" aria-label="Equipo creativo">{team}</ul>
-<div class="blk"><h4>{t('De qué va', 'What it is about')}</h4><p>{t(*map(E, p['va']))}</p></div>
+<div class="blk"><h4>{t('¿De qué se trata?', 'What is it about?')}</h4><p>{t(*map(E, p['va']))}</p></div>
 <div class="blk why"><h4>{t('Por qué lo recomendamos', 'Why we recommend it')}</h4><p>{t(*map(E, p['why']))}</p></div>
 <div class="blk peli"><h4>{t('Para la película', 'For the movie')}</h4><p>{t(*map(E, p['peli']))}</p></div>
 {art}</div>
@@ -134,6 +134,7 @@ ld = json.dumps({"@context": "https://schema.org", "@type": "ItemList", "author"
                  "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": p['title']} for i, p in enumerate(PICKS)]}, ensure_ascii=False)
 TITLE_ES, TITLE_EN = 'Qué leer antes de Avengers: Doomsday', 'What to read before Avengers: Doomsday'
 PDF, CBZ = 'descargas/que-leer-antes-de-doomsday.pdf', 'descargas/que-leer-antes-de-doomsday.cbz'
+PDF_EN, CBZ_EN = 'descargas/what-to-read-before-doomsday.pdf', 'descargas/what-to-read-before-doomsday.cbz'
 fan = ''.join(f'<img class="f{k}" src="img/doomsday/{i}-v2.webp" alt="" width="560" height="861">' for k, i in enumerate(('owud', 'sw', 'books')))
 
 page = f'''<!doctype html>
@@ -142,13 +143,13 @@ page = f'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{TITLE_ES} · Pulp Reader</title>
-<meta name="description" content="Guía gratis: 12 cómics de Doctor Doom para leer antes de Avengers: Doomsday. Equipo creativo, de qué va cada uno, por qué lo recomendamos y dónde leerlos. También en PDF y CBZ.">
+<meta name="description" content="Guía gratis: 12 cómics de Doctor Doom para leer antes de Avengers: Doomsday. Equipo creativo, de qué se trata cada uno, por qué lo recomendamos y dónde leerlos. También en PDF y CBZ.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
 <meta name="theme-color" content="#07060f">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://pulpreader.com/doomsday">
 <meta property="og:title" content="{TITLE_ES} · Pulp Reader">
-<meta property="og:description" content="12 cómics de Doctor Doom para llegar listo al estreno: quién los hizo, de qué van y por qué los recomendamos.">
+<meta property="og:description" content="12 cómics de Doctor Doom para llegar listo al estreno: quién los hizo, de qué se tratan y por qué los recomendamos.">
 <meta property="og:image" content="https://pulpreader.com/og.png">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -187,6 +188,7 @@ h1{{font:400 clamp(30px,4.6vw,50px)/1.05 "Dela Gothic One","Hanken Grotesk",sans
 h1 b{{display:block;font-weight:400;font-size:min(5.2vw,68px);line-height:1;color:var(--gr);text-shadow:0 0 28px #5bff9c80,4px 4px 0 #ff3fb4}}
 .lede{{font-size:19px;color:#d7dcf3;max-width:560px;margin:0 0 22px}}
 .cta{{display:flex;gap:12px;flex-wrap:wrap;align-items:center}}
+.cta>span{{display:contents}}
 .tip{{font-size:14.5px;color:var(--mut);margin:14px 0 0;max-width:520px}}.tip b{{color:var(--yl)}}
 .by{{display:flex;align-items:center;gap:12px;margin-top:22px;font-size:15px;color:#d7dcf3}}.by img{{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 2px var(--yl)}}.by b{{display:block;color:#fff}}
 .fan{{position:relative;height:440px}}
@@ -243,9 +245,9 @@ footer{{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fo
 <div class="hero"><div class="floor"></div><div class="wrap">
 <div><p class="kick"><i></i>{t('Guía gratis · estreno 18 de diciembre', 'Free guide · in theaters December 18')}</p>
 <h1>{t('Qué leer antes de', 'What to read before')} <b>DOOMSDAY</b></h1>
-<p class="lede">{t(f'{N} cómics de Doctor Doom para llegar listo al cine: quién los hizo, de qué van, por qué los recomendamos y qué tienen que ver con la película.', f'{N} Doctor Doom comics to get you ready for the movie: who made them, what they are about, why we recommend them and how they connect to the film.')}</p>
-<div class="cta"><a class="btn" href="{PDF}" download>{t('Descargar la guía en PDF', 'Download the guide (PDF)')}</a><a class="btn ghost" href="{CBZ}" download>CBZ</a></div>
-<p class="tip">{t('La guía descargable está hecha como un cómic. Ábrela en <a href="https://app.pulpreader.com/">Pulp Reader</a> y activa el modo <b>Viñetas</b> para leerla cuadro por cuadro. Solo en español por ahora.', 'The downloadable guide is built like a comic. Open it in <a href="https://app.pulpreader.com/">Pulp Reader</a> and switch on <b>Panels</b> mode to read it frame by frame. Spanish only for now.')}</p>
+<p class="lede">{t(f'{N} cómics de Doctor Doom para llegar listo al cine: quién los hizo, de qué se tratan, por qué los recomendamos y qué tienen que ver con la película.', f'{N} Doctor Doom comics to get you ready for the movie: who made them, what they are about, why we recommend them and how they connect to the film.')}</p>
+<div class="cta">{t(f'<a class="btn" href="{PDF}" download>Descargar la guía en PDF</a><a class="btn ghost" href="{CBZ}" download>CBZ</a>', f'<a class="btn" href="{PDF_EN}" download>Download the guide (PDF)</a><a class="btn ghost" href="{CBZ_EN}" download>CBZ</a>')}</div>
+<p class="tip">{t('La guía descargable está hecha como un cómic. Ábrela en <a href="https://app.pulpreader.com/">Pulp Reader</a> y activa el modo <b>Viñetas</b> para leerla cuadro por cuadro. Disponible en español y en inglés.', 'The downloadable guide is built like a comic. Open it in <a href="https://app.pulpreader.com/">Pulp Reader</a> and switch on <b>Panels</b> mode to read it frame by frame. Available in English and Spanish.')}</p>
 <div class="by"><img src="img/autor/joaquin-v1.webp" alt="" width="46" height="46"><span><b>{t('Por Joaquin Barroso', 'By Joaquin Barroso')}</b>{t('Lector y coleccionista de cómics por más de 37 años', 'Comics reader and collector for more than 37 years')}</span></div></div>
 <div class="fan" aria-hidden="true">{fan}</div>
 </div></div>
