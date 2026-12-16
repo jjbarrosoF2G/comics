@@ -7,7 +7,8 @@
 //   PADDLE_WEBHOOK_SECRET  secret   the notification destination's secret key (Paddle > Developer tools > Notifications)
 //   PADDLE_API_KEY         secret   API key, only to look up the buyer's email when the app did not send it
 //   PADDLE_ENV             text     "sandbox" while testing, "production" when live (default production)
-//   PADDLE_PLANS           text     optional JSON {"pri_...": "founder", "pri_...": "standard", "pri_...": "pro"}; any other price = founder
+//   PADDLE_PRICE_BASIC_MONTH/_YEAR, PADDLE_PRICE_PLUS_MONTH/_YEAR, PADDLE_PRICE_PRO_MONTH/_YEAR  text  price ids (same vars as api/pay.js)
+//   PADDLE_PLANS           text     optional JSON {"pri_...": "plus", ...} for any other price; any price not listed = founder
 //   SUPABASE_SECRET_KEY    secret   Supabase secret key (sb_secret_...), Project Settings > API Keys
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const GRACE_DAYS = 3; // a late renewal does not switch anyone off at once
@@ -50,6 +51,8 @@ function planOf(env, d) {
     const id = it.price && it.price.id || it.price_id;
     if (id && map[id]) return map[id];
     if (id && (id === env.PADDLE_PRICE_BASIC_MONTH || id === env.PADDLE_PRICE_BASIC_YEAR)) return 'basic';
+    if (id && (id === env.PADDLE_PRICE_PLUS_MONTH || id === env.PADDLE_PRICE_PLUS_YEAR)) return 'plus';
+    if (id && (id === env.PADDLE_PRICE_PRO_MONTH || id === env.PADDLE_PRICE_PRO_YEAR)) return 'pro';
   }
   return 'founder';
 }

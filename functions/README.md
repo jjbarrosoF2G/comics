@@ -50,16 +50,18 @@
 | `AI_TRIAL_DAYS` | Text | optional | days after sign-up a free account may use the AI (default `TRIAL_DAYS`, else 7) |
 | `AI_GLOBAL_DAILY` | Text | optional | AI calls a day for everyone together (default 2000) |
 | `PADDLE_CLIENT_TOKEN` | Text | payments | client-side token (Paddle > Developer tools > Authentication) |
-| `PADDLE_PRICE_FOUNDER` | Text | payments | price id of the founder pass (`pri_...`) |
+| `PADDLE_PRICE_FOUNDER` | Text | payments | price id of the founder pass (`pri_...`), US$19.99 a year, sold only until `FOUNDER_UNTIL` |
+| `FOUNDER_UNTIL` | Text | optional | when the founder pass stops selling, ISO time (default `2027-01-07T06:00:00Z`, end of January 6 in Mexico City). Keep it equal to `FOUNDER_UNTIL` in `site/legal-src/plans.py` |
 | `PADDLE_ENV` | Text | payments | `sandbox` while testing, `production` when live |
 | `PADDLE_WEBHOOK_SECRET` | Secret | payments | secret key of the notification destination pointing at `https://pulpreader.com/api/paddle` |
 | `PADDLE_API_KEY` | Secret | payments | API key with the permissions Customers: Read and Customer portal sessions: Write (reads the buyer's email when the app did not send it, and opens "Manage or cancel subscription") |
-| `PADDLE_PLANS` | Text | optional | JSON `{"pri_...":"founder","pri_...":"plus"}`; any other price counts as founder |
-| `PAY_LABEL_ES`, `PAY_LABEL_EN` | Text | payments | price as shown in the app, e.g. `US$19.99 el primer año` |
-| `PAY_OPEN` | Text | optional | `0` hides the founder button |
+| `PADDLE_PLANS` | Text | optional | JSON `{"pri_...":"plus"}` for any extra price; prices not in any variable count as founder |
+| `PAY_AMOUNTS` | Text | optional | prices the app shows, only if they change, e.g. `{"plus":{"month":"3.49"}}` (defaults in `api/pay.js`: Basic 1.99/14.99, Plus 2.99/24.99, Pro 4.99/39.99, Founder 19.99). Must match Paddle |
+| `PAY_OPEN` | Text | optional | `0` hides every buy button |
 | `FREE_THEMES` | Text | optional | extra themes open to everyone, comma separated (ids: `heroes`, `villains`, `classic`). Cyberpunk and Minimal are always free. Example: `villains` on the Lex Luthor's Lair announcement day |
-| `PADDLE_PRICE_BASIC_MONTH`, `PADDLE_PRICE_BASIC_YEAR` | Text | Basic | price ids of Pulp Reader Basic (reader only, AI stays at the free taste). Without them the app offers only the founder pass |
-| `PAY_BASIC_LABEL_ES`, `PAY_BASIC_LABEL_EN` | Text | Basic | e.g. `US$14.99 al año o US$1.99 al mes` |
+| `PADDLE_PRICE_BASIC_MONTH`, `PADDLE_PRICE_BASIC_YEAR` | Text | Basic | price ids of Pulp Reader Basic (reader only, no AI), US$1.99 / US$14.99 |
+| `PADDLE_PRICE_PLUS_MONTH`, `PADDLE_PRICE_PLUS_YEAR` | Text | Plus | price ids of Pulp Reader Plus (reader + AI + every theme), US$2.99 / US$24.99 |
+| `PADDLE_PRICE_PRO_MONTH`, `PADDLE_PRICE_PRO_YEAR` | Text | Pro | price ids of Pulp Reader Pro (Plus + private cloud library), US$4.99 / US$39.99. A plan without its ids shows "coming soon" in the app |
 | `EMBED_FRAME_ANCESTORS` | Text | optional | sites that may show the embed reader in an iframe, space separated. Default `https://lexluthorslair.com https://*.lexluthorslair.com https://pulpreader.com https://*.pulpreader.com http://localhost:* http://127.0.0.1:*` |
 | `EMBED_SOURCES` | Text | optional | hosts the embed reader may load manifests, images and comics from, besides Pulp. Default `lexluthorslair.com *.lexluthorslair.com` |
 | `TRIAL_DAYS`, `TRIAL_COMICS` | Text | optional | free trial per device, default `7` days or `10` comics, whichever comes first |
