@@ -8,8 +8,8 @@ BASIC_MONTH, BASIC_YEAR = PRICES['basic']
 FOUNDER_YEAR = '19.99'
 # The founder pass sells only in the launch month. Keep FOUNDER_UNTIL equal to the Cloudflare var FOUNDER_UNTIL
 # (functions/api/pay.js): after it, the app stops selling it and these pages hide the Founder column by themselves.
-FOUNDER_UNTIL = '2027-01-07T06:00:00Z'  # end of January 6 in Mexico City
-PRESALE_END_ES, PRESALE_END_EN = '6 de enero', 'January 6'
+FOUNDER_UNTIL = '2027-02-01T06:00:00Z'  # end of January 31 in Mexico City
+PRESALE_END_ES, PRESALE_END_EN = '31 de enero', 'January 31'
 
 def per_month(year):
     return f'{round(float(year) / 12 + 1e-9, 2):.2f}'

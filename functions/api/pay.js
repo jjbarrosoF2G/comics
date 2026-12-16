@@ -9,8 +9,8 @@
 //     PADDLE_PRICE_PLUS_MONTH,  PADDLE_PRICE_PLUS_YEAR    Plus: the reader + AI + every theme
 //     PADDLE_PRICE_PRO_MONTH,   PADDLE_PRICE_PRO_YEAR     Pro: Plus + private cloud library
 //     PADDLE_PRICE_FOUNDER                                 founder pass (yearly), sold only until FOUNDER_UNTIL
-//   FOUNDER_UNTIL         text  when the founder pass stops selling, ISO time (default 2027-01-07T06:00:00Z = end of
-//                               January 6 in Mexico City). Founders who already paid keep their plan and price.
+//   FOUNDER_UNTIL         text  when the founder pass stops selling, ISO time (default 2027-02-01T06:00:00Z = end of
+//                               January 31 in Mexico City). Founders who already paid keep their plan and price.
 //   PAY_AMOUNTS           text  optional JSON to change the prices the app SHOWS, e.g. {"plus":{"month":"3.49"}}.
 //                               Must match the Paddle prices (Paddle charges its own amount, this is only the label).
 //   TRIAL_DAYS, TRIAL_COMICS  text  the free trial on each device (default 7 days or 10 comics, whichever comes first)
@@ -21,7 +21,7 @@ import { limitsFor, monthLimitsFor } from '../_lib/limits.js';
 
 // Joaquin 2026-12-16. Same numbers as site/legal-src/plans.py.
 export const AMOUNTS = { basic: { month: '1.99', year: '14.99' }, plus: { month: '2.99', year: '24.99' }, pro: { month: '4.99', year: '39.99' }, founder: { year: '19.99' } };
-export const FOUNDER_UNTIL = '2027-01-07T06:00:00Z';
+export const FOUNDER_UNTIL = '2027-02-01T06:00:00Z';
 
 export function founderUntil(env) { const t = Date.parse(env.FOUNDER_UNTIL || FOUNDER_UNTIL); return isNaN(t) ? Date.parse(FOUNDER_UNTIL) : t; }
 export function amounts(env) {

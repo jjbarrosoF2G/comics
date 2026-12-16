@@ -51,7 +51,7 @@
 | `AI_GLOBAL_DAILY` | Text | optional | AI calls a day for everyone together (default 2000) |
 | `PADDLE_CLIENT_TOKEN` | Text | payments | client-side token (Paddle > Developer tools > Authentication) |
 | `PADDLE_PRICE_FOUNDER` | Text | payments | price id of the founder pass (`pri_...`), US$19.99 a year, sold only until `FOUNDER_UNTIL` |
-| `FOUNDER_UNTIL` | Text | optional | when the founder pass stops selling, ISO time (default `2027-01-07T06:00:00Z`, end of January 6 in Mexico City). Keep it equal to `FOUNDER_UNTIL` in `site/legal-src/plans.py` |
+| `FOUNDER_UNTIL` | Text | optional | when the founder pass stops selling, ISO time (default `2027-02-01T06:00:00Z`, end of January 31 in Mexico City). Keep it equal to `FOUNDER_UNTIL` in `site/legal-src/plans.py` |
 | `PADDLE_ENV` | Text | payments | `sandbox` while testing, `production` when live |
 | `PADDLE_WEBHOOK_SECRET` | Secret | payments | secret key of the notification destination pointing at `https://pulpreader.com/api/paddle` |
 | `PADDLE_API_KEY` | Secret | payments | API key with the permissions Customers: Read and Customer portal sessions: Write (reads the buyer's email when the app did not send it, and opens "Manage or cancel subscription") |
