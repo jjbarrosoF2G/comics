@@ -2,7 +2,7 @@
 # and the pricing page (site/precios.html). Edit prices and rows here, then run: python3 site/legal-src/build.py
 # Prices must match the live Paddle prices and the PAY_*_LABEL vars in Cloudflare.
 
-# Joaquin 2026-12-16. Yearly prices are shown as their monthly equivalent, with the yearly total small.
+# Joaquin 2026-12-16. The monthly price is shown big; the yearly option small underneath.
 PRICES = {'basic': ('1.99', '14.99'), 'plus': ('2.99', '24.99'), 'pro': ('4.99', '39.99')}  # (month, year)
 BASIC_MONTH, BASIC_YEAR = PRICES['basic']
 FOUNDER_YEAR = '19.99'
@@ -42,10 +42,11 @@ def _cell(v):
     return f'<span class="nt">{_b(*v)}</span>'
 
 def _paid(key, name):
+    # the real monthly price big and first; the yearly option small underneath (Joaquin 2026-12-16)
     m, y = PRICES[key]
-    return ('', name, f'<small>US$</small>{per_month(y)}<small>{_b("/mes", "/mo")}</small>',
-            '<span class="lg">' + _b(f'cobrado al año (US${y}) o US${m} al mes', f'billed yearly (US${y}) or US${m} monthly') + '</span>'
-            + '<span class="sm">' + _b(f'US${y} al año', f'US${y} a year') + '</span>')
+    return ('', name, f'<small>US$</small>{m}<small>{_b("/mes", "/mo")}</small>',
+            '<span class="lg">' + _b(f'o US${y} al año (US${per_month(y)}/mes)', f'or US${y} a year (US${per_month(y)}/mo)') + '</span>'
+            + '<span class="sm">' + _b(f'o US${y} al año', f'or US${y} a year') + '</span>')
 
 def table(app_url='https://app.pulpreader.com/'):
     start = f'<a class="cbtn ghost" href="{app_url}" target="_blank" rel="noopener">{_b("Empieza", "Start")}</a>'
@@ -55,9 +56,9 @@ def table(app_url='https://app.pulpreader.com/'):
         _paid('basic', _b('Básico', 'Basic')) + (start,),
         _paid('plus', 'Plus') + (start,),
         _paid('pro', 'Pro') + (start,),
-        ('hl fo', _b('Fundador', 'Founder'), f'<small>US$</small>{per_month(FOUNDER_YEAR)}<small>{_b("/mes", "/mo")}</small>',
-         '<span class="lg">' + _b(f'US${FOUNDER_YEAR} al año · solo hasta el {PRESALE_END_ES}', f'US${FOUNDER_YEAR} a year · only until {PRESALE_END_EN}') + '</span>'
-         + '<span class="sm">' + _b(f'US${FOUNDER_YEAR} al año, hasta el {PRESALE_END_ES}', f'US${FOUNDER_YEAR} a year, until {PRESALE_END_EN}') + '</span>',
+        ('hl fo', _b('Fundador', 'Founder'), f'<small>US$</small>{FOUNDER_YEAR}<small>{_b("/año", "/yr")}</small>',
+         '<span class="lg">' + _b(f'equivale a US${per_month(FOUNDER_YEAR)}/mes · solo hasta el {PRESALE_END_ES}', f'equals US${per_month(FOUNDER_YEAR)}/mo · only until {PRESALE_END_EN}') + '</span>'
+         + '<span class="sm">' + _b(f'hasta el {PRESALE_END_ES}', f'until {PRESALE_END_EN}') + '</span>',
          f'<a class="cbtn" href="{app_url}#fundador" target="_blank" rel="noopener">{_b("Hazte fundador", "Become a founder")}</a>'),
     ]
     head = '<tr><th class="ft" scope="col"><span class="vh">' + _b('Qué incluye', 'What you get') + '</span></th>' + ''.join(
