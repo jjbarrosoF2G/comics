@@ -17,18 +17,16 @@ def per_month(year):
 Y, N = 'y', 'n'  # check / dash; any other value is a short note shown in the cell
 AI = ('400 páginas al mes', '400 pages a month')
 
-# columns: trial, basic, plus, pro, founder (only in the launch month)
+# columns: trial, basic, plus, pro. The founder pass is a separate offer under the table (founder_promo),
+# so its yearly price does not sit next to the monthly ones (Joaquin 2026-12-16).
 ROWS = [
-    (('El lector completo en el navegador: tus PDF, CBZ y CBR', 'The full reader in your browser: your PDF, CBZ and CBR files'), [Y, Y, Y, Y, Y]),
-    (('Todos los modos: página, doble página, viñeta por viñeta y scroll infinito', 'Every mode: page, two-page spread, panel by panel and infinite scroll'), [Y, Y, Y, Y, Y]),
-    (('Series, listas, progreso y sincronización entre tus equipos', 'Series, lists, progress and sync across your devices'), [Y, Y, Y, Y, Y]),
-    (('Temas Cyberpunk, Minimalista y Villanos', 'Cyberpunk, Minimal and Villains themes'), [Y, Y, Y, Y, Y]),
-    (('Temas Heroes y Pulp', 'Heroes and Pulp themes'), [Y, N, Y, Y, Y]),
-    (('IA: traducción de globos, fichas de cada número e identificación', 'AI: balloon translation, issue cards and identification'), [('Una probadita', 'A taste'), N, AI, AI, AI]),
-    (('Biblioteca privada en la nube: tus propios archivos en cualquier equipo', 'Private cloud library: your own files on any device'), [N, N, N, Y, N]),
-    (('Novedades antes que nadie', 'New features before anyone else'), [N, N, N, N, Y]),
-    (('Precio congelado mientras sigas suscrito', 'Price locked while you stay subscribed'), [N, N, N, N, Y]),
-    (('Si cancelas tras el primer año, el lector es tuyo para siempre', 'Cancel after year one and the reader is yours forever'), [N, N, N, N, Y]),
+    (('El lector completo en el navegador: tus PDF, CBZ y CBR', 'The full reader in your browser: your PDF, CBZ and CBR files'), [Y, Y, Y, Y]),
+    (('Todos los modos: página, doble página, viñeta por viñeta y scroll infinito', 'Every mode: page, two-page spread, panel by panel and infinite scroll'), [Y, Y, Y, Y]),
+    (('Series, listas, progreso y sincronización entre tus equipos', 'Series, lists, progress and sync across your devices'), [Y, Y, Y, Y]),
+    (('Temas Cyberpunk, Minimalista y Villanos', 'Cyberpunk, Minimal and Villains themes'), [Y, Y, Y, Y]),
+    (('Temas Heroes y Pulp', 'Heroes and Pulp themes'), [Y, N, Y, Y]),
+    (('IA: traducción de globos, fichas de cada número e identificación', 'AI: balloon translation, issue cards and identification'), [('Una probadita', 'A taste'), N, AI, AI]),
+    (('Biblioteca privada en la nube: tus propios archivos en cualquier equipo', 'Private cloud library: your own files on any device'), [N, N, N, Y]),
 ]
 
 def _b(es, en):
@@ -56,23 +54,32 @@ def table(app_url='https://app.pulpreader.com/'):
         _paid('basic', _b('Básico', 'Basic')) + (start,),
         _paid('plus', 'Plus') + (start,),
         _paid('pro', 'Pro') + (start,),
-        ('hl fo', _b('Fundador', 'Founder'), f'<small>US$</small>{FOUNDER_YEAR}<small>{_b("/año", "/yr")}</small>',
-         '<span class="lg">' + _b(f'equivale a US${per_month(FOUNDER_YEAR)}/mes · solo hasta el {PRESALE_END_ES}', f'equals US${per_month(FOUNDER_YEAR)}/mo · only until {PRESALE_END_EN}') + '</span>'
-         + '<span class="sm">' + _b(f'hasta el {PRESALE_END_ES}', f'until {PRESALE_END_EN}') + '</span>',
-         f'<a class="cbtn" href="{app_url}#fundador" target="_blank" rel="noopener">{_b("Hazte fundador", "Become a founder")}</a>'),
     ]
     head = '<tr><th class="ft" scope="col"><span class="vh">' + _b('Qué incluye', 'What you get') + '</span></th>' + ''.join(
         f'<th scope="col" class="{c}"><span class="pn">{name}</span><span class="pp">{price}</span><span class="pd">{desc}</span></th>'
         for c, name, price, desc, _ in cols) + '</tr>'
     body = ''.join(
-        ('<tr class="fo">' if all(v == N for v in vals[:4]) else '<tr>') + '<th scope="row" class="ft">' + _b(*label) + '</th>' + ''.join(
+        '<tr><th scope="row" class="ft">' + _b(*label) + '</th>' + ''.join(
             f'<td class="{cols[i][0]}">{_cell(v)}</td>' for i, v in enumerate(vals)) + '</tr>'
         for label, vals in ROWS)
     foot = '<tr class="cta"><td class="ft"></td>' + ''.join(f'<td class="{c}">{btn}</td>' for c, _, _, _, btn in cols) + '</tr>'
     return ('<div class="cmp"><table>' + f'<caption class="vh">{_b("Comparación de planes de Pulp Reader", "Pulp Reader plan comparison")}</caption>'
-            + f'<thead>{head}</thead><tbody>{body}{foot}</tbody></table></div>' + CLOSE_JS)
+            + f'<thead>{head}</thead><tbody>{body}{foot}</tbody></table></div>' + founder_promo(app_url) + CLOSE_JS)
 
-# After FOUNDER_UNTIL every element with class "fo" (Founder column, founder-only lines) hides itself and
+def founder_promo(app_url):
+    items = [('Todo lo de Plus: la IA y todos los temas', 'Everything in Plus: the AI and every theme'),
+             ('Tu precio congelado mientras sigas suscrito', 'Your price locked while you stay subscribed'),
+             ('Las novedades antes que nadie', 'New features before anyone else'),
+             ('Si cancelas tras el primer año, el lector es tuyo para siempre', 'Cancel after year one and the reader is yours forever')]
+    return ('<div class="fpromo fo"><div class="fpl">'
+            + f'<span class="fpk">{_b(f"Oferta de lanzamiento · solo hasta el {PRESALE_END_ES}", f"Launch offer · only until {PRESALE_END_EN}")}</span>'
+            + f'<span class="fpn">{_b("Pase de fundador", "Founder pass")}</span>'
+            + f'<span class="fpp"><small>US$</small>{FOUNDER_YEAR}<small>{_b(" al año", " a year")}</small></span>'
+            + f'<span class="fpd">{_b(f"Un solo pago al año, equivale a US${per_month(FOUNDER_YEAR)} al mes", f"One payment a year, equals US${per_month(FOUNDER_YEAR)} a month")}</span>'
+            + '</div><div class="fpr"><ul>' + ''.join(f'<li>{_b(*t)}</li>' for t in items) + '</ul>'
+            + f'<a class="cbtn" href="{app_url}#fundador" target="_blank" rel="noopener">{_b("Hazte fundador", "Become a founder")}</a></div></div>')
+
+# After FOUNDER_UNTIL every element with class "fo" (the founder offer, founder-only lines) hides itself and
 # elements with class "fc" (shown only once the founder pass closed) appear.
 CLOSE_JS = ('<script>if(Date.now()>Date.parse("' + FOUNDER_UNTIL + '"))document.documentElement.classList.add("fclosed")</script>')
 
@@ -84,7 +91,7 @@ CSS = '''
 .cmp table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:center}
 .cmp th,.cmp td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:15px;line-height:1.35}
 .cmp tr:last-child td{border-bottom:0}
-.cmp .ft{width:30%;text-align:left;color:#d7dcf3;font-weight:600;padding-left:14px}
+.cmp .ft{width:32%;text-align:left;color:#d7dcf3;font-weight:600;padding-left:14px}
 .cmp thead th{vertical-align:bottom;padding-top:18px;padding-bottom:14px}
 .cmp .pn{display:block;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .cmp .pp{display:block;font-weight:900;font-size:24px;line-height:1.1;color:#fff;margin:6px 0 4px;white-space:nowrap}
@@ -104,7 +111,16 @@ CSS = '''
 .cmp .cbtn{display:inline-block;padding:10px 14px;border-radius:99px;background:var(--pk);color:#fff;font-weight:800;font-size:14px;line-height:1.15;text-decoration:none}
 .cmp .cbtn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
 .cmp .cbtn.off{background:none;color:var(--mut);border:1px dashed var(--line);font-weight:700;cursor:default}
+.fpromo{max-width:1000px;margin:56px auto 0;display:grid;grid-template-columns:1fr 1.25fr;gap:26px;align-items:center;padding:26px 28px;border-radius:22px;border:1px solid #ff3fb466;background:linear-gradient(135deg,#ff3fb414,#3ef3ff0d)}
+.fpromo .fpl{display:flex;flex-direction:column;gap:6px;text-align:left}
+.fpromo .fpk{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pk)}
+.fpromo .fpn{font-size:26px;font-weight:900;color:#fff;line-height:1.1}
+.fpromo .fpp{font-size:30px;font-weight:900;color:var(--yl);line-height:1.1}.fpromo .fpp small{font-size:.5em;margin-right:1px}.fpromo .fpp small:last-child{color:var(--mut);margin-left:4px}
+.fpromo .fpd{font-size:13px;color:var(--mut);font-weight:600}
+.fpromo ul{margin:0 0 16px;padding-left:18px;text-align:left;color:#d7dcf3;font-size:15px;line-height:1.45}.fpromo li{margin:4px 0}
+.fpromo .cbtn{display:inline-block;padding:12px 24px;border-radius:99px;background:var(--pk);color:#fff;font-weight:800;font-size:15px;line-height:1.15;text-decoration:none}
 @media (max-width:760px){
+ .fpromo{grid-template-columns:1fr;gap:14px;margin-top:40px;padding:20px 18px;border-radius:16px}.fpromo .fpn{font-size:22px}.fpromo .fpp{font-size:26px}.fpromo ul{font-size:14px}.fpromo .cbtn{display:block;text-align:center;padding:12px;font-size:15px;border-radius:99px}
  .cmp{border-radius:16px;padding:2px 0 8px;margin-left:-6px;margin-right:-6px}
  .cmp th,.cmp td{padding:9px 3px;font-size:12.5px}
  .cmp .ft{width:25%;padding-left:8px;font-size:12.5px}
