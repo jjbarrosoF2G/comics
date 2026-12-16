@@ -18,12 +18,16 @@ A small reader that other sites put in an `<iframe>`. First use: the preview pag
 | `p=<n>` | open on page n (1 = first page, the cover) |
 | `lang=en\|es` | interface language; default from the browser |
 | `mode=auto\|page\|spread\|panel\|scroll` | reading mode to start in (default `auto`). Same modes as the app: Auto, 1 page, 2 pages, Panels, Infinite scroll. Readers can change it from the toolbar. |
+| `flip=0` | no page-curl animation (it is also off when the device asks for reduced motion) |
 | `dl=1` | show "Download images": a list of every page with View / Download |
 | `nostats=1` | accepted; the embed never sends stats anyway |
 
 Reading: one page at a time (or two in "2 pages", or panel by panel in "Panels"), swipe, tap the left/right 30 %,
 arrow keys, Home/End, 1-5 to switch mode, Previous/Next buttons, counter `3 / 10`, full screen (`F`).
 Only the current page and the next one are loaded; pages far from the reader are freed.
+Page turns use the app's paper curl in 1 page and 2 pages (tap, swipe with the curl following the finger, arrows,
+buttons); Panels and Infinite scroll don't curl, like the app. Off with `prefers-reduced-motion` (then no slide either)
+or `&flip=0`.
 
 ## Manifest
 
@@ -39,6 +43,8 @@ Only the current page and the next one are loaded; pages far from the reader are
     "kicker": "End of the preview",
     "title": "Want the rest of the issue?",
     "note": "On sale Dec 17.",
+    "logo": "https://img.lexluthorslair.com/brand/lll-logo.png",
+    "style": "lair",
     "links": [
       { "text": "Read it on DC Universe Infinite", "href": "https://www.dcuniverseinfinite.com/" },
       { "text": "Find your local comic shop", "href": "https://www.comicshoplocator.com/" }
@@ -51,6 +57,12 @@ Only the current page and the next one are loaded; pages far from the reader are
 - `src` may be relative to the manifest's own URL. Every `src` must be on an allowed host, or nothing is shown.
 - `label` is the caption under each page. `credit` shows under the captions and on the end page.
 - `end` adds a closing page; its links open in a new tab, outside the iframe (up to 5 links, first one highlighted).
+- `end.logo` (optional): URL of an image, ideally a transparent PNG, shown centred above the kicker at 42 % of the
+  end page's width (max 190 px) with a 4 px hard shadow in #12021A. It must be on an allowed host, or it is left out.
+- `end.style` (optional): `"lair"` gives the end page the Lex Luthor's Lair look: purple #370A44 with a #4D1560 dot
+  pattern (two `radial-gradient(#4D1560 30%, transparent 33%)`, 14 px, at 0 0 and 7px 7px), green #3CBE38 kicker,
+  white title in Bowlby One (self-hosted, `site/app/bowlby-one-latin.woff2`, SIL OFL), green main button and white
+  second button with a #12021A border and hard shadow. Without `style`, the Pulp design.
 - Text is shown as plain text (no HTML). Up to 300 pages.
 
 ## Code for the host page
