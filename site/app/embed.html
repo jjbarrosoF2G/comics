@@ -86,6 +86,20 @@ svg{display:block}
 #menu button[aria-checked=true]::after{content:"\2713";margin-left:auto}
 #menu small{display:block;padding:6px 12px 2px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
 html.m-scroll .edge{display:none}
+/* page turn (the app's paper curl) */
+.turn{position:absolute;height:1000px;transform-origin:0 0;pointer-events:none;z-index:2}
+.turn .pc{position:absolute;top:0;height:1000px;overflow:hidden;background:#fff}
+.turn .pc canvas{display:block;width:100%;height:100%}
+.turn .pc.paper{background:#f6f4ee}
+.turn .pc .see{transform:scaleX(-1);opacity:.08}
+.leaf2{position:absolute;top:0;height:1000px}
+.cw,.flapo{position:absolute;left:0;top:0;right:0;bottom:0}
+.flapc{position:absolute;top:0;height:1000px}
+.flapimg{position:absolute;left:0;top:0;transform-origin:0 0}
+.strip{position:absolute;left:0;top:0;height:5000px;transform-origin:0 0;pointer-events:none}
+.fshade{background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0))}
+.rshade{background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.12) 35%,rgba(0,0,0,0))}
+.lshade{background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.22) 18%,rgba(255,255,255,0) 45%,rgba(0,0,0,.06))}
 /* end page */
 .slide.es{padding:0}
 .endbg{width:100%;height:100%;display:flex;overflow:auto;-webkit-overflow-scrolling:touch}

@@ -1,4 +1,4 @@
-// Pulp Reader embed mode: app.pulpreader.com/embed?m=<manifest.json> | ?src=<file.cbz|file.pdf> [&p=3] [&lang=en|es] [&dl=1] [&mode=auto|page|spread|panel|scroll]
+// Pulp Reader embed mode: app.pulpreader.com/embed?m=<manifest.json> | ?src=<file.cbz|file.pdf> [&p=3] [&lang=en|es] [&dl=1] [&mode=auto|page|spread|panel|scroll] [&flip=0]
 // A small reader for other sites' <iframe>s. It keeps nothing: no library, account, trial, stats, cookies,
 // localStorage, IndexedDB or service worker. Pages load one at a time (the current one, then the next).
 // Sources are limited to the hosts in <meta name="pulp-embed-src">; the server sends the same list as CSP.
@@ -354,6 +354,7 @@
   }
   function viewOf(i) { for (var v = 0; v < views.length; v++) if (views[v].indexOf(i) >= 0) return v; return 0; }
   function layout(keep) {
+    endTurn();
     var at = keep != null ? keep : cur;
     var was = lay;
     lay = mode === 'auto' ? autoLay() : mode;
@@ -395,30 +396,145 @@
     post({ pulp: 'mode', mode: m });
   }
 
+  // ---------- page turn: the app's soft paper curl, in 1 page and 2 pages ----------
+  // Ported from the app (app.js "page turn: soft paper curl"): the old page is drawn on a leaf that folds away over the
+  // new one; going back plays it backwards. Sizes are in "sheet units": every page is 1000 high. Off with
+  // prefers-reduced-motion or ?flip=0; Panels and Infinite scroll never curl (same as the app).
+  var SNAP_H = 640, turnFx = null;
+  var reduceMq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function canFlip() { return Q.get('flip') !== '0' && !reduceMq.matches && (lay === 'page' || lay === 'spread'); }
+  function mk(cls, css) { var d = document.createElement('div'); d.className = cls; if (css) for (var k in css) d.style[k] = css[k]; return d; }
+  function setClip(el, v) { el.style.webkitClipPath = v; el.style.clipPath = v; }
+  function setTf(el, v) { el.style.webkitTransform = v; el.style.transform = v; }
+  function dims(el) { return [el.naturalWidth || el.width, el.naturalHeight || el.height]; }
+  function snap(el) {
+    var d = dims(el), k = Math.min(1, SNAP_H * Math.min(window.devicePixelRatio || 1, 2) / d[1]), t = document.createElement('canvas');
+    t.width = Math.max(1, Math.round(d[0] * k)); t.height = Math.max(1, Math.round(d[1] * k));
+    t.getContext('2d').drawImage(el, 0, 0, t.width, t.height);   // drawing a picture from another site is fine; only reading it back isn't
+    return t;
+  }
+  function face(el, see) {
+    var d = mk('pc');
+    if (el) d.appendChild(snap(el));
+    else { d.classList.add('paper'); if (see) { var s = snap(see); s.className = 'see'; d.appendChild(s); } }
+    return d;
+  }
+  function clipHalf(poly, M, n, sign) {
+    var f = function (p) { return ((p[0] - M[0]) * n[0] + (p[1] - M[1]) * n[1]) * sign; }, out = [];
+    for (var i = 0; i < poly.length; i++) {
+      var a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b);
+      if (fa >= 0) out.push(a);
+      if ((fa >= 0) !== (fb >= 0)) { var t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    }
+    return out;
+  }
+  function cssPoly(p, dx) { return p.length < 3 ? 'polygon(0 0,0 0,0 0)' : 'polygon(' + p.map(function (q) { return (q[0] + (dx || 0)).toFixed(1) + 'px ' + q[1].toFixed(1) + 'px'; }).join(',') + ')'; }
+  function curlLeaf(x, w, front, back, spineLeft) {
+    var h = 1000, Lf = mk('leaf2', { left: x + 'px', width: w + 'px' });
+    var fw = mk('cw'), fr = face(front); fr.style.width = w + 'px'; var fs = mk('strip fshade'); fw.appendChild(fr); fw.appendChild(fs);
+    var rw = mk('cw'), rs = mk('strip rshade'); rw.appendChild(rs);
+    var fo = mk('flapo'), fc = mk('flapc', { left: -w + 'px', width: 3 * w + 'px' }), fb = back; fb.classList.add('flapimg'); fb.style.width = w + 'px';
+    var lsh = mk('strip lshade'); fc.appendChild(fb); fc.appendChild(lsh); fo.appendChild(fc);
+    Lf.appendChild(rw); Lf.appendChild(fw); Lf.appendChild(fo);
+    var cx = spineLeft ? w : 0, sx = spineLeft ? 0 : w, C0 = [cx, h], E = [2 * sx - cx, h], rect = [[0, 0], [w, 0], [w, h], [0, h]];
+    var strip = function (el, M, phi, width, dx) { el.style.width = width + 'px'; setTf(el, 'translate(' + (M[0] + (dx || 0)) + 'px,' + M[1] + 'px) rotate(' + phi + 'rad) translate(0,-2500px)'); };
+    Lf.fold = function (C, P, fade) {
+      var S = [sx, C[1]];
+      if (Math.abs(P[0] - C[0]) < 0.05 && Math.abs(P[1] - C[1]) < 0.05) P = [C[0] + (sx > cx ? 0.05 : -0.05), C[1]];
+      var vx = P[0] - S[0], vy = P[1] - S[1], dl = Math.sqrt(vx * vx + vy * vy); if (dl > w) P = [S[0] + vx * w / dl, S[1] + vy * w / dl];
+      var d = [P[0] - C[0], P[1] - C[1]], dn = Math.sqrt(d[0] * d[0] + d[1] * d[1]) || 1e-6, n = [d[0] / dn, d[1] / dn], M = [(P[0] + C[0]) / 2, (P[1] + C[1]) / 2];
+      var frontP = clipHalf(rect, M, n, 1), cornP = clipHalf(rect, M, n, -1);
+      var k = 2 * (M[0] * n[0] + M[1] * n[1]), A = [[1 - 2 * n[0] * n[0], -2 * n[0] * n[1]], [-2 * n[0] * n[1], 1 - 2 * n[1] * n[1]]];
+      var R = function (p) { return [A[0][0] * p[0] + A[0][1] * p[1] + k * n[0], A[1][0] * p[0] + A[1][1] * p[1] + k * n[1]]; };
+      setClip(fw, cssPoly(frontP)); setClip(rw, cssPoly(cornP)); setClip(fc, cssPoly(cornP.map(R), w));
+      var ex = A[0][0] * w + k * n[0] + w, ey = A[1][0] * w + k * n[1];
+      setTf(fb, 'matrix(' + (-A[0][0]) + ',' + (-A[1][0]) + ',' + A[0][1] + ',' + A[1][1] + ',' + ex + ',' + ey + ')');
+      var phi = Math.atan2(n[1], n[0]);
+      strip(fs, M, phi, w * 0.18); strip(rs, M, phi + Math.PI, w * 0.3); strip(lsh, M, phi, Math.min(w, dn / 2 + 40), w);
+      fs.style.opacity = fade; rs.style.opacity = 0.4 + 0.6 * fade; lsh.style.opacity = 0.5 + 0.5 * fade;
+    };
+    Lf.set = function (e) {
+      e = Math.min(0.9999, Math.max(0.0001, e));
+      Lf.fold(C0, [C0[0] + (E[0] - C0[0]) * e, h - h * 0.16 * Math.sin(Math.PI * e) - h * 0.04 * Math.sin(Math.PI * Math.min(1, e * 2))], Math.sin(Math.PI * e));
+    };
+    return Lf;
+  }
+  function endTurn() { if (turnFx) { cancelAnimationFrame(turnFx.raf); if (turnFx.el.parentNode) turnFx.el.parentNode.removeChild(turnFx.el); turnFx = null; } }
+  // build the curl from the view on screen (old) to view nv, which is already in place underneath. Returns false when it can't.
+  function buildTurn(oldV, nv, dir) {
+    endTurn();
+    var olds = views[oldV].map(function (i) { return items[i].el; }), news = views[nv].map(function (i) { return items[i].el; });
+    if (olds.concat(news).some(function (el) { return !el || !el.isConnected || !dims(el)[1] || (el.tagName === 'IMG' && !el.complete); })) return false;
+    var u = function (el) { var d = dims(el); return d[0] / d[1] * 1000; };
+    var wO = olds.map(u), wN = news.map(u);
+    var r = news[0].getBoundingClientRect(), sr = stage.getBoundingClientRect(), k = r.height / 1000;
+    if (!(k > 0)) return false;
+    var ov = mk('turn', { left: (r.left - sr.left) + 'px', top: (r.top - sr.top) + 'px', width: (wN.reduce(function (a, b) { return a + b; }, 0) + 2) + 'px' });
+    setTf(ov, 'scale(' + k + ')');
+    var rev = dir < 0, leaf, fadeEnd = false;
+    var still = function (el, x, w) { var p = face(el); p.style.left = x + 'px'; p.style.width = w + 'px'; ov.appendChild(p); };
+    if (olds.length === 2 && news.length === 2 && Math.abs(wO[0] - wN[0]) < 40 && Math.abs(wO[1] - wN[1]) < 40) {
+      var wl = wN[0] + 2, wr = wN[1];   // the 2 px gap between facing pages
+      if (!rev) { still(olds[0], 0, wN[0]); leaf = curlLeaf(wl, wr, olds[1], face(news[0]), true); }
+      else { still(olds[1], wl, wr); leaf = curlLeaf(wl, wr, news[1], face(olds[0]), true); }
+    } else if (olds.length === 1 && news.length === 1) {
+      var w = wN[0], wo = Math.min(wO[0], w * 1.1); fadeEnd = true;
+      if (!rev) leaf = curlLeaf(0, wo, olds[0], face(null, olds[0]), true);
+      else { still(olds[0], 0, wo); leaf = curlLeaf(0, w, news[0], face(null, news[0]), true); }
+    } else return false;
+    ov.appendChild(leaf); stage.appendChild(ov);
+    turnFx = { el: ov, leaf: leaf, raf: 0, rev: rev, fadeEnd: fadeEnd, wpx: leaf.offsetWidth * k || r.width };
+    turnFx.set = function (e) { leaf.set(e); if (fadeEnd) leaf.style.opacity = e > 0.7 ? Math.max(0, (1 - e) / 0.3) : 1; };
+    turnFx.set(rev ? 0.9999 : 0.0001);
+    return turnFx;
+  }
+  // play a turn from e0 to e1, then call done
+  function playTurn(fx, e0, e1, T, done) {
+    var t0 = performance.now(), ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var tick = function () {
+      if (turnFx !== fx) return;
+      var t = Math.min(1, (performance.now() - t0) / T);
+      fx.set(e0 + (e1 - e0) * ease(t));
+      if (t < 1) fx.raf = requestAnimationFrame(tick); else { endTurn(); if (done) done(); }
+    };
+    fx.raf = requestAnimationFrame(tick);
+  }
+  function fadeView(v) { var s = slides[v]; if (s && s.animate && !reduceMq.matches) s.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); }
+
   // ---------- page and spread and panel views ----------
   function place(dx, anim) {
     track.classList.toggle('anim', !!anim);
     track.style.transform = 'translate3d(calc(' + (-cv * 100) + '% + ' + (dx || 0) + 'px),0,0)';
   }
-  function show(v, first, fromEnd) {
+  // how: 'flip' (a turn by tap, key or button: curl it), 'drag' (the curl follows the finger), 'undo' (snap back, no motion)
+  function show(v, first, fromEnd, how) {
     v = Math.max(0, Math.min(views.length - 1, v));
-    var moved = v !== cv || first;
+    var moved = v !== cv || first, from = cv, t0 = performance.now();
+    var curl = !!how && how !== 'undo' && !first && moved && canFlip();
+    if (moved) endTurn();
     cv = v;
     var vi = views[v], was = cur;
     cur = vi[0];
     if (lay === 'panel' && moved) pi = fromEnd ? -1 : 0;
-    place(0, !first);
+    place(0, !first && !curl && how !== 'undo' && !reduceMq.matches);
     slides.forEach(function (s, k) { s.setAttribute('aria-hidden', k === v ? 'false' : 'true'); s.inert = k !== v; });
     // current page(s) first, then the next view
     var load = vi.map(fill);
-    Promise.all(load).then(function () {
-      if (cv !== v) return;
+    var ready = Promise.all(load).then(function () {
+      if (cv !== v) return null;
+      var fx = null;
+      // curl only if the new page was ready at once (a late curl of a page already gone would look wrong)
+      if (curl && performance.now() - t0 < 150) fx = buildTurn(from, v, v > from ? 1 : -1);
+      if (curl && !fx) fadeView(v);
+      if (fx && how === 'flip') playTurn(fx, fx.rev ? 0.9999 : 0.0001, fx.rev ? 0.0001 : 0.9999, 850);
       if (lay === 'panel') panels(cur).then(function () { if (cv === v) { if (pi < 0) pi = items[cur].panels.length - 1; frame(); bar(); } });
       if (views[v + 1]) views[v + 1].forEach(fill);
+      return fx;
     });
     if (lay === 'panel') frame();
     bar();
     if (cur !== was || first) { trim(); report(); }
+    return ready;
   }
   function bar() {
     var vi = lay === 'scroll' ? [cur] : views[cv], it = items[cur], isEnd = it && it.kind === 'end';
@@ -447,7 +563,7 @@
       var it = items[cur], n = it.panels ? it.panels.length : 1, ni = pi + dir;
       if (ni >= 0 && ni < n) { pi = ni; frame(); bar(); return; }
     }
-    show(cv + dir, false, dir < 0);
+    show(cv + dir, false, dir < 0, 'flip');
   }
   function goPage(i) {   // 0-based item index, any mode
     i = Math.max(0, Math.min(items.length - 1, i));
@@ -569,24 +685,53 @@
   var ptr = null;
   stage.addEventListener('pointerdown', function (e) {
     if (!views.length || lay === 'scroll' || $('sheet').classList.contains('on') || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), drag: false, target: e.target };
+    ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), t0: performance.now(), drag: false, target: e.target };
   });
   stage.addEventListener('pointermove', function (e) {
     if (!ptr || e.pointerId !== ptr.id) return;
-    var dx = e.clientX - ptr.x, dy = e.clientY - ptr.y;
+    var dx = e.clientX - ptr.x, dy = e.clientY - ptr.y, now = performance.now();
+    ptr.v = 0.7 * (ptr.v || 0) + 0.3 * (e.clientX - (ptr.lx == null ? ptr.x : ptr.lx)) / Math.max(1, now - (ptr.lt || ptr.t0));
+    ptr.lx = e.clientX; ptr.lt = now;
     if (!ptr.drag && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) {
       ptr.drag = true;
       try { stage.setPointerCapture(e.pointerId); } catch (er) {}
+      var dir = dx < 0 ? 1 : -1, to = cv + dir;
+      // the paper curl follows the finger, like the app
+      if (canFlip() && to >= 0 && to < views.length) {
+        var P = ptr, F = ptr.flip = { from: cv, dir: dir, fx: null, p: 0 };
+        show(to, false, dir < 0, 'drag').then(function (fx) {
+          F.fx = fx;
+          if (!fx) return;
+          if (ptr === P) follow(F, P.dx); else dragEnd(F, false, P.v);   // let go before the curl was ready
+        });
+      }
     }
+    ptr.dx = dx;
+    if (ptr.flip) { follow(ptr.flip, dx); return; }
     if (ptr.drag) {
       var edge = (cv === 0 && dx > 0) || (cv === views.length - 1 && dx < 0);
       place(edge ? dx / 3 : dx, false);
     }
   });
+  function follow(F, dx) {
+    if (!F.fx) return;
+    F.p = Math.max(0, Math.min(1, -dx * F.dir / F.fx.wpx));
+    F.fx.set(F.fx.rev ? 1 - F.p : F.p);
+  }
+  function dragEnd(F, cancel, v) {
+    F.done = true;
+    var fx = F.fx;
+    if (!fx) return;   // nothing curled yet (or the page wasn't ready: it turned with a fade)
+    var toward = -(v == null ? ptr0v : v) * F.dir, commit = !cancel && (F.p > 0.33 || (toward > 0.35 && F.p > 0.02));
+    var e0 = fx.rev ? 1 - F.p : F.p, e1 = commit ? (fx.rev ? 0.0001 : 0.9999) : (fx.rev ? 0.9999 : 0.0001);
+    playTurn(fx, e0, e1, 140 + 320 * Math.abs(e1 - e0), commit ? null : function () { show(F.from, false, false, 'undo'); });
+  }
+  var ptr0v = 0;
   function up(e) {
     if (!ptr || e.pointerId !== ptr.id) return;
     var p = ptr; ptr = null;
     var dx = e.clientX - p.x, dy = e.clientY - p.y, dt = Math.max(1, Date.now() - p.t);
+    if (p.flip) { ptr0v = p.v; dragEnd(p.flip, e.type === 'pointercancel'); return; }
     if (p.drag) {
       var w = stage.clientWidth;
       if ((Math.abs(dx) > w * 0.18 || Math.abs(dx) / dt > 0.45) && e.type !== 'pointercancel') show(cv + (dx < 0 ? 1 : -1), false, dx > 0);

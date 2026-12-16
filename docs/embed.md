@@ -18,12 +18,16 @@ A small reader that other sites put in an `<iframe>`. First use: the preview pag
 | `p=<n>` | open on page n (1 = first page, the cover) |
 | `lang=en\|es` | interface language; default from the browser |
 | `mode=auto\|page\|spread\|panel\|scroll` | reading mode to start in (default `auto`). Same modes as the app: Auto, 1 page, 2 pages, Panels, Infinite scroll. Readers can change it from the toolbar. |
+| `flip=0` | no page-curl animation (it is also off when the device asks for reduced motion) |
 | `dl=1` | show "Download images": a list of every page with View / Download |
 | `nostats=1` | accepted; the embed never sends stats anyway |
 
 Reading: one page at a time (or two in "2 pages", or panel by panel in "Panels"), swipe, tap the left/right 30 %,
 arrow keys, Home/End, 1-5 to switch mode, Previous/Next buttons, counter `3 / 10`, full screen (`F`).
 Only the current page and the next one are loaded; pages far from the reader are freed.
+Page turns use the app's paper curl in 1 page and 2 pages (tap, swipe with the curl following the finger, arrows,
+buttons); Panels and Infinite scroll don't curl, like the app. Off with `prefers-reduced-motion` (then no slide either)
+or `&flip=0`.
 
 ## Manifest
 
