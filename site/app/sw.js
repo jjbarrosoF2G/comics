@@ -14,6 +14,8 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;
+  // the embed reader for other sites (/embed) is its own small page: never answer it with the app
+  if (/\/embed(\.html|\.js|-demo(\.html)?)?$|\/embed-sample\//.test(u.pathname)) return;
   // the page: open the saved copy at once (no waiting on the network at launch), then check for a newer one in the background.
   // If the page changed, it is saved for next time and the open app is told, so it can swap in quietly or offer an update.
   if (r.mode === 'navigate') {

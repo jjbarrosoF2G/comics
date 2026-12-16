@@ -1,0 +1,21 @@
+{
+  "title": "Fantastic Comics #3",
+  "pages": [
+    { "src": "cover-a.jpg", "label": "Cover A · Fox, Feb. 1940" },
+    { "src": "cover-b.jpg", "label": "Variant B · Frankenstein #4 (sample)" },
+    { "src": "page-1.jpg", "label": "Page 1 · Samson" },
+    { "src": "page-2.jpg", "label": "Page 2" },
+    { "src": "page-3.jpg", "label": "Page 3" },
+    { "src": "page-4.jpg", "label": "Page 4" }
+  ],
+  "end": {
+    "kicker": "End of the preview",
+    "title": "Want the rest of the issue?",
+    "note": "Fantastic Comics #3 (Fox, 1940) is in the public domain. Read all 68 pages free in Pulp Reader.",
+    "links": [
+      { "text": "Read it in Pulp Reader", "href": "https://app.pulpreader.com/" },
+      { "text": "Find your local comic shop", "href": "https://www.comicshoplocator.com/" }
+    ]
+  },
+  "credit": "Public-domain sample: Fantastic Comics #3 (Fox, 1940) and Frankenstein #4 (Prize, 1946)."
+}
