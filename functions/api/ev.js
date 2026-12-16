@@ -8,8 +8,8 @@
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const KINDS = new Set(['first', 'day', 'add', 'open', 'trial_end', 'wall', 'checkout', 'paid', 'signin', 'sample']);
 const ST = new Set(['trial', 'over', 'paid']);
-const PLANS = new Set(['free', 'basic', 'founder', 'standard', 'pro', 'lifetime']);
-const PL = new Set(['founder', 'basic-month', 'basic-year']);
+const PLANS = new Set(['free', 'basic', 'founder', 'plus', 'standard', 'pro', 'lifetime']);
+const PL = new Set(['founder', 'basic-month', 'basic-year', 'plus-month', 'plus-year', 'pro-month', 'pro-year']);
 const DEV = new Set(['phone', 'tablet', 'desktop']);
 const OK_HOST = /(^|\.)pulpreader\.com$|^localhost$|^127\.0\.0\.1$|\.pages\.dev$/;
 const int = (v, max) => { const n = Math.floor(+v); return Number.isFinite(n) && n >= 0 ? Math.min(n, max) : null; };

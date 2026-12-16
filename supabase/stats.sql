@@ -8,7 +8,7 @@
 -- Events: first (first visit on a device; old = it was already using the beta before counting started),
 --         day (opened the app that day), add (n comics added), open (a comic opened, once per comic per day;
 --         n = 1 when it was new to the trial), trial_end (why = days | comics), wall (trial-ended plans shown),
---         checkout (payment window opened, pl = founder | basic-month | basic-year), paid, signin,
+--         checkout (payment window opened, pl = founder | basic-, plus-, pro-month | -year), paid, signin,
 --         sample (a free public-domain sample was downloaded from the empty library or "Free classics").
 create table if not exists public.pulp_events (
   id bigint generated always as identity primary key,
