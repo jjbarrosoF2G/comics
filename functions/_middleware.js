@@ -59,12 +59,15 @@ export async function onRequest(ctx) {
   if (EMBED.test(path) && res.ok) {
     const src = embedHeaders(res.headers, ctx.env);
     // the page shows a clear message for other hosts: give it the same list as the CSP
-    const html = (await res.text()).replace(/(<meta name="pulp-embed-src" content=")[^"]*/, '$1self ' + src.join(' '));
+    // embed.js?v= changes with every deploy, so a browser never runs an old reader with a new page
+    const v = String(ctx.env.CF_PAGES_COMMIT_SHA || res.headers.get('ETag') || Date.now()).replace(/[^\w]/g, '').slice(0, 12);
+    const html = (await res.text()).replace(/(<meta name="pulp-embed-src" content=")[^"]*/, '$1self ' + src.join(' ')).replace('__EMBED_V__', v);
     return new Response(html, res);
   }
   // everything else in the app: nobody may frame it
   res.headers.set('Content-Security-Policy', "frame-ancestors 'none'");
   res.headers.set('X-Frame-Options', 'DENY');
   if (onApp && NOCACHE.test(url.pathname)) res.headers.set('Cache-Control', 'no-cache');
+  if (/^\/app\/embed\.js$/.test(path)) res.headers.set('Cache-Control', 'no-cache');
   return res;
 }
