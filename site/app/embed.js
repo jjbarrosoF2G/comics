@@ -5,6 +5,8 @@
 (function () {
   'use strict';
   var Q = new URLSearchParams(location.search);
+  var VER = '2026-12-16b';   // shown in the console, to check which reader a page runs
+  try { console.info('[pulp embed] ' + VER + (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? ' · reduced motion: no page curl' : '')); } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
   var inFrame = window.parent !== window;
 
