@@ -2,25 +2,33 @@
 # and the pricing page (site/precios.html). Edit prices and rows here, then run: python3 site/legal-src/build.py
 # Prices must match the live Paddle prices and the PAY_*_LABEL vars in Cloudflare.
 
-BASIC_MONTH = '1.99'
-BASIC_YEAR = '14.99'
+# Joaquin 2026-12-16. The monthly price is shown big; the yearly option small underneath.
+PRICES = {'basic': ('1.99', '14.99'), 'plus': ('2.99', '24.99'), 'pro': ('4.99', '39.99')}  # (month, year)
+BASIC_MONTH, BASIC_YEAR = PRICES['basic']
 FOUNDER_YEAR = '19.99'
-PRESALE_END_ES, PRESALE_END_EN = '6 de enero', 'January 6'
+# The founder pass sells only in the launch month. Keep FOUNDER_UNTIL equal to the Cloudflare var FOUNDER_UNTIL
+# (functions/api/pay.js): after it, the app stops selling it and these pages hide the Founder column by themselves.
+FOUNDER_UNTIL = '2027-02-01T06:00:00Z'  # end of January 31 in Mexico City
+PRESALE_END_ES, PRESALE_END_EN = '31 de enero', 'January 31'
+
+def per_month(year):
+    return f'{round(float(year) / 12 + 1e-9, 2):.2f}'
 
 Y, N = 'y', 'n'  # check / dash; any other value is a short note shown in the cell
+AI = ('400 páginas al mes', '400 pages a month')
 
-# columns: trial, basic, founder, pro (coming soon)
+# columns: trial, basic, plus, pro, founder (only in the launch month)
 ROWS = [
-    (('El lector completo en el navegador: tus PDF, CBZ y CBR', 'The full reader in your browser: your PDF, CBZ and CBR files'), [Y, Y, Y, Y]),
-    (('Todos los modos: página, doble página, viñeta por viñeta y scroll infinito', 'Every mode: page, two-page spread, panel by panel and infinite scroll'), [Y, Y, Y, Y]),
-    (('Series, listas, progreso y sincronización entre tus equipos', 'Series, lists, progress and sync across your devices'), [Y, Y, Y, Y]),
-    (('Temas Cyberpunk, Minimalista y Villanos', 'Cyberpunk, Minimal and Villains themes'), [Y, Y, Y, Y]),
-    (('Temas Heroes y Pulp', 'Heroes and Pulp themes'), [Y, N, Y, Y]),
-    (('IA: traducción de globos, fichas de cada número e identificación', 'AI: balloon translation, issue cards and identification'), [Y, ('Una probadita al día', 'A daily taste'), ('Límites altos', 'Higher limits'), ('Límites más altos', 'Highest limits')]),
-    (('Biblioteca privada en la nube: tus propios archivos en cualquier equipo', 'Private cloud library: your own files on any device'), [N, N, N, Y]),
-    (('Novedades antes que nadie', 'New features before anyone else'), [N, N, Y, N]),
-    (('Precio congelado mientras sigas suscrito', 'Price locked while you stay subscribed'), [N, N, Y, N]),
-    (('Si cancelas tras el primer año, el lector es tuyo para siempre', 'Cancel after year one and the reader is yours forever'), [N, N, Y, N]),
+    (('El lector completo en el navegador: tus PDF, CBZ y CBR', 'The full reader in your browser: your PDF, CBZ and CBR files'), [Y, Y, Y, Y, Y]),
+    (('Todos los modos: página, doble página, viñeta por viñeta y scroll infinito', 'Every mode: page, two-page spread, panel by panel and infinite scroll'), [Y, Y, Y, Y, Y]),
+    (('Series, listas, progreso y sincronización entre tus equipos', 'Series, lists, progress and sync across your devices'), [Y, Y, Y, Y, Y]),
+    (('Temas Cyberpunk, Minimalista y Villanos', 'Cyberpunk, Minimal and Villains themes'), [Y, Y, Y, Y, Y]),
+    (('Temas Heroes y Pulp', 'Heroes and Pulp themes'), [Y, N, Y, Y, Y]),
+    (('IA: traducción de globos, fichas de cada número e identificación', 'AI: balloon translation, issue cards and identification'), [('Una probadita', 'A taste'), N, AI, AI, AI]),
+    (('Biblioteca privada en la nube: tus propios archivos en cualquier equipo', 'Private cloud library: your own files on any device'), [N, N, N, Y, N]),
+    (('Novedades antes que nadie', 'New features before anyone else'), [N, N, N, N, Y]),
+    (('Precio congelado mientras sigas suscrito', 'Price locked while you stay subscribed'), [N, N, N, N, Y]),
+    (('Si cancelas tras el primer año, el lector es tuyo para siempre', 'Cancel after year one and the reader is yours forever'), [N, N, N, N, Y]),
 ]
 
 def _b(es, en):
@@ -33,40 +41,54 @@ def _cell(v):
         return '<span class="no" role="img" aria-label="No">–</span>'
     return f'<span class="nt">{_b(*v)}</span>'
 
+def _paid(key, name):
+    # the real monthly price big and first; the yearly option small underneath (Joaquin 2026-12-16)
+    m, y = PRICES[key]
+    return ('', name, f'<small>US$</small>{m}<small>{_b("/mes", "/mo")}</small>',
+            '<span class="lg">' + _b(f'o US${y} al año (US${per_month(y)}/mes)', f'or US${y} a year (US${per_month(y)}/mo)') + '</span>'
+            + '<span class="sm">' + _b(f'o US${y} al año', f'or US${y} a year') + '</span>')
+
 def table(app_url='https://app.pulpreader.com/'):
+    start = f'<a class="cbtn ghost" href="{app_url}" target="_blank" rel="noopener">{_b("Empieza", "Start")}</a>'
     cols = [
         ('', _b('Prueba', 'Trial'), '<small>US$</small>0', _b('7 días o 10 cómics', '7 days or 10 comics'),
          f'<a class="cbtn ghost" href="{app_url}" target="_blank" rel="noopener">{_b("Pruébalo", "Try it")}</a>'),
-        ('', _b('Básico', 'Basic'), f'<small>US$</small>{BASIC_YEAR}', _b(f'al año, o US${BASIC_MONTH} al mes', f'a year, or US${BASIC_MONTH} a month'),
-         f'<a class="cbtn ghost" href="{app_url}" target="_blank" rel="noopener">{_b("Empieza", "Start")}</a>'),
-        ('hl', _b('Fundador', 'Founder'), f'<small>US$</small>{FOUNDER_YEAR}', _b(f'al año · preventa hasta el {PRESALE_END_ES}', f'a year · presale until {PRESALE_END_EN}'),
+        _paid('basic', _b('Básico', 'Basic')) + (start,),
+        _paid('plus', 'Plus') + (start,),
+        _paid('pro', 'Pro') + (start,),
+        ('hl fo', _b('Fundador', 'Founder'), f'<small>US$</small>{FOUNDER_YEAR}<small>{_b("/año", "/yr")}</small>',
+         '<span class="lg">' + _b(f'equivale a US${per_month(FOUNDER_YEAR)}/mes · solo hasta el {PRESALE_END_ES}', f'equals US${per_month(FOUNDER_YEAR)}/mo · only until {PRESALE_END_EN}') + '</span>'
+         + '<span class="sm">' + _b(f'hasta el {PRESALE_END_ES}', f'until {PRESALE_END_EN}') + '</span>',
          f'<a class="cbtn" href="{app_url}#fundador" target="_blank" rel="noopener">{_b("Hazte fundador", "Become a founder")}</a>'),
-        ('soon', _b('Pro', 'Pro'), _b('Pronto', 'Soon'), _b('Todo lo del Fundador y tu nube privada', 'Everything in Founder plus your private cloud'),
-         f'<span class="cbtn off">{_b("Próximamente", "Coming soon")}</span>'),
     ]
     head = '<tr><th class="ft" scope="col"><span class="vh">' + _b('Qué incluye', 'What you get') + '</span></th>' + ''.join(
         f'<th scope="col" class="{c}"><span class="pn">{name}</span><span class="pp">{price}</span><span class="pd">{desc}</span></th>'
         for c, name, price, desc, _ in cols) + '</tr>'
     body = ''.join(
-        '<tr><th scope="row" class="ft">' + _b(*label) + '</th>' + ''.join(
+        ('<tr class="fo">' if all(v == N for v in vals[:4]) else '<tr>') + '<th scope="row" class="ft">' + _b(*label) + '</th>' + ''.join(
             f'<td class="{cols[i][0]}">{_cell(v)}</td>' for i, v in enumerate(vals)) + '</tr>'
         for label, vals in ROWS)
     foot = '<tr class="cta"><td class="ft"></td>' + ''.join(f'<td class="{c}">{btn}</td>' for c, _, _, _, btn in cols) + '</tr>'
     return ('<div class="cmp"><table>' + f'<caption class="vh">{_b("Comparación de planes de Pulp Reader", "Pulp Reader plan comparison")}</caption>'
-            + f'<thead>{head}</thead><tbody>{body}{foot}</tbody></table></div>')
+            + f'<thead>{head}</thead><tbody>{body}{foot}</tbody></table></div>' + CLOSE_JS)
+
+# After FOUNDER_UNTIL every element with class "fo" (Founder column, founder-only lines) hides itself and
+# elements with class "fc" (shown only once the founder pass closed) appear.
+CLOSE_JS = ('<script>if(Date.now()>Date.parse("' + FOUNDER_UNTIL + '"))document.documentElement.classList.add("fclosed")</script>')
 
 # Needs --card --line --mut --ink --pk --yl --cy from the page.
 CSS = '''
+.fc{display:none!important}.fclosed .fc{display:revert!important}.fclosed .fo{display:none!important}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cmp{max-width:1000px;margin:26px auto 0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px 8px 14px;overflow:hidden}
 .cmp table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:center}
 .cmp th,.cmp td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:15px;line-height:1.35}
 .cmp tr:last-child td{border-bottom:0}
-.cmp .ft{width:34%;text-align:left;color:#d7dcf3;font-weight:600;padding-left:14px}
+.cmp .ft{width:30%;text-align:left;color:#d7dcf3;font-weight:600;padding-left:14px}
 .cmp thead th{vertical-align:bottom;padding-top:18px;padding-bottom:14px}
 .cmp .pn{display:block;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.cmp .pp{display:block;font-weight:900;font-size:26px;line-height:1.1;color:#fff;margin:6px 0 4px;white-space:nowrap}
-.cmp .pp small{font-size:.62em;font-weight:800;margin-right:1px}
+.cmp .pp{display:block;font-weight:900;font-size:24px;line-height:1.1;color:#fff;margin:6px 0 4px;white-space:nowrap}
+.cmp .pp small{font-size:.62em;font-weight:800;margin-right:1px}.cmp .pp small+small,.cmp .pp small:last-child{font-size:.5em;color:var(--mut);margin-left:1px}
 .cmp .pd{display:block;font-size:12.5px;line-height:1.3;color:var(--mut);font-weight:600}
 .cmp .hl{background:#ff3fb412;border-left:1px solid #ff3fb466;border-right:1px solid #ff3fb466}
 .cmp thead .hl{border-top:1px solid #ff3fb466;border-radius:16px 16px 0 0}.cmp thead .hl .pn{color:var(--pk)}.cmp thead .hl .pp{color:var(--yl)}
@@ -76,6 +98,7 @@ CSS = '''
 .cmp .ck svg{width:17px;height:17px;fill:none;stroke:var(--cy);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .cmp .hl .ck{background:#ff3fb422}.cmp .hl .ck svg{stroke:var(--pk)}
 .cmp .no{color:#5a6190;font-weight:700}
+.cmp .pd .sm{display:none}
 .cmp .nt{font-size:13px;font-weight:700;color:#d7dcf3}
 .cmp tr.cta td{padding-top:16px;padding-bottom:16px}
 .cmp .cbtn{display:inline-block;padding:10px 14px;border-radius:99px;background:var(--pk);color:#fff;font-weight:800;font-size:14px;line-height:1.15;text-decoration:none}
@@ -84,7 +107,8 @@ CSS = '''
 @media (max-width:760px){
  .cmp{border-radius:16px;padding:2px 0 8px;margin-left:-6px;margin-right:-6px}
  .cmp th,.cmp td{padding:9px 3px;font-size:12.5px}
- .cmp .ft{width:31%;padding-left:9px;font-size:12.5px}
+ .cmp .ft{width:25%;padding-left:8px;font-size:12.5px}
+ .cmp .pd .lg{display:none}.cmp .pd .sm{display:inline}.cmp .pp small+small,.cmp .pp small:last-child{display:block;font-size:9px;margin:0}
  .cmp .pn{font-size:10px;letter-spacing:.03em}.cmp .pp{font-size:17px}.cmp thead .soon .pp{font-size:14px}.cmp .pd{font-size:10.5px}
  .cmp .ck{width:21px;height:21px}.cmp .ck svg{width:14px;height:14px}
  .cmp .nt{font-size:11px}

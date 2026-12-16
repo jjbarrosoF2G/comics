@@ -9,7 +9,7 @@
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const WHERE = new Set(['menu', 'first', 'trial']);
 const ST = new Set(['trial', 'over', 'paid']);
-const PLANS = new Set(['free', 'basic', 'founder', 'standard', 'pro', 'lifetime']);
+const PLANS = new Set(['free', 'basic', 'founder', 'plus', 'standard', 'pro', 'lifetime']);
 const DEV = new Set(['phone', 'tablet', 'desktop']);
 const OK_HOST = /(^|\.)pulpreader\.com$|^localhost$|^127\.0\.0\.1$|\.pages\.dev$/;
 const EMAIL = /^[^\s@<>()",;]{1,64}@[^\s@<>()",;]+\.[a-z]{2,}$/i;
