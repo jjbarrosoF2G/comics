@@ -11,6 +11,7 @@
 <title>Pulp Reader</title>
 <link rel="icon" href="favicon.png">
 <style>
+@font-face{font-family:"Bowlby One";font-weight:400;font-style:normal;font-display:swap;src:url(bowlby-one-latin.woff2) format("woff2")}
 @font-face{font-family:"Hanken Grotesk";font-weight:100 900;font-style:normal;font-display:swap;src:url(hanken-grotesk-latin.woff2) format("woff2")}
 :root{--night:#07060f;--ink:#0f0d1c;--line:rgba(62,243,255,.22);--cyan:#3ef3ff;--pink:#ff3fb4;--yellow:#ffe94a;--text:#ecebf7;--dim:#9b98b8;
   --bar:42px;font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -86,7 +87,23 @@ svg{display:block}
 #menu small{display:block;padding:6px 12px 2px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
 html.m-scroll .edge{display:none}
 /* end page */
-.end{width:100%;max-width:440px;margin:auto;text-align:center;padding:16px;overflow:auto;max-height:100%;-webkit-user-select:text;user-select:text}
+.slide.es{padding:0}
+.endbg{width:100%;height:100%;display:flex;overflow:auto;-webkit-overflow-scrolling:touch}
+#scroll .sp.e{padding:0}#scroll .endbg{min-height:70vh;height:auto;padding:24px 0}
+#scroll .sp .end .logo{width:42%;height:auto}
+.end{width:100%;max-width:440px;margin:auto;text-align:center;padding:16px;-webkit-user-select:text;user-select:text}
+.end .logo{display:block;width:42%;max-width:190px;height:auto;margin:0 auto 14px;filter:drop-shadow(4px 4px 0 #12021A);-webkit-user-drag:none}
+/* "style": "lair" (Lex Luthor's Lair) */
+.endbg.lair{background-color:#370A44;background-image:radial-gradient(#4D1560 30%,transparent 33%),radial-gradient(#4D1560 30%,transparent 33%);background-size:14px 14px;background-position:0 0,7px 7px}
+.lair .end .k{color:#3CBE38}
+.lair .end h2{font-family:"Bowlby One","Hanken Grotesk",system-ui,sans-serif;font-weight:400;color:#fff;letter-spacing:.01em;line-height:1.12}
+.lair .end p{color:#ecdcf3}
+.lair .end a.btn{background:#fff;color:#12021A;border:3px solid #12021A;border-radius:10px;box-shadow:4px 4px 0 #12021A;font-weight:900}
+.lair .end a.btn:first-child{background:#3CBE38;border-color:#12021A;color:#12021A;box-shadow:4px 4px 0 #12021A}
+.lair .end a.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #12021A}
+.lair .end .links{gap:12px}
+.lair .end .again,.lair .end .cr,.lair .end .made{color:#d8c2e3}
+.lair .end .made b{color:#3CBE38}
 .end .k{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--pink);font-weight:800}
 .end h2{margin:8px 0 6px;font-size:clamp(20px,6vw,30px);line-height:1.1;font-weight:900}
 .end p{margin:0 0 14px;color:var(--dim);font-size:14px}

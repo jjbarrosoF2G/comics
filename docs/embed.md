@@ -39,6 +39,8 @@ Only the current page and the next one are loaded; pages far from the reader are
     "kicker": "End of the preview",
     "title": "Want the rest of the issue?",
     "note": "On sale Dec 17.",
+    "logo": "https://img.lexluthorslair.com/brand/lll-logo.png",
+    "style": "lair",
     "links": [
       { "text": "Read it on DC Universe Infinite", "href": "https://www.dcuniverseinfinite.com/" },
       { "text": "Find your local comic shop", "href": "https://www.comicshoplocator.com/" }
@@ -51,6 +53,12 @@ Only the current page and the next one are loaded; pages far from the reader are
 - `src` may be relative to the manifest's own URL. Every `src` must be on an allowed host, or nothing is shown.
 - `label` is the caption under each page. `credit` shows under the captions and on the end page.
 - `end` adds a closing page; its links open in a new tab, outside the iframe (up to 5 links, first one highlighted).
+- `end.logo` (optional): URL of an image, ideally a transparent PNG, shown centred above the kicker at 42 % of the
+  end page's width (max 190 px) with a 4 px hard shadow in #12021A. It must be on an allowed host, or it is left out.
+- `end.style` (optional): `"lair"` gives the end page the Lex Luthor's Lair look: purple #370A44 with a #4D1560 dot
+  pattern (two `radial-gradient(#4D1560 30%, transparent 33%)`, 14 px, at 0 0 and 7px 7px), green #3CBE38 kicker,
+  white title in Bowlby One (self-hosted, `site/app/bowlby-one-latin.woff2`, SIL OFL), green main button and white
+  second button with a #12021A border and hard shadow. Without `style`, the Pulp design.
 - Text is shown as plain text (no HTML). Up to 300 pages.
 
 ## Code for the host page

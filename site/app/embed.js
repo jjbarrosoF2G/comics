@@ -131,6 +131,9 @@
     var e = j.end;
     if (e && typeof e === 'object') {
       endInfo = { kicker: str(e.kicker, 80), title: str(e.title, 140), note: str(e.note, 300), links: [] };
+      var lg = str(e.logo, 600) && abs(e.logo, url);
+      if (lg && allowed(lg)) endInfo.logo = lg;   // a logo from any other host is left out
+      if (e.style === 'lair') endInfo.style = 'lair';
       (Array.isArray(e.links) ? e.links : []).slice(0, 5).forEach(function (l) {
         var h = l && abs(l.href);
         if (h && /^https?:/.test(h) && str(l.text)) endInfo.links.push({ text: str(l.text, 80), href: h });
@@ -239,8 +242,14 @@
 
   // ---------- end page ----------
   function endPage() {
-    var w = document.createElement('div'); w.className = 'end';
+    var bg = document.createElement('div'); bg.className = 'endbg' + (endInfo.style ? ' ' + endInfo.style : '');
+    var w = document.createElement('div'); w.className = 'end'; bg.appendChild(w);
     function add(tag, cls, text) { if (!text) return; var e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; w.appendChild(e); return e; }
+    if (endInfo.logo) {
+      var lg = new Image(); lg.className = 'logo'; lg.alt = ''; lg.draggable = false; lg.src = endInfo.logo;
+      lg.onerror = function () { lg.remove(); };
+      w.appendChild(lg);
+    }
     add('div', 'k', endInfo.kicker);
     add('h2', '', endInfo.title);
     add('p', '', endInfo.note);
@@ -258,7 +267,7 @@
     var made = document.createElement('a'); made.className = 'made'; made.href = 'https://pulpreader.com/'; made.target = '_blank'; made.rel = 'noopener';
     made.append(L.made + ' '); var b = document.createElement('b'); b.textContent = 'Pulp Reader'; made.appendChild(b);
     w.appendChild(made);
-    return w;
+    return bg;
   }
 
   // ---------- pages: each one is loaded once into an element (img or canvas) and placed in whatever view shows it ----------
@@ -368,7 +377,7 @@
     track.hidden = false; scrollEl.hidden = true;
     slides = views.map(function (v) {
       var d = document.createElement('div');
-      d.className = 'slide' + (v.length > 1 ? ' two' : '') + (lay === 'panel' && items[v[0]].kind !== 'end' ? ' pan' : '');
+      d.className = 'slide' + (v.length > 1 ? ' two' : '') + (items[v[0]].kind === 'end' ? ' es' : lay === 'panel' ? ' pan' : '');
       d.setAttribute('role', 'group');
       v.forEach(function (i) { d.appendChild(holder(i)); });
       track.appendChild(d);
