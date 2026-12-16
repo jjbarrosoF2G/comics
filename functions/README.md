@@ -1,6 +1,8 @@
 # Pulp Reader server code (Cloudflare Pages Functions)
 
-- `_middleware.js`: app.pulpreader.com serves the web beta from `site/app/`; `/api/*` passes through on every host.
+- `_middleware.js`: app.pulpreader.com serves the web beta from `site/app/`; `/api/*` passes through on every host. It also sets who may frame the app: only the embed
+  reader `/embed` (see `docs/embed.md`), only on the sites in `EMBED_FRAME_ANCESTORS`, loading only from `EMBED_SOURCES`;
+  every other app path sends `frame-ancestors 'none'` and `X-Frame-Options: DENY`.
 - `api/ai.js`: the AI server, `POST /api/ai`. Tasks `identify`, `explain`, `quote` (Claude Haiku 5.5), `translate`
   and `card` (Claude Sonnet 5.5, the card with web search). Needs a signed-in Pulp Reader account (Supabase access token
   as `Authorization: Bearer`). Uses are counted in Supabase (`supabase/ai-limits.sql`) and checked against
@@ -58,6 +60,8 @@
 | `FREE_THEMES` | Text | optional | extra themes open to everyone, comma separated (ids: `heroes`, `villains`, `classic`). Cyberpunk and Minimal are always free. Example: `villains` on the Lex Luthor's Lair announcement day |
 | `PADDLE_PRICE_BASIC_MONTH`, `PADDLE_PRICE_BASIC_YEAR` | Text | Basic | price ids of Pulp Reader Basic (reader only, AI stays at the free taste). Without them the app offers only the founder pass |
 | `PAY_BASIC_LABEL_ES`, `PAY_BASIC_LABEL_EN` | Text | Basic | e.g. `US$14.99 al año o US$1.99 al mes` |
+| `EMBED_FRAME_ANCESTORS` | Text | optional | sites that may show the embed reader in an iframe, space separated. Default `https://lexluthorslair.com https://*.lexluthorslair.com https://pulpreader.com https://*.pulpreader.com http://localhost:* http://127.0.0.1:*` |
+| `EMBED_SOURCES` | Text | optional | hosts the embed reader may load manifests, images and comics from, besides Pulp. Default `lexluthorslair.com *.lexluthorslair.com` |
 | `TRIAL_DAYS`, `TRIAL_COMICS` | Text | optional | free trial per device, default `7` days or `10` comics, whichever comes first |
 | `SUPABASE_SECRET_KEY` | Secret | payments | Supabase secret key (`sb_secret_...`); used by the payment webhook, the cloud library and the usage counts |
 | `PADDLE_PORTAL_URL` | Text | optional | your customer portal login page (Paddle > Checkout > Customer portal); used only if the API key cannot make portal links |

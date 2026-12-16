@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pulp Reader embed · test page</title>
+<style>
+body{margin:0;background:#f4f1ea;color:#1b1a22;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 8px}
+p{margin:0 0 10px;max-width:70ch}
+code,pre{font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:#14121f;color:#e9e7ff;padding:14px;border-radius:10px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.row{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.box{flex:none}.box small{display:block;color:#6c6878;margin-bottom:4px}
+#log{height:130px;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:8px;padding:8px;font:12px ui-monospace,Menlo,monospace}
+/* what the host page adds so the iPhone full screen works (see EMBED.md) */
+.pulp-embed{display:block;border:0;border-radius:12px;background:#07060f}
+.pulp-embed.pulp-fs{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border-radius:0!important;z-index:2147483647!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Pulp Reader embed: test page</h1>
+<p>The same comic in three iframe sizes. Swipe, tap the edges, use the arrow keys or the buttons. The log shows the messages the reader sends to this page.</p>
+
+<h2>1. Manifest (cover, variant, preview pages, end page), English, downloads on</h2>
+<div class="row">
+  <div class="box"><small>Phone, 320 × 540</small>
+    <iframe class="pulp-embed" src="embed?m=embed-sample/manifest.json&amp;lang=en&amp;dl=1" title="Fantastic Comics #3 preview, Pulp Reader" width="320" height="540" allow="fullscreen" allowfullscreen loading="lazy"></iframe></div>
+  <div class="box"><small>Small tablet, 480 × 700, Spanish, opens on page 3</small>
+    <iframe class="pulp-embed" src="embed?m=embed-sample/manifest.json&amp;lang=es&amp;p=3" title="Fantastic Comics #3 preview, Pulp Reader" width="480" height="700" allow="fullscreen" allowfullscreen loading="lazy"></iframe></div>
+</div>
+
+<h2>2. Recommended code, full width of the column</h2>
+<iframe class="pulp-embed" src="embed?m=embed-sample/manifest.json&amp;lang=en" title="Fantastic Comics #3 preview, Pulp Reader" width="100%" height="720"
+  style="width:100%;max-width:760px;aspect-ratio:2/3;height:auto;max-height:88vh;min-height:460px;margin:0 auto"
+  allow="fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+
+<h2>3. A CBZ file read in pieces (?src=), 68 pages</h2>
+<iframe class="pulp-embed" src="embed?src=samples/Fantastic%20Comics%20003%20(Fox%2C%201940).cbz&amp;lang=en&amp;p=5" title="Fantastic Comics #3, Pulp Reader" width="100%" height="640" style="max-width:520px" allow="fullscreen" allowfullscreen loading="lazy"></iframe>
+
+<h2>4. A source that isn't allowed (should show a notice)</h2>
+<iframe class="pulp-embed" src="embed?m=https://example.com/manifest.json" title="Blocked source, Pulp Reader" width="320" height="300" loading="lazy"></iframe>
+
+<h2>Messages from the reader</h2>
+<div id="log"></div>
+
+<h2>Sample manifest</h2>
+<p><a href="embed-sample/manifest.json">embed-sample/manifest.json</a></p>
+</main>
+<script>
+// The optional helper for host pages (EMBED.md): iPhone full screen + reading events
+addEventListener('message', function (e) {
+  if (e.origin !== location.origin && e.origin !== 'https://app.pulpreader.com') return;
+  if (!e.data || typeof e.data !== 'object' || !e.data.pulp) return;
+  var f = Array.prototype.find.call(document.querySelectorAll('iframe.pulp-embed'), function (x) { return x.contentWindow === e.source; });
+  if (!f) return;
+  if (e.data.pulp === 'ready') e.source.postMessage({ pulp: 'host', fullscreen: true }, e.origin);
+  if (e.data.pulp === 'fullscreen') {
+    f.classList.toggle('pulp-fs', !!e.data.on);
+    document.documentElement.style.overflow = e.data.on ? 'hidden' : '';
+    e.source.postMessage({ pulp: 'fullscreen-ok', on: !!e.data.on }, e.origin);
+  }
+  var log = document.getElementById('log'), line = document.createElement('div');
+  line.textContent = new Date().toLocaleTimeString() + '  ' + (f.title || '') + '  ' + JSON.stringify(e.data);
+  log.prepend(line);
+});
+</script>
+</body>
+</html>
