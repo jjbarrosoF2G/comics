@@ -15,7 +15,10 @@ def per_month(year):
     return f'{round(float(year) / 12 + 1e-9, 2):.2f}'
 
 Y, N = 'y', 'n'  # check / dash; any other value is a short note shown in the cell
-AI = ('400 páginas al mes', '400 pages a month')
+# Feature ladder (Joaquin 2026-12-17): Basic = reader; Plus = reader + cloud + basic AI; Pro = cloud + full AI.
+# Keep in step with functions/_lib/limits.js (AI allowance and cloud GB per plan).
+PRO_AI = ('200 páginas y 10 fichas al mes', '200 pages and 10 cards a month')
+TASTE = ('Una probadita', 'A taste')
 
 # columns: trial, basic, plus, pro. The founder pass is a separate offer under the table (founder_promo),
 # so its yearly price does not sit next to the monthly ones (Joaquin 2026-12-16).
@@ -25,8 +28,9 @@ ROWS = [
     (('Series, listas, progreso y sincronización entre tus equipos', 'Series, lists, progress and sync across your devices'), [Y, Y, Y, Y]),
     (('Temas Cyberpunk, Minimalista y Villanos', 'Cyberpunk, Minimal and Villains themes'), [Y, Y, Y, Y]),
     (('Temas Heroes y Pulp', 'Heroes and Pulp themes'), [Y, N, Y, Y]),
-    (('IA: traducción de globos, fichas de cada número e identificación', 'AI: balloon translation, issue cards and identification'), [('Una probadita', 'A taste'), N, AI, AI]),
-    (('Biblioteca privada en la nube: tus propios archivos en cualquier equipo', 'Private cloud library: your own files on any device'), [N, N, N, Y]),
+    (('Biblioteca privada en la nube: tus propios archivos en cualquier equipo', 'Private cloud library: your own files on any device'), [N, N, ('50 GB', '50 GB'), ('100 GB', '100 GB')]),
+    (('IA básica: identifica tus cómics y explica páginas y citas', 'Basic AI: identifies your comics and explains pages and quotes'), [TASTE, N, Y, Y]),
+    (('IA completa: traducción de globos y fichas de cada número', 'Full AI: balloon translation and issue cards'), [TASTE, N, N, PRO_AI]),
 ]
 
 def _b(es, en):
@@ -52,7 +56,8 @@ def table(app_url='https://app.pulpreader.com/'):
         ('', _b('Prueba', 'Trial'), '<small>US$</small>0', _b('7 días o 10 cómics', '7 days or 10 comics'),
          f'<a class="cbtn ghost" href="{app_url}" target="_blank" rel="noopener">{_b("Pruébalo", "Try it")}</a>'),
         _paid('basic', _b('Básico', 'Basic')) + (start,),
-        _paid('plus', 'Plus') + (start,),
+        # Plus is the plan we most want to sell: highlighted, with the filled button (Joaquin 2026-12-17)
+        ('hl',) + _paid('plus', 'Plus')[1:] + (f'<a class="cbtn" href="{app_url}" target="_blank" rel="noopener">{_b("Empieza", "Start")}</a>',),
         _paid('pro', 'Pro') + (start,),
     ]
     head = '<tr><th class="ft" scope="col"><span class="vh">' + _b('Qué incluye', 'What you get') + '</span></th>' + ''.join(
@@ -67,7 +72,8 @@ def table(app_url='https://app.pulpreader.com/'):
             + f'<thead>{head}</thead><tbody>{body}{foot}</tbody></table></div>' + founder_promo(app_url) + CLOSE_JS)
 
 def founder_promo(app_url):
-    items = [('Todo lo de Plus: la IA y todos los temas', 'Everything in Plus: the AI and every theme'),
+    items = [('La IA completa: traducción de globos y fichas (200 páginas y 10 fichas al mes)', 'The full AI: balloon translation and issue cards (200 pages and 10 cards a month)'),
+             ('Todos los temas y 10 GB de nube privada', 'Every theme and 10 GB of private cloud'),
              ('Tu precio congelado mientras sigas suscrito', 'Your price locked while you stay subscribed'),
              ('Las novedades antes que nadie', 'New features before anyone else'),
              ('Si cancelas tras el primer año, el lector es tuyo para siempre', 'Cancel after year one and the reader is yours forever')]

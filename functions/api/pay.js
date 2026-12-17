@@ -17,7 +17,7 @@
 //   FREE_THEMES           text  extra themes open to everyone, comma separated, e.g. "villains" on announcement day.
 //                               Cyberpunk and Minimal are always free; the rest need Plus, Pro or Founder.
 // The app shows yearly prices as their monthly equivalent ("US$1.25/mes, cobrado al año") with the yearly total small.
-import { limitsFor, monthLimitsFor } from '../_lib/limits.js';
+import { limitsFor, monthLimitsFor, cloudGbFor } from '../_lib/limits.js';
 
 // Joaquin 2026-12-16. Same numbers as site/legal-src/plans.py.
 export const AMOUNTS = { basic: { month: '1.99', year: '14.99' }, plus: { month: '2.99', year: '24.99' }, pro: { month: '4.99', year: '39.99' }, founder: { year: '19.99' } };
@@ -56,6 +56,7 @@ export function payConfig(env, now) {
     trial: { days: +env.TRIAL_DAYS || 7, comics: +env.TRIAL_COMICS || 10 },
     themes: String(env.FREE_THEMES || '').split(',').map(t => t.trim().toLowerCase()).filter(t => /^[a-z]{2,20}$/.test(t)),
     limits: { free: limitsFor(env, 'free'), founder: limitsFor(env, 'founder'), month: { founder: monthLimitsFor(env, 'founder'), plus: monthLimitsFor(env, 'plus'), pro: monthLimitsFor(env, 'pro') } },
+    cloud: { plus: cloudGbFor(env, 'plus'), pro: cloudGbFor(env, 'pro'), founder: cloudGbFor(env, 'founder') },
   };
 }
 
