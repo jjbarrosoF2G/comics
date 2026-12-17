@@ -3,7 +3,7 @@
 - `_middleware.js`: app.pulpreader.com serves the web beta from `site/app/`; `/api/*` passes through on every host. It also sets who may frame the app: only the embed
   reader `/embed` (see `docs/embed.md`), only on the sites in `EMBED_FRAME_ANCESTORS`, loading only from `EMBED_SOURCES`;
   every other app path sends `frame-ancestors 'none'` and `X-Frame-Options: DENY`.
-- `api/ai.js`: the AI server, `POST /api/ai`. Tasks `identify`, `explain`, `quote` (Claude Haiku 5.5), `translate`
+- `api/ai.js`: the AI server, `POST /api/ai`. Tasks `identify`, `explain`, `quote`, `panels` (Claude Haiku 5.5; `panels` = panel boxes for up to 4 pages, one Identify use per request), `translate`
   and `card` (Claude Sonnet 5.5, the card with web search). Needs a signed-in Pulp Reader account (Supabase access token
   as `Authorization: Bearer`). Uses are counted in Supabase (`supabase/ai-limits.sql`) and checked against
   `_lib/limits.js`, plus a cap of 2,000 calls a day for everyone together (`AI_GLOBAL_DAILY`).
@@ -72,6 +72,7 @@
 | `CLOUD_GB` | Text | optional | cloud storage per Pro person in GB (default 100) |
 | `AI_GLOBAL_DAILY` | Text | optional | total calls a day for everyone (default 20000) |
 | `AI_MODEL` | Text | optional | default `claude-haiku-5-5` (identify, explain) |
+| `AI_MODEL_PANELS` | Text | optional | default = `AI_MODEL` (AI panel finder in the Panels view) |
 | `AI_MODEL_TRANSLATE` | Text | optional | default `claude-sonnet-5-5` (balloon translation) |
 | `AI_MODEL_CARD` | Text | optional | default `claude-sonnet-5-5` with web search (issue card; cached 30 days for everyone, counts under the explain limit) |
 
