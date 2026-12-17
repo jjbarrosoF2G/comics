@@ -11,6 +11,8 @@
 //   { task: "explain",   image, question?, title?, lang? }
 //   { task: "quote",     image, lang? }  (Pad: the words inside one clipped panel; counts as explain)
 //   { task: "card",      series, issue, year?, publisher?, title?, gcd?, lang? }  (issue card; its own limit, "card")
+//   { task: "panels",    images: [up to 4 page pictures], rtl? }  (Panels view: where each panel is, in reading order;
+//                        one use of the Identify allowance per request, whatever the number of pages)
 // Answer: { ok: true, task, result, usage: { used, plan } } or { ok: false, error, code } with an HTTP status.
 // Codes when a limit stops the use: limit (today's), month (this month's), plan (Basic: no AI), trial (free trial used up or over).
 import Anthropic from '../_lib/anthropic.mjs';
@@ -126,9 +128,30 @@ function quoteRequest(b) {
   };
 }
 
-const TASKS = { identify: identifyRequest, translate: translateRequest, explain: explainRequest, quote: quoteRequest };
+// Panels view: the panel boxes of up to 4 pages, in reading order. The app moves each edge onto the gutter itself,
+// so the boxes only need to be close; what matters is which panels there are and their order.
+const PANELS_SCHEMA = {
+  type: 'object', additionalProperties: false, required: ['pages'],
+  properties: { pages: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['panels'],
+    properties: { panels: { type: 'array', items: { type: 'array', items: { type: 'number' } } } } } } },
+};
+const panelsPrompt = (n, rtl) => `${n > 1 ? 'These are ' + n + ' comic book pages, in order' : 'This is a comic book page'}. A reader app zooms from one panel to the next, so it needs every panel of ${n > 1 ? 'each page' : 'the page'} in reading order.
+For each page give panels = a list of boxes [x, y, w, h], in thousandths (0 to 1000) of the page width and height, measured from the top-left corner. Each box is the outer edge of one panel: its border line, or where the art stops at the gutter when there is no border. Art that bleeds off the page edge goes to 0 or 1000.
+A panel is one picture frame. Caption boxes, balloons and sound effects that sit on a panel or cross into the gutter belong to the panel they are on: never list them alone, and never let one balloon join two panels into one. An inset panel drawn over a bigger one is its own panel, listed after the panel it sits on. Leave out page headers, page numbers, logos and credits. A cover, a splash page, an ad or a page of text with no panels is one box around the whole art.
+Panels sit side by side or one under the other even when the borders are slanted or the gutters are thin, black or broken by art: separate them anyway. Reading order: ${rtl ? 'manga, right to left: top row first, right to left inside each row' : 'top row first, left to right inside each row; when a tall panel spans several rows on one side, read the column next to it top to bottom before moving on'}.
+Return one entry in pages for each picture, in the same order.`;
+function panelsRequest(b) {
+  const list = (Array.isArray(b.images) ? b.images : []).slice(0, 4).map(imageOf);
+  if (!list.length || list.some(x => !x)) return null;
+  const content = [];
+  list.forEach((img, i) => { if (list.length > 1) content.push({ type: 'text', text: 'Page ' + (i + 1) + ':' }); content.push(img); });
+  content.push({ type: 'text', text: panelsPrompt(list.length, !!b.rtl) });
+  return { max_tokens: 400 + 500 * list.length, schema: PANELS_SCHEMA, messages: [{ role: 'user', content }] };
+}
+
+const TASKS = { identify: identifyRequest, translate: translateRequest, explain: explainRequest, quote: quoteRequest, panels: panelsRequest };
 // tasks that share another task's allowance (the database knows identify, translate, explain and card)
-const QUOTA_OF = { quote: 'explain' };
+const QUOTA_OF = { quote: 'explain', panels: 'identify' };
 
 /* ---------- Supabase: who is asking, and count the use (atomic, in the database) ---------- */
 async function takeQuota(env, token, task) {
@@ -287,7 +310,7 @@ export async function onRequestPost(ctx) {
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
   if (!token) return fail(401, 'signin', 'Sign in to use the AI features.');
   const len = +request.headers.get('Content-Length') || 0;
-  if (len > 4 * 1024 * 1024) return fail(413, 'too_big', 'The picture is too big.');
+  if (len > 6 * 1024 * 1024) return fail(413, 'too_big', 'The picture is too big.');
   let b; try { b = await request.json(); } catch (e) { return fail(400, 'bad_json', 'Bad request.'); }
   const task = b && b.task;
   if (task === 'card') return cardTask(env, token, b);
@@ -306,7 +329,7 @@ export async function onRequestPost(ctx) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1, timeout: 60000 });
   let msg;
   try {
-    const model = task === 'translate' ? (env.AI_MODEL_TRANSLATE || TRANSLATE_MODEL) : (env.AI_MODEL || MODEL);
+    const model = task === 'translate' ? (env.AI_MODEL_TRANSLATE || TRANSLATE_MODEL) : task === 'panels' ? (env.AI_MODEL_PANELS || env.AI_MODEL || MODEL) : (env.AI_MODEL || MODEL);
     const p = {
       model,
       max_tokens: req.max_tokens,
