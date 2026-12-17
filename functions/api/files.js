@@ -1,7 +1,7 @@
 // Pulp Reader cloud library (Plus, Pro, Founder): each person's own comic files in a private Cloudflare R2 bucket.
 // Nothing here is public: every call needs a signed-in Pulp Reader account (Supabase access token as
 // Authorization: Bearer ...), and a person can only reach objects under their own key prefix u/<user id>/.
-// Uploading needs a plan with cloud storage (Joaquin 2026-12-17): Plus 20 GB, Pro 100 GB, Founder 10 GB; Basic and free none.
+// Uploading needs a plan with cloud storage (Joaquin 2026-12-17): Plus 20 GB, Pro 100 GB, Founder 20 GB; Basic and free none.
 // Reading and deleting what you already uploaded keeps working without it.
 //
 //   GET  /api/files                       -> { ok, pro, plan, used, quota, files: [{ id, bytes, name, title, at }] }
@@ -20,7 +20,7 @@
 //   Secret   SUPABASE_SECRET_KEY already set for payments; writes the file list (table pulp_cloud_files)
 //   Text     CLOUD_GB_PRO        optional, Pro storage in GB (default 100; the older CLOUD_GB also works)
 //   Text     CLOUD_GB_PLUS       optional, Plus storage in GB (default 20)
-//   Text     CLOUD_GB_FOUNDER    optional, Founder storage in GB (default 10)
+//   Text     CLOUD_GB_FOUNDER    optional, Founder storage in GB (default 20)
 // Run supabase/cloud.sql once in Supabase > SQL Editor.
 
 import { cloudGbFor } from '../_lib/limits.js';

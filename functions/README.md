@@ -72,7 +72,7 @@
 | `PULP_FILES` | R2 binding | cloud | Bindings > Add > R2 bucket, bucket `pulp-files` (private, no public access) |
 | `CLOUD_GB_PRO` | Text | optional | cloud storage per Pro person in GB (default 100; older name `CLOUD_GB` also works) |
 | `CLOUD_GB_PLUS` | Text | optional | cloud storage per Plus person in GB (default 20) |
-| `CLOUD_GB_FOUNDER` | Text | optional | cloud storage per founder in GB (default 10) |
+| `CLOUD_GB_FOUNDER` | Text | optional | cloud storage per founder in GB (default 20) |
 | `AI_GLOBAL_DAILY` | Text | optional | total calls a day for everyone (default 20000) |
 | `AI_MODEL` | Text | optional | default `claude-haiku-5-5` (identify, explain) |
 | `AI_MODEL_TRANSLATE` | Text | optional | default `claude-sonnet-5-5` (balloon translation) |

@@ -73,7 +73,7 @@ def table(app_url='https://app.pulpreader.com/'):
 
 def founder_promo(app_url):
     items = [('La IA completa: traducción de globos y fichas (200 páginas y 10 fichas al mes)', 'The full AI: balloon translation and issue cards (200 pages and 10 cards a month)'),
-             ('Todos los temas y 10 GB de nube privada', 'Every theme and 10 GB of private cloud'),
+             ('Todos los temas y 20 GB de nube privada', 'Every theme and 20 GB of private cloud'),
              ('Tu precio congelado mientras sigas suscrito', 'Your price locked while you stay subscribed'),
              ('Las novedades antes que nadie', 'New features before anyone else'),
              ('Si cancelas tras el primer año, el lector es tuyo para siempre', 'Cancel after year one and the reader is yours forever')]
