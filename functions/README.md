@@ -44,8 +44,9 @@
 | `GCD_USER`, `GCD_PASS` | Secret | optional | Grand Comics Database account: confirms series/issue (CC BY-SA 4.0 data, 2,000 requests/day per account) |
 | `METRON_USER`, `METRON_PASS` | Secret | optional | Metron account, used only if GCD is not set or finds nothing. Commercial terms unpublished. |
 | `AI_LIMITS` | Text | optional | paid plans per day, JSON with any of identify/translate/explain/card, e.g. `{"translate":20}` |
-| `AI_LIMITS_MONTH` | Text | optional | founder/standard per month, JSON, e.g. `{"translate":400,"card":15}` |
-| `AI_LIMITS_PRO_MONTH` | Text | optional | pro per month, JSON |
+| `AI_LIMITS_MONTH` | Text | optional | founder/standard per month, JSON, default `{"identify":1000,"translate":200,"explain":300,"card":10}` |
+| `AI_LIMITS_PLUS_MONTH` | Text | optional | plus per month (basic AI: identify + explain), JSON, default `{"identify":1000,"translate":0,"explain":300,"card":0}` |
+| `AI_LIMITS_PRO_MONTH` | Text | optional | pro per month (full AI), JSON, default `{"identify":1000,"translate":200,"explain":300,"card":10}` |
 | `AI_LIMITS_FREE` | Text | optional | free accounts (trial), totals, JSON, default `{"identify":30,"translate":10,"explain":10,"card":2}` |
 | `AI_TRIAL_DAYS` | Text | optional | days after sign-up a free account may use the AI (default `TRIAL_DAYS`, else 7) |
 | `AI_GLOBAL_DAILY` | Text | optional | AI calls a day for everyone together (default 2000) |
@@ -69,7 +70,9 @@
 | `PADDLE_PORTAL_URL` | Text | optional | your customer portal login page (Paddle > Checkout > Customer portal); used only if the API key cannot make portal links |
 | `STATS_KEY` | Secret | stats | any long random text; the private usage page is `https://pulpreader.com/api/stats?k=<STATS_KEY>` (off without it) |
 | `PULP_FILES` | R2 binding | cloud | Bindings > Add > R2 bucket, bucket `pulp-files` (private, no public access) |
-| `CLOUD_GB` | Text | optional | cloud storage per Pro person in GB (default 100) |
+| `CLOUD_GB_PRO` | Text | optional | cloud storage per Pro person in GB (default 100; older name `CLOUD_GB` also works) |
+| `CLOUD_GB_PLUS` | Text | optional | cloud storage per Plus person in GB (default 20) |
+| `CLOUD_GB_FOUNDER` | Text | optional | cloud storage per founder in GB (default 20) |
 | `AI_GLOBAL_DAILY` | Text | optional | total calls a day for everyone (default 20000) |
 | `AI_MODEL` | Text | optional | default `claude-haiku-5-5` (identify, explain) |
 | `AI_MODEL_TRANSLATE` | Text | optional | default `claude-sonnet-5-5` (balloon translation) |

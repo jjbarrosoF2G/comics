@@ -1,9 +1,11 @@
-// Pulp Reader cloud library (Pro): each person's own comic files in a private Cloudflare R2 bucket.
+// Pulp Reader cloud library (Plus, Pro, Founder): each person's own comic files in a private Cloudflare R2 bucket.
 // Nothing here is public: every call needs a signed-in Pulp Reader account (Supabase access token as
 // Authorization: Bearer ...), and a person can only reach objects under their own key prefix u/<user id>/.
-// Uploading needs the Pro plan; reading and deleting what you already uploaded keeps working without it.
+// Uploading needs a plan with cloud storage (Joaquin 2026-12-17): Plus 20 GB, Pro 100 GB, Founder 20 GB; Basic and free none.
+// Reading and deleting what you already uploaded keeps working without it.
 //
-//   GET  /api/files                       -> { ok, pro, used, quota, files: [{ id, bytes, name, title, at }] }
+//   GET  /api/files                       -> { ok, pro, plan, used, quota, files: [{ id, bytes, name, title, at }] }
+//                                            (pro = may upload; the name is older than Plus)
 //   GET  /api/files?op=get&id=<id>        -> the file's bytes (streamed)
 //   POST /api/files?op=start   { id, name, title, bytes } -> { ok, mode: "single" } or { ok, mode: "multi", upload, part }
 //   PUT  /api/files?op=put&id=<id>        body = whole file (up to PART bytes)            -> { ok }
@@ -16,8 +18,12 @@
 // Settings (Cloudflare > Workers & Pages > comics > Settings):
 //   Binding  PULP_FILES          R2 bucket (e.g. "pulp-files"), Bindings > Add > R2 bucket
 //   Secret   SUPABASE_SECRET_KEY already set for payments; writes the file list (table pulp_cloud_files)
-//   Text     CLOUD_GB            optional, storage per person in GB (default 100)
+//   Text     CLOUD_GB_PRO        optional, Pro storage in GB (default 100; the older CLOUD_GB also works)
+//   Text     CLOUD_GB_PLUS       optional, Plus storage in GB (default 20)
+//   Text     CLOUD_GB_FOUNDER    optional, Founder storage in GB (default 20)
 // Run supabase/cloud.sql once in Supabase > SQL Editor.
+
+import { cloudGbFor } from '../_lib/limits.js';
 
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const SB_KEY = 'sb_publishable_olo4fOR9i7YuN5uoWXj7ww_EsJbLZ9t'; // public key, same one the app uses
@@ -38,7 +44,12 @@ async function me(request, env) {
   const r = await fetch(sb(env) + '/rest/v1/rpc/pulp_cloud_me', { method: 'POST', headers: { apikey: SB_KEY, Authorization: auth, 'Content-Type': 'application/json' }, body: '{}' });
   if (!r.ok) return null;
   const d = await r.json().catch(() => null);
-  return d && d.user_id ? d : null;
+  if (!d || !d.user_id) return null;
+  // the plan comes from pulp_plan() (supabase/founders.sql), so no new SQL is needed for Plus and Founder storage
+  const pr = await fetch(sb(env) + '/rest/v1/rpc/pulp_plan', { method: 'POST', headers: { apikey: SB_KEY, Authorization: auth, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => null);
+  const p = pr && pr.ok ? await pr.json().catch(() => null) : null;
+  d.plan = (p && p.plan) || (d.pro ? 'pro' : 'free');
+  return d;
 }
 // writes to the file list use the secret key (people can read their own rows, never write them)
 async function admin(env, path, method, body) {
@@ -54,13 +65,14 @@ export async function onRequest({ request, env }) {
   let u;
   try { u = await me(request, env); } catch (e) { return fail(502, 'auth_unreachable', 'Could not check your account. Try again.'); }
   if (!u) return fail(401, 'signed_out', 'Sign in to use your cloud library.');
-  const quota = (parseFloat(env.CLOUD_GB) > 0 ? parseFloat(env.CLOUD_GB) : 100) * 1e9;
+  const quota = cloudGbFor(env, u.plan) * 1e9;
+  u.pro = quota > 0; // may upload
   const B = env.PULP_FILES, m = request.method;
   try {
     if (m === 'GET' && !op) {
       const r = await fetch(sb(env) + '/rest/v1/pulp_cloud_files?select=id,bytes,name,title,created_at&order=created_at', { headers: { apikey: SB_KEY, Authorization: request.headers.get('Authorization') } });
       const rows = r.ok ? await r.json() : [];
-      return json({ ok: true, pro: !!u.pro, used: +u.used || 0, quota, part: PART, files: rows.map(x => ({ id: x.id, bytes: +x.bytes, name: x.name, title: x.title, at: x.created_at })) });
+      return json({ ok: true, pro: !!u.pro, plan: u.plan, used: +u.used || 0, quota, part: PART, files: rows.map(x => ({ id: x.id, bytes: +x.bytes, name: x.name, title: x.title, at: x.created_at })) });
     }
     const id = url.searchParams.get('id');
     if (m === 'GET' && op === 'get') {
@@ -78,7 +90,7 @@ export async function onRequest({ request, env }) {
         return new Response(obj.body, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400' } });
       }
       if (m === 'PUT') {
-        if (!u.pro) return fail(403, 'not_pro', 'The cloud library comes with Pro.');
+        if (!u.pro) return fail(403, 'not_pro', 'The cloud library comes with Plus and Pro.');
         const len = +request.headers.get('Content-Length');
         if (!(len > 0) || len > 400 * 1024) return fail(413, 'too_big', 'Cover too big.');
         await B.put(ck, await request.arrayBuffer(), { httpMetadata: { contentType: 'image/jpeg' } });
@@ -86,7 +98,7 @@ export async function onRequest({ request, env }) {
       }
     }
     if (m === 'POST' && op === 'start') {
-      if (!u.pro) return fail(403, 'not_pro', 'The cloud library comes with Pro.');
+      if (!u.pro) return fail(403, 'not_pro', 'The cloud library comes with Plus and Pro.');
       const b = await request.json().catch(() => ({}));
       const bytes = +b.bytes;
       if (!validId(b.id) || !(bytes > 0)) return fail(400, 'bad_request', 'Missing comic id or size.');
@@ -96,7 +108,7 @@ export async function onRequest({ request, env }) {
       return json({ ok: true, mode: 'multi', upload: mp.uploadId, part: PART });
     }
     if (m === 'PUT' && (op === 'put' || op === 'part')) {
-      if (!u.pro) return fail(403, 'not_pro', 'The cloud library comes with Pro.');
+      if (!u.pro) return fail(403, 'not_pro', 'The cloud library comes with Plus and Pro.');
       if (!validId(id)) return fail(400, 'bad_id', 'Which comic?');
       const len = +request.headers.get('Content-Length');
       if (!(len > 0) || len > PART) return fail(413, 'too_big', 'Send the file in parts of up to 16 MB.');
@@ -114,7 +126,7 @@ export async function onRequest({ request, env }) {
       return json({ ok: true, etag: part.etag });
     }
     if (m === 'POST' && op === 'done') {
-      if (!u.pro) return fail(403, 'not_pro', 'The cloud library comes with Pro.');
+      if (!u.pro) return fail(403, 'not_pro', 'The cloud library comes with Plus and Pro.');
       const b = await request.json().catch(() => ({}));
       if (!validId(b.id) || !b.upload || !Array.isArray(b.parts) || !b.parts.length) return fail(400, 'bad_request', 'Missing parts.');
       const key = await keyOf(u, b.id);
