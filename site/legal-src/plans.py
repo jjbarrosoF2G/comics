@@ -28,7 +28,7 @@ ROWS = [
     (('Series, listas, progreso y sincronización entre tus equipos', 'Series, lists, progress and sync across your devices'), [Y, Y, Y, Y]),
     (('Temas Cyberpunk, Minimalista y Villanos', 'Cyberpunk, Minimal and Villains themes'), [Y, Y, Y, Y]),
     (('Temas Heroes y Pulp', 'Heroes and Pulp themes'), [Y, N, Y, Y]),
-    (('Biblioteca privada en la nube: tus propios archivos en cualquier equipo', 'Private cloud library: your own files on any device'), [N, N, ('50 GB', '50 GB'), ('100 GB', '100 GB')]),
+    (('Biblioteca privada en la nube: tus propios archivos en cualquier equipo', 'Private cloud library: your own files on any device'), [N, N, ('20 GB', '20 GB'), ('100 GB', '100 GB')]),
     (('IA básica: identifica tus cómics y explica páginas y citas', 'Basic AI: identifies your comics and explains pages and quotes'), [TASTE, N, Y, Y]),
     (('IA completa: traducción de globos y fichas de cada número', 'Full AI: balloon translation and issue cards'), [TASTE, N, N, PRO_AI]),
 ]

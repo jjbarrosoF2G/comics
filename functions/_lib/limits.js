@@ -62,7 +62,7 @@ export function checkLimit(env, q, kind) {
 const gbEnv = (v, def) => (parseFloat(v) > 0 ? parseFloat(v) : def);
 export function cloudGbFor(env, plan) {
   if (plan === 'pro') return gbEnv(env.CLOUD_GB_PRO || env.CLOUD_GB, 100);
-  if (plan === 'plus') return gbEnv(env.CLOUD_GB_PLUS, 50);
+  if (plan === 'plus') return gbEnv(env.CLOUD_GB_PLUS, 20);
   if (plan === 'founder' || plan === 'standard' || plan === 'lifetime') return gbEnv(env.CLOUD_GB_FOUNDER, 10);
   return 0;
 }
