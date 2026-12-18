@@ -90,7 +90,7 @@ function identifyRequest(b) {
   return { max_tokens: 600, schema: IDENTIFY_SCHEMA, messages: [{ role: 'user', content }] };
 }
 
-const translatePrompt = lang => `You are a professional comic book letterer and translator. Look at this comic page and find every speech balloon, thought balloon, caption box and floating caption that has words. Skip sound effects drawn into the art, signs, logos, credits and small print.
+const translatePrompt = lang => `You are a professional comic book letterer and translator. Look at this comic page and find every speech balloon, thought balloon, caption box and floating caption that has words. Skip sound effects drawn into the art, signs, logos and the credits list (writer, artist, editor names). Do include recap text ("Previously..." pages, the story so far), story titles and long captions, even in small letters.
 For each one give: box = the tight rectangle around the lettered words only (not the whole balloon or its tail) as [x, y, w, h], fractions from 0 to 1 of the page width and height, measured from the top-left corner; kind; style (balloon for any balloon shape, box for a caption in a coloured box, floating for words lettered straight on the art); speaker (who says it, or Narrator); text = the words exactly as lettered, keeping the capitals as they appear; tr = the ${lang} translation. One item per balloon, in reading order. source = the language of the lettering.
 Translate the way a professional comics translator would for a published ${lang} edition: natural, in each character's voice and register, keeping names (Batman, Gotham), ellipses and dashes that run across balloons. Keep each translation about as long as the original so it fits the same balloon. Wrap the words that carry the emphasis (the bold or italic words of the original) in *asterisks*. Write in normal sentence case; the app sets capitals.`;
 
@@ -183,7 +183,7 @@ const READ_SCHEMA = {
     } },
   },
 };
-const READ_PROMPT = `This is a comic book page. A reader app will replace the lettering with a translation, so it needs every speech balloon, thought balloon, caption box and floating caption that has words. Skip sound effects drawn into the art, signs, logos, credits, page numbers and small print.
+const READ_PROMPT = `This is a comic book page. A reader app will replace the lettering with a translation, so it needs every speech balloon, thought balloon, caption box and floating caption that has words. Skip sound effects drawn into the art, signs, logos, page numbers and the credits list (writer, artist, editor names). Do include recap text ("Previously..." pages, the story so far), story titles and long captions, even in small letters: they are floating (or box) items.
 For each one give: box = the rectangle around its lettered words as [x, y, w, h] in thousandths (0 to 1000) of the page width and height, measured from the top-left corner; the box must sit inside that balloon or caption; kind; style (balloon for any balloon shape, box for a caption in a coloured box, floating for words lettered straight on the art); speaker (who says it, or Narrator); text = the words exactly as lettered, joining words split across lines, keeping capitals as they appear and wrapping the bold or emphasised words in *asterisks*.
 One item per balloon, in reading order: top row first, left to right inside each row. A balloon joined to another by a short neck is two items. source = the language of the lettering. If there are no words, return an empty list.`;
 const TEXT_SCHEMA = {
