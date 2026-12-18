@@ -18,6 +18,7 @@
 // Codes when a limit stops the use: limit (today's), month (this month's), plan (Basic: no AI), trial (free trial used up or over).
 import Anthropic from '../_lib/anthropic.mjs';
 import { checkLimit } from '../_lib/limits.js';
+import { withSettings } from '../_lib/settings.js';
 
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const SB_KEY = 'sb_publishable_olo4fOR9i7YuN5uoWXj7ww_EsJbLZ9t'; // public key, same one the app uses
@@ -414,7 +415,8 @@ async function cardTask(env, token, b) {
 
 /* ---------- the endpoint ---------- */
 export async function onRequestPost(ctx) {
-  const { request, env } = ctx;
+  const { request } = ctx;
+  const env = await withSettings(ctx.env); // AI limits and trial days may come from the admin panel
   if (!env.ANTHROPIC_API_KEY) return fail(503, 'not_configured', 'The AI server is not set up yet (missing ANTHROPIC_API_KEY).');
   const auth = request.headers.get('Authorization') || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';

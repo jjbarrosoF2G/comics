@@ -24,6 +24,7 @@
 // Run supabase/cloud.sql once in Supabase > SQL Editor.
 
 import { cloudGbFor } from '../_lib/limits.js';
+import { withSettings } from '../_lib/settings.js';
 
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const SB_KEY = 'sb_publishable_olo4fOR9i7YuN5uoWXj7ww_EsJbLZ9t'; // public key, same one the app uses
@@ -59,7 +60,8 @@ async function admin(env, path, method, body) {
 const validId = id => typeof id === 'string' && id.length > 0 && id.length <= 400;
 const keyOf = async (u, id) => 'u/' + u.user_id + '/' + await hex(id);
 
-export async function onRequest({ request, env }) {
+export async function onRequest({ request, env: cfEnv }) {
+  const env = await withSettings(cfEnv); // cloud sizes may come from the admin panel
   const url = new URL(request.url), op = url.searchParams.get('op') || '';
   if (!env.PULP_FILES) return fail(503, 'not_set_up', 'The cloud library is not set up yet.');
   let u;
