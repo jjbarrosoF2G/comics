@@ -232,6 +232,14 @@
     add(cb, el('p', 'mut small', bytes(C.bytes) + ' en ' + num(C.files) + ' archivos de ' + num(C.people) + ' personas. R2 cobra ~US$0.015 por GB al mes: unos ' + money((+C.bytes || 0) / 1e9 * 0.015) + ' al mes.'));
     cb.appendChild(table([{ l: 'Correo', k: 'email' }, { l: 'Plan', f: r => pill(r.plan) }, { l: 'Archivos', k: 'files', n: 1 }, { l: 'Usa', f: r => bytes(r.bytes), n: 1 }], D.cloud_top, r => openUser(r.email)));
 
+    // real AI spend measured by the AI server
+    const TASK_ES = { translate: 'Traducir (motor actual)', translate2: 'Traducir (dos pasos)', identify: 'Identificar', explain: 'Explicar', quote: 'Citas del Pad', panels: 'Viñetas con IA', card: 'Fichas' };
+    const ac = clear($('#aicost')), rows = D.ai_cost || [];
+    ac.appendChild(table([{ l: 'Qué', f: r => TASK_ES[r.task] || r.task }, { l: 'Usos', f: r => num(r.n), n: 1 }, { l: 'Total', f: r => money(r.usd), n: 1 },
+      { l: 'Por uso', f: r => 'US$' + (+r.each || 0).toFixed(4), n: 1 }], rows));
+    const tot = rows.reduce((a, r) => a + (+r.usd || 0), 0);
+    add(ac, el('p', 'mut small', rows.length ? 'Total medido: ' + money(tot) + '. Sale de los tokens reales de cada respuesta (las fichas todavía no se miden). Compara aquí el costo por página de los dos motores de traducción.' : 'Empieza a contar desde esta versión.'));
+
     // revenue (Paddle, slower: separate)
     try {
       const R = (await api('revenue', { days: 30 })).r;

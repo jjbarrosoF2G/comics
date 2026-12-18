@@ -187,6 +187,11 @@ begin
     'devices_daily', coalesce((select json_agg(x order by x.day) from (
         select day, new_people, active_people, people_reading, comics_opened, trials_ended, opened_checkout, payments
         from pulp_stats_daily where day > (now() at time zone 'America/Mexico_City')::date - 30) x), '[]'::json),
+    'ai_cost', coalesce((select json_agg(x order by x.usd desc) from (
+        select task, sum(n) as n, sum(usd) as usd, round(sum(usd) / nullif(sum(n), 0), 5) as each
+        from pulp_ai_cost where day > (now() at time zone 'utc')::date - 30 group by task) x), '[]'::json),
+    'ai_cost_daily', coalesce((select json_agg(x order by x.day) from (
+        select day, sum(usd) as usd from pulp_ai_cost where day > (now() at time zone 'utc')::date - 30 group by day) x), '[]'::json),
     'feedback', (select json_build_object('answers', count(*), 'avg', round(avg(score)::numeric, 2),
                    'last_7', count(*) filter (where at > now() - interval '7 days'))
                  from pulp_feedback)
@@ -215,3 +220,27 @@ create table if not exists public.pulp_settings (
 alter table public.pulp_settings enable row level security;
 grant select, insert, update, delete on public.pulp_settings to service_role;
 revoke all on public.pulp_settings from anon, authenticated;
+
+-- Real AI spend measured by the AI server (functions/api/ai.js) from the token counts, per day (UTC) and task
+-- (identify, explain, quote, panels, translate, translate2). The panel shows the cost per page of each translation engine.
+create table if not exists public.pulp_ai_cost (
+  day date not null default (now() at time zone 'utc')::date,
+  task text not null,
+  n integer not null default 0,
+  usd numeric(12, 6) not null default 0,
+  primary key (day, task)
+);
+alter table public.pulp_ai_cost enable row level security;
+grant select, insert, update on public.pulp_ai_cost to service_role;
+revoke all on public.pulp_ai_cost from anon, authenticated;
+create or replace function public.pulp_ai_cost_add(p_task text, p_usd numeric)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  insert into pulp_ai_cost (day, task, n, usd) values ((now() at time zone 'utc')::date, left(p_task, 20), 1, greatest(p_usd, 0))
+  on conflict (day, task) do update set n = pulp_ai_cost.n + 1, usd = pulp_ai_cost.usd + excluded.usd;
+$$;
+revoke all on function public.pulp_ai_cost_add(text, numeric) from public, anon, authenticated;
+grant execute on function public.pulp_ai_cost_add(text, numeric) to service_role;
