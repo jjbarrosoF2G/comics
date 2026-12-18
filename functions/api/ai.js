@@ -18,6 +18,7 @@
 // Codes when a limit stops the use: limit (today's), month (this month's), plan (Basic: no AI), trial (free trial used up or over).
 import Anthropic from '../_lib/anthropic.mjs';
 import { checkLimit } from '../_lib/limits.js';
+import { withSettings } from '../_lib/settings.js';
 
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const SB_KEY = 'sb_publishable_olo4fOR9i7YuN5uoWXj7ww_EsJbLZ9t'; // public key, same one the app uses
@@ -90,7 +91,7 @@ function identifyRequest(b) {
   return { max_tokens: 600, schema: IDENTIFY_SCHEMA, messages: [{ role: 'user', content }] };
 }
 
-const translatePrompt = lang => `You are a professional comic book letterer and translator. Look at this comic page and find every speech balloon, thought balloon, caption box and floating caption that has words. Skip sound effects drawn into the art, signs, logos, credits and small print.
+const translatePrompt = lang => `You are a professional comic book letterer and translator. Look at this comic page and find every speech balloon, thought balloon, caption box and floating caption that has words. Skip sound effects drawn into the art, signs, logos and the credits list (writer, artist, editor names). Do include recap text ("Previously..." pages, the story so far), story titles and long captions, even in small letters.
 For each one give: box = the tight rectangle around the lettered words only (not the whole balloon or its tail) as [x, y, w, h], fractions from 0 to 1 of the page width and height, measured from the top-left corner; kind; style (balloon for any balloon shape, box for a caption in a coloured box, floating for words lettered straight on the art); speaker (who says it, or Narrator); text = the words exactly as lettered, keeping the capitals as they appear; tr = the ${lang} translation. One item per balloon, in reading order. source = the language of the lettering.
 Translate the way a professional comics translator would for a published ${lang} edition: natural, in each character's voice and register, keeping names (Batman, Gotham), ellipses and dashes that run across balloons. Keep each translation about as long as the original so it fits the same balloon. Wrap the words that carry the emphasis (the bold or italic words of the original) in *asterisks*. Write in normal sentence case; the app sets capitals.`;
 
@@ -168,6 +169,17 @@ function usd(model, u) {
   const inp = (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) * 1.25 + (u.cache_read_input_tokens || 0) * 0.1;
   return (inp * p[0] + (u.output_tokens || 0) * p[1]) / 1e6;
 }
+// real AI spend, kept per day and task for the admin panel (supabase/admin.sql pulp_ai_cost_add); never blocks the answer
+async function costLog(env, task, dollars) {
+  if (!env.SUPABASE_SECRET_KEY || !(dollars >= 0)) return;
+  try {
+    await fetch((env.SUPABASE_URL || 'https://moryktiqumyfhhghcgws.supabase.co') + '/rest/v1/rpc/pulp_ai_cost_add', {
+      method: 'POST', signal: AbortSignal.timeout(1500),
+      headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: 'Bearer ' + env.SUPABASE_SECRET_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_task: task, p_usd: Math.round(dollars * 1e6) / 1e6 }),
+    });
+  } catch (e) { console.log('ai: cost log failed', e && e.message); }
+}
 const READ_SCHEMA = {
   type: 'object', additionalProperties: false, required: ['source', 'items'],
   properties: {
@@ -183,7 +195,7 @@ const READ_SCHEMA = {
     } },
   },
 };
-const READ_PROMPT = `This is a comic book page. A reader app will replace the lettering with a translation, so it needs every speech balloon, thought balloon, caption box and floating caption that has words. Skip sound effects drawn into the art, signs, logos, credits, page numbers and small print.
+const READ_PROMPT = `This is a comic book page. A reader app will replace the lettering with a translation, so it needs every speech balloon, thought balloon, caption box and floating caption that has words. Skip sound effects drawn into the art, signs, logos, page numbers and the credits list (writer, artist, editor names). Do include recap text ("Previously..." pages, the story so far), story titles and long captions, even in small letters: they are floating (or box) items.
 For each one give: box = the rectangle around its lettered words as [x, y, w, h] in thousandths (0 to 1000) of the page width and height, measured from the top-left corner; the box must sit inside that balloon or caption; kind; style (balloon for any balloon shape, box for a caption in a coloured box, floating for words lettered straight on the art); speaker (who says it, or Narrator); text = the words exactly as lettered, joining words split across lines, keeping capitals as they appear and wrapping the bold or emphasised words in *asterisks*.
 One item per balloon, in reading order: top row first, left to right inside each row. A balloon joined to another by a short neck is two items. source = the language of the lettering. If there are no words, return an empty list.`;
 const TEXT_SCHEMA = {
@@ -255,6 +267,7 @@ async function translate2Task(env, token, b) {
   }
   const total = Math.round((cost.read + cost.text) * 1e6) / 1e6;
   console.log('ai translate2 read', readModel, tok.read.join('/'), 'text', textModel, tok.text.join('/'), 'usd', total);
+  await costLog(env, 'translate2', total);
   return json({ ok: true, task: 'translate2', result: { source: read.source || '', items: items.filter(it => it.tr), cost: total, costs: cost, tokens: tok, models: [readModel, textModel] }, usage: { used: q.used, plan: q.plan || null } });
 }
 const int = (v, d) => { const n = parseInt(v, 10); return n > 0 && n <= 8000 ? n : d; };
@@ -414,7 +427,8 @@ async function cardTask(env, token, b) {
 
 /* ---------- the endpoint ---------- */
 export async function onRequestPost(ctx) {
-  const { request, env } = ctx;
+  const { request } = ctx;
+  const env = await withSettings(ctx.env); // AI limits and trial days may come from the admin panel
   if (!env.ANTHROPIC_API_KEY) return fail(503, 'not_configured', 'The AI server is not set up yet (missing ANTHROPIC_API_KEY).');
   const auth = request.headers.get('Authorization') || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
@@ -470,7 +484,8 @@ export async function onRequestPost(ctx) {
     if (!g || !g.found) { const m = await metronCheck(env, result); if (m) result.metron = m; }
   }
   console.log('ai', task, 'in', msg.usage && msg.usage.input_tokens, 'out', msg.usage && msg.usage.output_tokens);
-  // what this answer cost, so the app can show it (only the translation test reads it)
+  await costLog(env, task, usd(msg.model || (task === 'translate' ? (env.AI_MODEL_TRANSLATE || TRANSLATE_MODEL) : (env.AI_MODEL || MODEL)), msg.usage));
+  // what this answer cost (the reader no longer shows it; kept in the answer for testing)
   if (task === 'translate' && result && typeof result === 'object') { const mdl = env.AI_MODEL_TRANSLATE || TRANSLATE_MODEL; result.cost = Math.round(usd(mdl, msg.usage) * 1e6) / 1e6; result.tokens = [msg.usage && msg.usage.input_tokens, msg.usage && msg.usage.output_tokens]; }
   return json({ ok: true, task, result, usage: { used: q.used, plan: q.plan || null } });
 }
