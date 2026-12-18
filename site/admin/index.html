@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Pulp Reader · Admin</title>
+<link rel="icon" href="/img/favicon-32.png">
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+<div id="login" class="login hid">
+  <div class="card">
+    <div class="brand"><span class="logo">p</span><span>pulp <b>ADMIN</b></span><i>管理</i></div>
+    <p class="mut">Entra con tu cuenta de Pulp Reader. Te mandamos un código por correo.</p>
+    <form id="lf">
+      <label>Correo<input id="lmail" type="email" autocomplete="email" autocapitalize="off" required placeholder="tu@correo.com"></label>
+      <label id="lcodel" class="hid">Código del correo<input id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
+      <p id="lmsg" class="msg hid"></p>
+      <div class="row"><button id="lgo" class="btn pri" type="submit">Mándame un código</button><button id="lother" class="btn hid" type="button">Otro correo</button></div>
+    </form>
+  </div>
+</div>
+
+<div id="app" class="hid">
+  <header>
+    <div class="brand"><span class="logo">p</span><span>pulp <b>ADMIN</b></span><i>管理</i></div>
+    <nav id="tabs">
+      <button data-t="dash" class="on">Resumen</button>
+      <button data-t="users">Usuarios y planes</button>
+      <button data-t="fb">Opiniones</button>
+      <button data-t="set">Interruptores</button>
+    </nav>
+    <div class="who"><span id="me"></span><button id="out" class="linkb" type="button">Salir</button></div>
+  </header>
+
+  <main>
+    <section id="t-dash">
+      <div class="bar"><h1>Resumen</h1><span id="dstamp" class="mut"></span><button id="dre" class="btn sm" type="button">Actualizar</button></div>
+      <div id="kpis" class="kpis"></div>
+      <div class="grid2">
+        <div class="box"><h2>Ingresos por día <span class="mut">(USD, Paddle)</span></h2><div id="ch-rev" class="chart"></div><div id="rev-note" class="mut small"></div></div>
+        <div class="box"><h2>Gasto de IA por día <span class="mut">(estimado, por plan)</span></h2><div id="ch-ai" class="chart"></div><div id="ai-legend" class="legend"></div></div>
+        <div class="box"><h2>Cuentas nuevas por día</h2><div id="ch-acc" class="chart"></div></div>
+        <div class="box"><h2>Equipos activos por día <span class="mut">(anónimo)</span></h2><div id="ch-dev" class="chart"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="box"><h2>Planes activos</h2><div id="plans"></div></div>
+        <div class="box"><h2>De la prueba al pago <span class="mut">(equipos, desde el inicio)</span></h2><div id="funnel"></div></div>
+        <div class="box"><h2>Vencen en los próximos 21 días</h2><div id="expiring"></div></div>
+        <div class="box"><h2>Ventas recientes</h2><div id="sales"></div></div>
+        <div class="box"><h2>Quién usa más IA este mes</h2><div id="aitop"></div></div>
+        <div class="box"><h2>Nube</h2><div id="cloud"></div></div>
+      </div>
+    </section>
+
+    <section id="t-users" class="hid">
+      <div class="bar"><h1>Usuarios y planes</h1><button id="gnew" class="btn pri sm" type="button">+ Dar cortesía</button></div>
+      <form id="uf" class="search"><input id="uq" type="search" placeholder="Busca por correo, nota o referencia" autocapitalize="off"><button class="btn" type="submit">Buscar</button></form>
+      <div id="ulist"></div>
+    </section>
+
+    <section id="t-fb" class="hid">
+      <div class="bar"><h1>Opiniones</h1></div>
+      <div class="filters">
+        <select id="fa"><option value="">Todas</option><option value="menu">Botón "Danos tu opinión"</option><option value="first">Al terminar su 1er cómic</option><option value="trial">Al acabar la prueba</option></select>
+        <select id="fs"><option value="">Cualquier cara</option><option value="bad">😣🙁 Molestos</option><option value="3">😐 Neutros</option><option value="good">🙂😍 Contentos</option></select>
+        <label class="chk"><input id="ft" type="checkbox"> Solo con comentario</label>
+      </div>
+      <div id="fsum"></div>
+      <div id="flist"></div>
+    </section>
+
+    <section id="t-set" class="hid">
+      <div class="bar"><h1>Interruptores</h1></div>
+      <div class="box"><p>Siguiente paso del panel: cambiar desde aquí, sin entrar a Cloudflare, los temas gratis (hoy <code>FREE_THEMES</code>), abrir o cerrar la compra (<code>PAY_OPEN</code>), los límites de IA y la nube por plan, y ver los códigos de descuento de Paddle.</p><p class="mut">Mientras tanto se cambian en Cloudflare &gt; Workers &amp; Pages &gt; comics &gt; Settings &gt; Variables and secrets.</p></div>
+    </section>
+  </main>
+</div>
+
+<div id="sheet" class="sheet hid" role="dialog" aria-modal="true"><div class="panel"><button id="sx" class="x" type="button" aria-label="Cerrar">×</button><div id="sbody"></div></div></div>
+<div id="toast" class="toast hid"></div>
+<script src="admin.js?v=1"></script>
+</body>
+</html>
