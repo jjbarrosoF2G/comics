@@ -89,5 +89,6 @@ $$;
 revoke all on function public.pulp_ai_take(text) from public, anon;
 grant execute on function public.pulp_ai_take(text) to authenticated;
 
+-- Easier: pulpreader.com/admin > Usuarios y planes > Dar cortesía (supabase/admin.sql).
 -- To give someone the founder plan by hand (a gift, a tester, yourself), replace the email and run:
 -- insert into public.pulp_entitlements (ref, email, plan, source) values ('manual-1', 'person@example.com', 'founder', 'manual');

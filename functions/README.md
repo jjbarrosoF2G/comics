@@ -20,6 +20,11 @@
   Supabase `pulp_delete_me()` (`supabase/account.sql`) removes the synced library, AI counts, cloud file list and the
   sign-in, then the person's files in R2 go. Purchase records stay, unlinked, because tax law asks us to keep them.
   Deleting does not cancel a Paddle subscription; the app asks people to cancel first.
+- `api/admin.js`: `/api/admin`, the server of the private admin panel at pulpreader.com/admin (page in `site/admin/`).
+  Only signed-in accounts listed in `ADMIN_EMAILS` get in. Search people, see plan, expiry, AI use and cloud use, give,
+  change or switch off courtesy plans (rows with source `courtesy`/`manual` in `pulp_entitlements`; Paddle rows are
+  read-only), dashboard (accounts, plans, trial funnel, AI cost estimate per day and plan, cloud, Paddle sales) and
+  feedback with filters. Every change goes to `pulp_admin_log`. SQL: `supabase/admin.sql`.
 - `_lib/limits.js`: AI limits per plan, shared by `api/ai.js` and `api/pay.js`:
 
   | Plan | identify | translate (pages) | explain + Pad quotes | issue card |
@@ -59,6 +64,8 @@
 | `PADDLE_PLANS` | Text | optional | JSON `{"pri_...":"plus"}` for any extra price; prices not in any variable count as founder |
 | `PAY_AMOUNTS` | Text | optional | prices the app shows, only if they change, e.g. `{"plus":{"month":"3.49"}}` (defaults in `api/pay.js`: Basic 1.99/14.99, Plus 2.99/24.99, Pro 4.99/39.99, Founder 19.99). Must match Paddle |
 | `PAY_OPEN` | Text | optional | `0` hides every buy button |
+| `ADMIN_EMAILS` | Secret | admin panel | emails allowed into pulpreader.com/admin, comma separated. Without it the panel is off |
+| `AI_COSTS` | Text | optional | US$ per AI use for the panel's cost estimate, JSON, default `{"identify":0.0005,"explain":0.001,"translate":0.015,"card":0.075}` |
 | `FREE_THEMES` | Text | optional | extra themes open to everyone, comma separated (ids: `heroes`, `villains`, `classic`). Cyberpunk and Minimal are always free. Example: `villains` on the Lex Luthor's Lair announcement day |
 | `PADDLE_PRICE_BASIC_MONTH`, `PADDLE_PRICE_BASIC_YEAR` | Text | Basic | price ids of Pulp Reader Basic (reader only, no AI), US$1.99 / US$14.99 |
 | `PADDLE_PRICE_PLUS_MONTH`, `PADDLE_PRICE_PLUS_YEAR` | Text | Plus | price ids of Pulp Reader Plus (reader + AI + every theme), US$2.99 / US$24.99 |
