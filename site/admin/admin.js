@@ -119,7 +119,7 @@
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
     ['dash', 'users', 'fb', 'set'].forEach(x => $('#t-' + x).classList.toggle('hid', x !== t));
     if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
-    if (!loaded[t]) { loaded[t] = true; if (t === 'dash') loadDash(); if (t === 'users') loadUsers(''); if (t === 'fb') loadFb(); }
+    if (!loaded[t]) { loaded[t] = true; if (t === 'dash') loadDash(); if (t === 'users') loadUsers(''); if (t === 'fb') loadFb(); if (t === 'set') loadSet(); }
   }
   document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.t)));
 
@@ -399,6 +399,79 @@
     } catch (e) { clear(box).appendChild(el('p', 'empty', e.message)); }
   }
   ['#fa', '#fs', '#ft'].forEach(s => $(s).addEventListener('change', loadFb));
+
+  // ---------- switches ----------
+  const THEMES = [['heroes', 'Héroes'], ['villains', 'Villanos'], ['classic', 'Clásico']];
+  const KINDS = [['identify', 'Identificar'], ['explain', 'Explicar y citas'], ['translate', 'Traducir páginas'], ['card', 'Fichas del número']];
+  const AI_ROWS = [['AI_LIMITS_FREE', 'Prueba (en total)'], ['AI_LIMITS_PLUS_MONTH', 'Plus (al mes)'], ['AI_LIMITS_PRO_MONTH', 'Pro (al mes)'], ['AI_LIMITS_MONTH', 'Fundador (al mes)']];
+  async function loadSet() {
+    const box = clear($('#setlist')); add(box, el('p', 'empty', 'Cargando…'));
+    let list;
+    try { list = (await api('settings')).list; } catch (e) { clear(box).appendChild(el('p', 'empty', e.message)); return; }
+    const S = {}; list.forEach(x => S[x.key] = x);
+    clear(box);
+    const save = async (key, value, btn) => {
+      if (btn) btn.disabled = true;
+      try { await api('setting', null, { key, value }); toast(value == null ? 'Volvió al valor de Cloudflare.' : 'Guardado. La app lo verá en unos minutos.'); loadSet(); }
+      catch (e) { toast(e.message, true); if (btn) btn.disabled = false; }
+    };
+    const card = (title, keys, body, onSave, wide) => {
+      const c = el('div', 'box' + (wide ? ' wide' : '')); add(c, el('h2', '', title)); c.appendChild(body);
+      const row = el('div', 'row'), go = el('button', 'btn pri sm', 'Guardar'); go.type = 'button';
+      go.addEventListener('click', () => onSave(go)); row.appendChild(go);
+      const mine = keys.filter(k => S[k] && S[k].panel != null);
+      if (mine.length) {
+        const back = el('button', 'btn sm', 'Volver a Cloudflare'); back.type = 'button';
+        back.addEventListener('click', async () => { back.disabled = true; for (const k of mine) await save(k, null); });
+        row.appendChild(back);
+        const last = mine.map(k => S[k]).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
+        add(c, el('p', 'mut small', 'Cambiado desde el panel el ' + dt(last.at) + (wide ? '' : ' · En Cloudflare: ' + keys.map(k => S[k].cloudflare === '' ? '(vacío)' : S[k].cloudflare).join(' · '))));
+      } else add(c, el('p', 'mut small', 'Hoy usa el valor de Cloudflare.'));
+      c.appendChild(row); box.appendChild(c);
+    };
+    // purchase
+    const po = el('label', 'chk'), poi = el('input'); poi.type = 'checkbox'; poi.checked = S.PAY_OPEN.use !== '0';
+    add(po, poi, 'Compra abierta (botones de pago visibles)');
+    card('Compra', ['PAY_OPEN'], add(el('div'), po, el('p', 'mut small', 'Apágalo si algo falla con Paddle: la app dice "abre muy pronto" y nadie puede pagar.')), b => save('PAY_OPEN', poi.checked ? '1' : '0', b));
+    // themes
+    const on = String(S.FREE_THEMES.use || '').split(',').filter(Boolean), tb = el('div'), checks = [];
+    THEMES.forEach(([id, l]) => { const lb = el('label', 'chk'), i = el('input'); i.type = 'checkbox'; i.checked = on.includes(id); i.value = id; checks.push(i); add(lb, i, l); tb.appendChild(lb); });
+    add(tb, el('p', 'mut small', 'Cyberpunk y Minimalista siempre son gratis. Los marcados aquí se abren para todos, también en la prueba y en Básico.'));
+    card('Temas gratis para todos', ['FREE_THEMES'], tb, b => save('FREE_THEMES', checks.filter(i => i.checked).map(i => i.value).join(','), b));
+    // trial
+    const num2 = (v, min, max) => { const i = el('input'); i.type = 'number'; i.min = min; i.max = max; i.value = v; return i; };
+    const td = num2(S.TRIAL_DAYS.use, 1, 60), tc = num2(S.TRIAL_COMICS.use, 1, 200), tf = el('div', 'form2');
+    add(tf, add(el('label'), 'Días', td), add(el('label'), 'Cómics', tc), el('p', 'mut small full', 'Lo que pase primero. Cuenta para equipos nuevos y para los que ya están en prueba.'));
+    card('Prueba gratis', ['TRIAL_DAYS', 'TRIAL_COMICS'], tf, async b => { await save('TRIAL_DAYS', td.value, b); await save('TRIAL_COMICS', tc.value, b); });
+    // cloud
+    const gp = num2(S.CLOUD_GB_PLUS.use, 1, 2000), gr = num2(S.CLOUD_GB_PRO.use, 1, 2000), gf = num2(S.CLOUD_GB_FOUNDER.use, 1, 2000), gfm = el('div', 'form2');
+    add(gfm, add(el('label'), 'Plus (GB)', gp), add(el('label'), 'Pro (GB)', gr), add(el('label'), 'Fundador (GB)', gf));
+    card('Nube por plan', ['CLOUD_GB_PLUS', 'CLOUD_GB_PRO', 'CLOUD_GB_FOUNDER'], gfm, async b => { await save('CLOUD_GB_PLUS', gp.value, b); await save('CLOUD_GB_PRO', gr.value, b); await save('CLOUD_GB_FOUNDER', gf.value, b); });
+    // AI limits
+    const t = el('table'), h = el('tr'), inputs = {};
+    add(h, el('th', '', 'Plan')); KINDS.forEach(([, l]) => add(h, el('th', 'n', l))); t.appendChild(h);
+    AI_ROWS.forEach(([k, l]) => {
+      let v = {}; try { v = JSON.parse(S[k].use || '{}'); } catch (e) {}
+      const tr = el('tr'); add(tr, el('td', '', l)); inputs[k] = {};
+      KINDS.forEach(([kind]) => { const i = num2(v[kind] != null ? v[kind] : '', 0, 100000); i.className = 'mini'; inputs[k][kind] = i; add(tr, add(el('td', 'n'), i)); });
+      t.appendChild(tr);
+    });
+    card('Límites de IA', AI_ROWS.map(r => r[0]), add(el('div'), add(el('div', 'wrap'), t), el('p', 'mut small', '0 = no incluido. Los planes pagados tienen además un tope por día (Cloudflare AI_LIMITS).')), async b => {
+      for (const [k] of AI_ROWS) { const o = {}; KINDS.forEach(([kind]) => { if (inputs[k][kind].value !== '') o[kind] = +inputs[k][kind].value; }); await save(k, JSON.stringify(o), b); }
+    }, true);
+    // discounts
+    const dbx = clear($('#disc')); add(dbx, el('p', 'empty', 'Cargando…'));
+    try {
+      const r = (await api('discounts')).r;
+      clear(dbx);
+      if (r.error) { add(dbx, el('p', 'empty', r.error)); return; }
+      dbx.appendChild(table([
+        { l: 'Código', f: x => x.code || '(sin código)' }, { l: 'Qué', f: x => x.type === 'percentage' ? x.amount + '%' : money((+x.amount || 0) / 100, x.currency) },
+        { l: 'Usos', f: x => num(x.used) + (x.limit ? ' / ' + num(x.limit) : ''), n: 1 }, { l: 'Vence', f: x => x.expires_at ? day(x.expires_at) : 'nunca' },
+        { l: 'Estado', f: x => x.status === 'active' ? 'activo' : 'archivado' }, { l: 'Nota', f: x => x.description || '' },
+      ], r.list));
+    } catch (e) { clear(dbx).appendChild(el('p', 'empty', e.message)); }
+  }
 
   // ---------- go ----------
   if (ses) start().catch(e => { if (e.message !== 'signin') showLogin(e.message); });

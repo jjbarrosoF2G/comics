@@ -13,6 +13,9 @@
 //   POST ?op=update { id, plan?, until? | never?, note? }               -> { ok, row }
 //   POST ?op=revoke { id, on: true | false }                            -> { ok, row }   switch a plan row off or back on
 //   GET  ?op=feedback&asked=&score=&text=1&limit=  -> { ok, items, sum }
+//   GET  ?op=settings                 -> { ok, list }   each switch: Cloudflare value, panel value, the one in use
+//   POST ?op=setting { key, value }   -> { ok }   value null = back to the Cloudflare value (keys in _lib/settings.js)
+//   GET  ?op=discounts                -> { ok, r }   Paddle discount codes (needs Discounts: Read on the API key)
 //
 // Only rows the panel can own are changed: source courtesy or manual. Paddle rows are read-only here (refunds and
 // cancellations go through Paddle, and its webhook updates them). Every change is written to pulp_admin_log.
@@ -23,6 +26,9 @@
 //   PADDLE_API_KEY       secret  already set; the Revenue box needs the extra permission Transactions: Read
 //   AI_COSTS             text    optional, US$ per use for the AI cost estimate, JSON, e.g. {"translate":0.015}
 // Run supabase/admin.sql once in Supabase > SQL Editor.
+
+import { SETTING_KEYS, readSettings, forgetSettings } from '../_lib/settings.js';
+import { MONTH_LIMITS, PLUS_MONTH_LIMITS, PRO_MONTH_LIMITS, FREE_LIMITS } from '../_lib/limits.js';
 
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const SB_KEY = 'sb_publishable_olo4fOR9i7YuN5uoWXj7ww_EsJbLZ9t'; // public key, same one the app uses
@@ -164,6 +170,68 @@ async function revenue(env, days) {
   return out;
 }
 
+// ---------- switches (pulp_settings) ----------
+const THEMES = ['heroes', 'villains', 'classic'];
+const KINDS = ['identify', 'translate', 'explain', 'card'];
+const intIn = (v, a, b) => { const n = Math.round(+v); return String(v).trim() !== '' && n >= a && n <= b ? n : null; };
+function cleanSetting(key, v) {
+  const bad = m => { throw Object.assign(new Error(m), { status: 400 }); };
+  if (key === 'FREE_THEMES') { const l = String(v).split(',').map(x => x.trim().toLowerCase()).filter(Boolean); if (l.some(x => !THEMES.includes(x))) bad('Tema desconocido.'); return l.join(','); }
+  if (key === 'PAY_OPEN') { if (v !== '0' && v !== '1') bad('Valor inválido.'); return v; }
+  if (key === 'TRIAL_DAYS') { const n = intIn(v, 1, 60); if (n == null) bad('Días de prueba: de 1 a 60.'); return String(n); }
+  if (key === 'TRIAL_COMICS') { const n = intIn(v, 1, 200); if (n == null) bad('Cómics de prueba: de 1 a 200.'); return String(n); }
+  if (/^CLOUD_GB_/.test(key)) { const n = +v; if (!(n >= 1 && n <= 2000)) bad('La nube va de 1 a 2000 GB.'); return String(n); }
+  if (/^AI_LIMITS_/.test(key)) {
+    let o; try { o = typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { bad('Límites inválidos.'); }
+    const out = {};
+    for (const k of KINDS) if (o && o[k] != null && o[k] !== '') { const n = intIn(o[k], 0, 100000); if (n == null) bad('Límite inválido en ' + k + '.'); out[k] = n; }
+    return JSON.stringify(out);
+  }
+  bad('Ese interruptor no existe.');
+}
+const DEFAULTS = { FREE_THEMES: '', PAY_OPEN: '1', TRIAL_DAYS: '7', TRIAL_COMICS: '10', CLOUD_GB_PLUS: '20', CLOUD_GB_PRO: '100', CLOUD_GB_FOUNDER: '20',
+  AI_LIMITS_FREE: JSON.stringify(FREE_LIMITS), AI_LIMITS_MONTH: JSON.stringify(MONTH_LIMITS), AI_LIMITS_PLUS_MONTH: JSON.stringify(PLUS_MONTH_LIMITS), AI_LIMITS_PRO_MONTH: JSON.stringify(PRO_MONTH_LIMITS) };
+async function settingsList(env) {
+  const db = await readSettings(env, true);
+  const rows = await sb(env, '/rest/v1/pulp_settings?select=key,updated_at,who');
+  const meta = {}; (rows || []).forEach(r => meta[r.key] = r);
+  return SETTING_KEYS.map(k => {
+    const cf = k === 'CLOUD_GB_PRO' ? (env.CLOUD_GB_PRO || env.CLOUD_GB) : env[k];
+    let def = DEFAULTS[k];
+    if (/^AI_LIMITS_/.test(k) && cf) { try { def = JSON.stringify(Object.assign(JSON.parse(DEFAULTS[k]), JSON.parse(cf))); } catch (e) {} }
+    else if (cf != null && cf !== '') def = String(cf);
+    const panel = db[k];
+    let use = panel != null ? panel : def;
+    if (/^AI_LIMITS_/.test(k) && panel != null) { try { use = JSON.stringify(Object.assign(JSON.parse(def), JSON.parse(panel))); } catch (e) {} }
+    return { key: k, cloudflare: def, panel: panel == null ? null : panel, use, at: meta[k] && meta[k].updated_at, who: meta[k] && meta[k].who };
+  });
+}
+async function setSetting(env, me, b) {
+  const key = String(b.key || '');
+  if (!SETTING_KEYS.includes(key)) throw Object.assign(new Error('Ese interruptor no existe.'), { status: 400 });
+  if (b.value == null) {
+    await sb(env, '/rest/v1/pulp_settings?key=eq.' + encodeURIComponent(key), { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+    await log(env, me.email, 'setting', key, { value: null });
+  } else {
+    const value = cleanSetting(key, b.value);
+    await sb(env, '/rest/v1/pulp_settings?on_conflict=key', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: { key, value, updated_at: new Date().toISOString(), who: me.email } });
+    await log(env, me.email, 'setting', key, { value });
+  }
+  forgetSettings();
+}
+
+// Paddle discount codes, read only (they are created and changed in Paddle > Catalog > Discounts)
+async function discounts(env) {
+  if (!env.PADDLE_API_KEY) return { error: 'Falta PADDLE_API_KEY.' };
+  const base = env.PADDLE_API_BASE || (env.PADDLE_ENV === 'sandbox' ? 'https://sandbox-api.paddle.com' : 'https://api.paddle.com');
+  const r = await fetch(base + '/discounts?per_page=200&status=active,archived', { headers: { Authorization: 'Bearer ' + env.PADDLE_API_KEY } });
+  if (r.status === 403) return { error: 'La clave de Paddle no tiene permiso para leer descuentos. En Paddle > Developer tools > Authentication, edita la API key y agrega Discounts: Read.' };
+  if (!r.ok) return { error: 'Paddle respondió ' + r.status + '.' };
+  const j = await r.json();
+  return { list: (j.data || []).map(d => ({ code: d.code, description: d.description, status: d.status, type: d.type, amount: d.amount, currency: d.currency_code,
+    used: d.times_used, limit: d.usage_limit, expires_at: d.expires_at, recur: d.recur, months: d.maximum_recurring_intervals, enabled: d.enabled_for_checkout })) };
+}
+
 async function feedback(env, p) {
   const q = ['select=at,asked,score,comment,email,st,plan,lang,dev,country', 'order=at.desc', 'limit=' + Math.min(500, Math.max(1, +p.get('limit') || 100))];
   const asked = p.get('asked'); if (/^(menu|first|trial)$/.test(asked || '')) q.push('asked=eq.' + asked);
@@ -186,7 +254,7 @@ export async function onRequest({ request, env }) {
     if (!post && op === 'me') return json({ ok: true, email: me.email });
     if (!post && op === 'dash') {
       let costs = Object.assign({}, AI_COSTS); try { if (env.AI_COSTS) Object.assign(costs, JSON.parse(env.AI_COSTS)); } catch (e) {}
-      return json({ ok: true, d: await rpc(env, 'pulp_admin_dashboard'), costs, cloudGb: { plus: +env.CLOUD_GB_PLUS || 20, pro: +env.CLOUD_GB || 100 } });
+      return json({ ok: true, d: await rpc(env, 'pulp_admin_dashboard'), costs,  });
     }
     if (!post && op === 'revenue') return json({ ok: true, r: await revenue(env, Math.min(365, Math.max(1, +p.get('days') || 90))) });
     if (!post && op === 'users') return json({ ok: true, users: await rpc(env, 'pulp_admin_users', { p_q: String(p.get('q') || '').slice(0, 100), p_limit: 100 }) });
@@ -196,16 +264,19 @@ export async function onRequest({ request, env }) {
       return json({ ok: true, u: await rpc(env, 'pulp_admin_user', { p_email: email }) });
     }
     if (!post && op === 'feedback') return json(Object.assign({ ok: true }, await feedback(env, p)));
+    if (!post && op === 'settings') return json({ ok: true, list: await settingsList(env) });
+    if (!post && op === 'discounts') return json({ ok: true, r: await discounts(env) });
     if (post) {
       const b = await request.json().catch(() => ({}));
       if (op === 'grant') return json({ ok: true, row: await grant(env, me, b) });
       if (op === 'update') return json({ ok: true, row: await update(env, me, b) });
       if (op === 'revoke') return json({ ok: true, row: await revoke(env, me, b) });
+      if (op === 'setting') { await setSetting(env, me, b); return json({ ok: true }); }
     }
     return fail(400, 'op', 'Operación desconocida.');
   } catch (e) {
     console.log('admin:', op, e.status, e.code, e.message);
-    if (e.code === 'PGRST202' || e.code === '42883' || /pulp_admin_/.test(e.message || '') && e.status === 404) return fail(503, 'sql', 'Falta correr supabase/admin.sql en Supabase.');
+    if (e.code === 'PGRST202' || e.code === '42883' || /pulp_(admin|settings)/.test(e.message || '') && (e.status === 404 || e.code === '42P01')) return fail(503, 'sql', 'Falta correr supabase/admin.sql en Supabase.');
     return fail(e.status >= 400 && e.status < 500 ? e.status : 500, 'error', e.message || 'Algo falló.');
   }
 }

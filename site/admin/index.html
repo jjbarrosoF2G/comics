@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Pulp Reader · Admin</title>
 <link rel="icon" href="/img/favicon-32.png">
-<link rel="stylesheet" href="admin.css?v=1">
+<link rel="stylesheet" href="admin.css?v=2">
 </head>
 <body>
 <div id="login" class="login hid">
@@ -74,13 +74,15 @@
 
     <section id="t-set" class="hid">
       <div class="bar"><h1>Interruptores</h1></div>
-      <div class="box"><p>Siguiente paso del panel: cambiar desde aquí, sin entrar a Cloudflare, los temas gratis (hoy <code>FREE_THEMES</code>), abrir o cerrar la compra (<code>PAY_OPEN</code>), los límites de IA y la nube por plan, y ver los códigos de descuento de Paddle.</p><p class="mut">Mientras tanto se cambian en Cloudflare &gt; Workers &amp; Pages &gt; comics &gt; Settings &gt; Variables and secrets.</p></div>
+      <p class="mut small">Lo que cambies aquí le gana a la variable de Cloudflare con el mismo nombre. La app lo ve en unos 3 minutos. "Volver a Cloudflare" borra el cambio del panel.</p>
+      <div id="setlist" class="grid2"></div>
+      <div class="box"><h2>Códigos de descuento <span class="mut">(Paddle, solo lectura)</span></h2><div id="disc"></div><p class="mut small">Se crean y cambian en Paddle &gt; Catalog &gt; Discounts. El enlace para compartir uno es app.pulpreader.com/?codigo=CODIGO</p></div>
     </section>
   </main>
 </div>
 
 <div id="sheet" class="sheet hid" role="dialog" aria-modal="true"><div class="panel"><button id="sx" class="x" type="button" aria-label="Cerrar">×</button><div id="sbody"></div></div></div>
 <div id="toast" class="toast hid"></div>
-<script src="admin.js?v=1"></script>
+<script src="admin.js?v=2"></script>
 </body>
 </html>

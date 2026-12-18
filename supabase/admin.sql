@@ -203,3 +203,15 @@ grant execute on function public.pulp_admin_current(uuid, text) to service_role;
 grant execute on function public.pulp_admin_users(text, int) to service_role;
 grant execute on function public.pulp_admin_user(text) to service_role;
 grant execute on function public.pulp_admin_dashboard() to service_role;
+
+-- Switches the panel changes (Interruptores): each row wins over the Cloudflare variable of the same name.
+-- Read by functions/_lib/settings.js (api/pay.js, api/files.js, api/ai.js). Deleting a row goes back to Cloudflare's value.
+create table if not exists public.pulp_settings (
+  key text primary key,
+  value text not null,
+  updated_at timestamptz not null default now(),
+  who text
+);
+alter table public.pulp_settings enable row level security;
+grant select, insert, update, delete on public.pulp_settings to service_role;
+revoke all on public.pulp_settings from anon, authenticated;
