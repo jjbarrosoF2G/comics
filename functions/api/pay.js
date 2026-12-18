@@ -14,10 +14,12 @@
 //   PAY_AMOUNTS           text  optional JSON to change the prices the app SHOWS, e.g. {"plus":{"month":"3.49"}}.
 //                               Must match the Paddle prices (Paddle charges its own amount, this is only the label).
 //   TRIAL_DAYS, TRIAL_COMICS  text  the free trial on each device (default 7 days or 10 comics, whichever comes first)
+//   (FREE_THEMES, PAY_OPEN, TRIAL_*, CLOUD_GB_*, AI_LIMITS_* can also be set from the admin panel, which wins)
 //   FREE_THEMES           text  extra themes open to everyone, comma separated, e.g. "villains" on announcement day.
 //                               Cyberpunk and Minimal are always free; the rest need Plus, Pro or Founder.
 // The app shows yearly prices as their monthly equivalent ("US$1.25/mes, cobrado al año") with the yearly total small.
 import { limitsFor, monthLimitsFor, cloudGbFor } from '../_lib/limits.js';
+import { withSettings } from '../_lib/settings.js';
 
 // Joaquin 2026-12-16. Same numbers as site/legal-src/plans.py.
 export const AMOUNTS = { basic: { month: '1.99', year: '14.99' }, plus: { month: '2.99', year: '24.99' }, pro: { month: '4.99', year: '39.99' }, founder: { year: '19.99' } };
@@ -60,7 +62,8 @@ export function payConfig(env, now) {
   };
 }
 
-export function onRequestGet({ env }) {
-  return new Response(JSON.stringify(payConfig(env)), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' } });
+export async function onRequestGet({ env }) {
+  // switches from the admin panel (pulp_settings) win over the Cloudflare variables
+  return new Response(JSON.stringify(payConfig(await withSettings(env))), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=120' } });
 }
 export function onRequest() { return new Response('Use GET.', { status: 405 }); }

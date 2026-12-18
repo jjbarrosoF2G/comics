@@ -24,7 +24,10 @@
   Only signed-in accounts listed in `ADMIN_EMAILS` get in. Search people, see plan, expiry, AI use and cloud use, give,
   change or switch off courtesy plans (rows with source `courtesy`/`manual` in `pulp_entitlements`; Paddle rows are
   read-only), dashboard (accounts, plans, trial funnel, AI cost estimate per day and plan, cloud, Paddle sales) and
-  feedback with filters. Every change goes to `pulp_admin_log`. SQL: `supabase/admin.sql`.
+  feedback with filters, and switches (Interruptores): free themes, purchase open, trial, cloud GB and AI limits per
+  plan, stored in `pulp_settings` and applied by `_lib/settings.js` in `api/pay.js`, `api/files.js` and `api/ai.js`
+  (a panel value wins over the Cloudflare variable of the same name; seen within ~3 minutes). Paddle discount codes are
+  listed read-only (needs Discounts: Read on the API key). Every change goes to `pulp_admin_log`. SQL: `supabase/admin.sql`.
 - `_lib/limits.js`: AI limits per plan, shared by `api/ai.js` and `api/pay.js`:
 
   | Plan | identify | translate (pages) | explain + Pad quotes | issue card |
