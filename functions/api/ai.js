@@ -8,6 +8,7 @@
 // Tasks (JSON body):
 //   { task: "identify",  name, pages?, cover?: dataURL/base64 jpeg, info?: {ComicInfo fields} }
 //   { task: "translate", image: dataURL/base64 jpeg|png|webp, lang: "es" }
+//   { task: "translate2", image, lang, context?: [lines of the pages before], title? }  (test engine: Haiku reads, Sonnet translates the text)
 //   { task: "explain",   image, question?, title?, lang? }
 //   { task: "quote",     image, lang? }  (Pad: the words inside one clipped panel; counts as explain)
 //   { task: "card",      series, issue, year?, publisher?, title?, gcd?, lang? }  (issue card; its own limit, "card")
@@ -148,6 +149,115 @@ function panelsRequest(b) {
   content.push({ type: 'text', text: panelsPrompt(list.length, !!b.rtl) });
   return { max_tokens: 400 + 500 * list.length, schema: PANELS_SCHEMA, messages: [{ role: 'user', content }] };
 }
+
+/* ---------- balloon translation in two steps (test engine, task "translate2") ----------
+   Step 1: Haiku reads the page: where each balloon is and its words, in the original language (no translation).
+           Its boxes only need to land inside the balloon: the app finds the real balloon from the pixels.
+   Step 2: Sonnet translates the words only (no picture), with the dialogue of the pages before as context, so
+           names, voices and sentences that run from one page to the next stay consistent.
+   Same quota as "translate" (one page per request). Every answer carries cost = what this page cost in US$,
+   from the real token counts, so the two engines can be compared on real comics.
+   Who can use it: Pro accounts, the emails in TR2_USERS (comma separated), or everybody when TR2_OPEN=1.
+   Models: AI_MODEL_TR2_READ (default Haiku 5.5), AI_MODEL_TR2_TEXT (default Sonnet 5.5). */
+const TR2_READ_MODEL = 'claude-haiku-5-5', TR2_TEXT_MODEL = 'claude-sonnet-5-5';
+// US$ per million tokens (input, output), list prices December 2026
+const PRICES = { 'claude-haiku-5-5': [0.10, 0.50], 'claude-sonnet-5-5': [2, 10], 'claude-sonnet-5': [2, 10], 'claude-opus-5-5': [4, 20] };
+function usd(model, u) {
+  const p = PRICES[model] || PRICES[Object.keys(PRICES).find(k => model.indexOf(k) === 0)] || [2, 10];
+  if (!u) return 0;
+  const inp = (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) * 1.25 + (u.cache_read_input_tokens || 0) * 0.1;
+  return (inp * p[0] + (u.output_tokens || 0) * p[1]) / 1e6;
+}
+const READ_SCHEMA = {
+  type: 'object', additionalProperties: false, required: ['source', 'items'],
+  properties: {
+    source: { type: 'string' },
+    items: { type: 'array', items: {
+      type: 'object', additionalProperties: false, required: ['box', 'kind', 'style', 'speaker', 'text'],
+      properties: {
+        box: { type: 'array', items: { type: 'integer' } },
+        kind: { type: 'string', enum: ['speech', 'thought', 'caption', 'whisper'] },
+        style: { type: 'string', enum: ['balloon', 'box', 'floating'] },
+        speaker: { type: 'string' }, text: { type: 'string' },
+      },
+    } },
+  },
+};
+const READ_PROMPT = `This is a comic book page. A reader app will replace the lettering with a translation, so it needs every speech balloon, thought balloon, caption box and floating caption that has words. Skip sound effects drawn into the art, signs, logos, credits, page numbers and small print.
+For each one give: box = the rectangle around its lettered words as [x, y, w, h] in thousandths (0 to 1000) of the page width and height, measured from the top-left corner; the box must sit inside that balloon or caption; kind; style (balloon for any balloon shape, box for a caption in a coloured box, floating for words lettered straight on the art); speaker (who says it, or Narrator); text = the words exactly as lettered, joining words split across lines, keeping capitals as they appear and wrapping the bold or emphasised words in *asterisks*.
+One item per balloon, in reading order: top row first, left to right inside each row. A balloon joined to another by a short neck is two items. source = the language of the lettering. If there are no words, return an empty list.`;
+const TEXT_SCHEMA = {
+  type: 'object', additionalProperties: false, required: ['items'],
+  properties: { items: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['i', 'tr'], properties: { i: { type: 'integer' }, tr: { type: 'string' } } } } },
+};
+const textSystem = lang => `You are a professional comics translator preparing the published ${lang} edition of a comic. You get the lettering of one page, balloon by balloon, sometimes with the dialogue of the pages before it.
+Translate each balloon naturally, the way a published edition reads: each character keeps their own voice and register; names, code names and places stay as in the original unless they have a well-known ${lang} form; a sentence that runs across balloons (ending or starting with ... or --) still runs across them in the same places; keep every translation about as long as the original so it fits the same balloon. Keep the *asterisks* around the emphasised words, moving them to the matching ${lang} words. Write in normal sentence case; the app sets capitals.
+Return one item per balloon with its number i and the translation tr. Never merge, drop or reorder balloons.`;
+function tr2Allowed(env, token, q) {
+  if (env.TR2_OPEN === '1' || q.plan === 'pro') return true;
+  const list = String(env.TR2_USERS || '').toLowerCase().split(/[\s,]+/).filter(Boolean);
+  if (!list.length) return false;
+  try {
+    const p = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return list.indexOf(String(p.email || '').toLowerCase()) >= 0;
+  } catch (e) { return false; }
+}
+async function translate2Task(env, token, b) {
+  const img = imageOf(b.image), lang = LANGS[b.lang] || LANGS.es;
+  if (!img) return fail(400, 'bad_input', 'Missing or unreadable picture.');
+  let q;
+  try { q = await takeQuota(env, token, 'translate'); } catch (e) { return fail(502, 'usage_down', 'Could not check your daily limit. Try again in a moment.'); }
+  if (!q.auth) return fail(401, 'signin', 'Your session ended. Sign in again.');
+  if (!tr2Allowed(env, token, q)) return fail(403, 'plan', 'This test is not open for your account.');
+  const no = checkLimit(env, q, 'translate');
+  if (no) return json({ ok: false, code: no.code, error: no.error, usage: { used: no.limit, limit: no.limit, plan: q.plan || null } }, no.status);
+  if (q.total > intEnv(env.AI_GLOBAL_DAILY, GLOBAL_DAILY)) return fail(503, 'busy', 'The AI features are resting for today. Try again tomorrow.');
+
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1, timeout: 60000 });
+  const readModel = env.AI_MODEL_TR2_READ || TR2_READ_MODEL, textModel = env.AI_MODEL_TR2_TEXT || TR2_TEXT_MODEL;
+  const err = (e, what) => {
+    const st = e && e.status;
+    console.log('anthropic error translate2', what, st, e && e.message);
+    if (st === 429 || st === 529) return fail(503, 'busy', 'The AI is busy right now. Try again in a minute.');
+    if (st === 400) return fail(422, 'rejected', 'The AI could not read this page.');
+    return fail(502, 'ai_down', 'The AI did not answer. Try again in a moment.');
+  };
+  const opts = (model, schema) => Object.assign({ output_config: { effort: 'low', format: { type: 'json_schema', schema } } }, /^claude-haiku/.test(model) ? { thinking: { type: 'disabled' } } : {});
+  // step 1: read
+  let m1, read;
+  try { m1 = await client.messages.create(Object.assign({ model: readModel, max_tokens: 4000, messages: [{ role: 'user', content: [img, { type: 'text', text: READ_PROMPT }] }] }, opts(readModel, READ_SCHEMA))); }
+  catch (e) { return err(e, 'read'); }
+  if (m1.stop_reason === 'refusal') return fail(422, 'refused', 'The AI declined this page.');
+  try { read = JSON.parse(m1.content.filter(c => c.type === 'text').map(c => c.text).join('')); }
+  catch (e) { return fail(502, m1.stop_reason === 'max_tokens' ? 'too_long' : 'bad_answer', 'The AI answer was cut off. Try again.'); }
+  const items = (Array.isArray(read.items) ? read.items : []).slice(0, 60).filter(it => it && it.text && Array.isArray(it.box) && it.box.length === 4).map(it => {
+    const k = it.box.some(v => v > 1.5) ? 1000 : 1;
+    return { box: it.box.map(v => Math.round(Math.min(Math.max(v / k, 0), 1) * 10000) / 10000), kind: it.kind, style: it.style, speaker: clip(it.speaker, 80), text: clip(it.text, 600) };
+  });
+  const cost = { read: usd(readModel, m1.usage), text: 0 };
+  const tok = { read: [m1.usage && m1.usage.input_tokens, m1.usage && m1.usage.output_tokens], text: [0, 0] };
+  // step 2: translate the words, with the pages before as context
+  if (items.length) {
+    const ctx = (Array.isArray(b.context) ? b.context : []).map(x => clip(x, 400)).join('\n').slice(-int(b.contextMax, 3000));
+    const lines = items.map((it, i) => i + '. [' + (it.speaker || '?') + ', ' + it.kind + '] ' + it.text).join('\n');
+    const text = (b.title ? 'Comic: ' + clip(b.title, 200) + '\n' : '') +
+      (ctx ? 'Dialogue of the pages before (original -> translation already used), for context only:\n' + ctx + '\n\n' : '') +
+      'Lettering of this page (' + (read.source || 'English') + '), translate to ' + lang + ':\n' + lines;
+    let m2, out;
+    try { m2 = await client.messages.create(Object.assign({ model: textModel, max_tokens: 4000, system: textSystem(lang), messages: [{ role: 'user', content: text }] }, opts(textModel, TEXT_SCHEMA))); }
+    catch (e) { return err(e, 'text'); }
+    if (m2.stop_reason === 'refusal') return fail(422, 'refused', 'The AI declined this page.');
+    try { out = JSON.parse(m2.content.filter(c => c.type === 'text').map(c => c.text).join('')); }
+    catch (e) { return fail(502, m2.stop_reason === 'max_tokens' ? 'too_long' : 'bad_answer', 'The AI answer was cut off. Try again.'); }
+    (Array.isArray(out.items) ? out.items : []).forEach(x => { if (x && items[x.i] && typeof x.tr === 'string') items[x.i].tr = clip(x.tr, 600); });
+    cost.text = usd(textModel, m2.usage);
+    tok.text = [m2.usage && m2.usage.input_tokens, m2.usage && m2.usage.output_tokens];
+  }
+  const total = Math.round((cost.read + cost.text) * 1e6) / 1e6;
+  console.log('ai translate2 read', readModel, tok.read.join('/'), 'text', textModel, tok.text.join('/'), 'usd', total);
+  return json({ ok: true, task: 'translate2', result: { source: read.source || '', items: items.filter(it => it.tr), cost: total, costs: cost, tokens: tok, models: [readModel, textModel] }, usage: { used: q.used, plan: q.plan || null } });
+}
+const int = (v, d) => { const n = parseInt(v, 10); return n > 0 && n <= 8000 ? n : d; };
 
 const TASKS = { identify: identifyRequest, translate: translateRequest, explain: explainRequest, quote: quoteRequest, panels: panelsRequest };
 // tasks that share another task's allowance (the database knows identify, translate, explain and card)
@@ -314,6 +424,7 @@ export async function onRequestPost(ctx) {
   let b; try { b = await request.json(); } catch (e) { return fail(400, 'bad_json', 'Bad request.'); }
   const task = b && b.task;
   if (task === 'card') return cardTask(env, token, b);
+  if (task === 'translate2') return translate2Task(env, token, b);
   if (!TASKS[task]) return fail(400, 'bad_task', 'Unknown task.');
   const req = TASKS[task](b);
   if (!req) return fail(400, 'bad_input', task === 'identify' ? 'Missing the file name.' : 'Missing or unreadable picture.');
@@ -359,6 +470,8 @@ export async function onRequestPost(ctx) {
     if (!g || !g.found) { const m = await metronCheck(env, result); if (m) result.metron = m; }
   }
   console.log('ai', task, 'in', msg.usage && msg.usage.input_tokens, 'out', msg.usage && msg.usage.output_tokens);
+  // what this answer cost, so the app can show it (only the translation test reads it)
+  if (task === 'translate' && result && typeof result === 'object') { const mdl = env.AI_MODEL_TRANSLATE || TRANSLATE_MODEL; result.cost = Math.round(usd(mdl, msg.usage) * 1e6) / 1e6; result.tokens = [msg.usage && msg.usage.input_tokens, msg.usage && msg.usage.output_tokens]; }
   return json({ ok: true, task, result, usage: { used: q.used, plan: q.plan || null } });
 }
 
