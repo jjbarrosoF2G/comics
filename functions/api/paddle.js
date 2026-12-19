@@ -8,8 +8,12 @@
 //   PADDLE_API_KEY         secret   API key, only to look up the buyer's email when the app did not send it
 //   PADDLE_ENV             text     "sandbox" while testing, "production" when live (default production)
 //   PADDLE_PRICE_BASIC_MONTH/_YEAR, PADDLE_PRICE_PLUS_MONTH/_YEAR, PADDLE_PRICE_PRO_MONTH/_YEAR  text  price ids (same vars as api/pay.js)
+//   PADDLE_PRICE_CREDITS_200, PADDLE_PRICE_CREDITS_450  text  one-time price ids of the AI credit packs (_lib/credits.js):
+//                                   a pack goes to pulp_credit_packs (supabase/credits.sql), never to a plan
 //   PADDLE_PLANS           text     optional JSON {"pri_...": "plus", ...} for any other price; any price not listed = founder
 //   SUPABASE_SECRET_KEY    secret   Supabase secret key (sb_secret_...), Project Settings > API Keys
+import { packCredits } from '../_lib/credits.js';
+
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const GRACE_DAYS = 3; // a late renewal does not switch anyone off at once
 
@@ -69,6 +73,16 @@ export async function onRequestPost(ctx) {
       const email = await buyerEmail(env, d);
       if (!email) { console.log('paddle: no email for', d.id); return json({ ok: false, error: 'no email' }, 500); } // Paddle retries
       const c = d.custom_data || {}, uid = /^[0-9a-f-]{36}$/i.test(c.user_id || '') ? c.user_id : null;
+      // an AI credit pack (one-time): credits for 12 months, not a plan
+      const credits = packCredits(env, d);
+      if (credits) {
+        const pk = { ref: d.id, email, credits, source: 'paddle', expires_at: new Date(Date.now() + 365 * 864e5).toISOString() };
+        if (uid) pk.user_id = uid;
+        const r = await sb(env, '/rest/v1/pulp_credit_packs?on_conflict=ref', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(pk) });
+        if (!r.ok) throw new Error('supabase packs ' + r.status + ' ' + (await r.text()).slice(0, 200));
+        console.log('paddle: credit pack', d.id, credits);
+        return json({ ok: true });
+      }
       const end = d.billing_period && d.billing_period.ends_at;
       const row = { ref: d.id, email, plan: planOf(env, d), source: 'paddle', expires_at: end ? new Date(Date.parse(end) + GRACE_DAYS * 864e5).toISOString() : null };
       if (uid) row.user_id = uid;
@@ -80,6 +94,9 @@ export async function onRequestPost(ctx) {
       if ((d.action === 'refund' || d.action === 'chargeback') && d.status === 'approved' && d.type !== 'partial' && d.transaction_id) {
         const r = await sb(env, '/rest/v1/pulp_entitlements?ref=eq.' + encodeURIComponent(d.transaction_id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ revoked: true }) });
         if (!r.ok) throw new Error('supabase ' + r.status);
+        // the same for a credit pack (no row there when it was a plan: nothing happens)
+        const r2 = await sb(env, '/rest/v1/pulp_credit_packs?ref=eq.' + encodeURIComponent(d.transaction_id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ revoked: true }) });
+        if (!r2.ok && r2.status !== 404) throw new Error('supabase packs ' + r2.status);
         console.log('paddle: revoked', d.transaction_id);
       }
     }

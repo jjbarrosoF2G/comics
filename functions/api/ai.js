@@ -17,7 +17,7 @@
 // Answer: { ok: true, task, result, usage: { used, plan } } or { ok: false, error, code } with an HTTP status.
 // Codes when a limit stops the use: limit (today's), month (this month's), plan (Basic: no AI), trial (free trial used up or over).
 import Anthropic from '../_lib/anthropic.mjs';
-import { checkLimit } from '../_lib/limits.js';
+import { gate, giveBack } from '../_lib/credits.js';
 import { withSettings } from '../_lib/settings.js';
 
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
@@ -221,10 +221,12 @@ async function translate2Task(env, token, b) {
   try { q = await takeQuota(env, token, 'translate'); } catch (e) { return fail(502, 'usage_down', 'Could not check your daily limit. Try again in a moment.'); }
   if (!q.auth) return fail(401, 'signin', 'Your session ended. Sign in again.');
   if (!tr2Allowed(env, token, q)) return fail(403, 'plan', 'This test is not open for your account.');
-  const no = checkLimit(env, q, 'translate');
-  if (no) return json({ ok: false, code: no.code, error: no.error, usage: { used: no.limit, limit: no.limit, plan: q.plan || null } }, no.status);
   if (q.total > intEnv(env.AI_GLOBAL_DAILY, GLOBAL_DAILY)) return fail(503, 'busy', 'The AI features are resting for today. Try again tomorrow.');
+  // AI credits (translate, card) or the per-feature limits (_lib/credits.js, _lib/limits.js)
+  const g = await gate(env, q, 'translate', token);
+  if (g.no) return refuse(g.no, q);
 
+  const res = await (async () => {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1, timeout: 60000 });
   const readModel = env.AI_MODEL_TR2_READ || TR2_READ_MODEL, textModel = env.AI_MODEL_TR2_TEXT || TR2_TEXT_MODEL;
   const err = (e, what) => {
@@ -268,13 +270,23 @@ async function translate2Task(env, token, b) {
   const total = Math.round((cost.read + cost.text) * 1e6) / 1e6;
   console.log('ai translate2 read', readModel, tok.read.join('/'), 'text', textModel, tok.text.join('/'), 'usd', total);
   await costLog(env, 'translate2', total);
-  return json({ ok: true, task: 'translate2', result: { source: read.source || '', items: items.filter(it => it.tr), cost: total, costs: cost, tokens: tok, models: [readModel, textModel] }, usage: { used: q.used, plan: q.plan || null } });
+  return json({ ok: true, task: 'translate2', result: { source: read.source || '', items: items.filter(it => it.tr), cost: total, costs: cost, tokens: tok, models: [readModel, textModel] }, usage: { used: q.used, plan: q.plan || null, credits: g.credits || undefined } });
+  })();
+  if (!res.ok) await giveBack(env, g.ticket); // the AI failed: the credits go back
+  return res;
 }
 const int = (v, d) => { const n = parseInt(v, 10); return n > 0 && n <= 8000 ? n : d; };
 
 const TASKS = { identify: identifyRequest, translate: translateRequest, explain: explainRequest, quote: quoteRequest, panels: panelsRequest };
 // tasks that share another task's allowance (the database knows identify, translate, explain and card)
 const QUOTA_OF = { quote: 'explain', panels: 'identify' };
+
+// a refused use: the limit reached, or no AI credits left (then with the balance, so the app can offer a pack)
+function refuse(no, q) {
+  const usage = { used: no.limit, limit: no.limit, plan: q.plan || null };
+  if (no.code === 'credits') usage.credits = { left: no.left || 0, packs: no.packs || 0, cost: no.cost || 0 };
+  return json({ ok: false, code: no.code, error: no.error, usage }, no.status);
+}
 
 /* ---------- Supabase: who is asking, and count the use (atomic, in the database) ---------- */
 async function takeQuota(env, token, task) {
@@ -392,10 +404,12 @@ async function cardTask(env, token, b) {
   let q;
   try { q = await takeQuota(env, token, 'card'); } catch (e) { return fail(502, 'usage_down', 'Could not check your daily limit. Try again in a moment.'); }
   if (!q.auth) return fail(401, 'signin', 'Your session ended. Sign in again.');
-  const no = checkLimit(env, q, 'card');
-  if (no) return json({ ok: false, code: no.code, error: no.error, usage: { used: no.limit, limit: no.limit, plan: q.plan || null } }, no.status);
   if (q.total > intEnv(env.AI_GLOBAL_DAILY, GLOBAL_DAILY)) return fail(503, 'busy', 'The AI features are resting for today. Try again tomorrow.');
+  // AI credits (translate, card) or the per-feature limits (_lib/credits.js, _lib/limits.js)
+  const g = await gate(env, q, 'card', token);
+  if (g.no) return refuse(g.no, q);
 
+  const res = await (async () => {
   const facts = await gcdFacts(env, b);
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1, timeout: 90000 });
   const tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }];
@@ -422,7 +436,10 @@ async function cardTask(env, token, b) {
   card.made = new Date().toISOString().slice(0, 10);
   console.log('ai card in', msg.usage && msg.usage.input_tokens, 'out', msg.usage && msg.usage.output_tokens);
   if (cache && card.confidence !== 'low') await cache.put(key, new Response(JSON.stringify(card), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=' + CARD_TTL } }));
-  return json({ ok: true, task: 'card', result: card, usage: { used: q.used, plan: q.plan || null } });
+  return json({ ok: true, task: 'card', result: card, usage: { used: q.used, plan: q.plan || null, credits: g.credits || undefined } });
+  })();
+  if (!res.ok) await giveBack(env, g.ticket); // the AI failed: the credits go back
+  return res;
 }
 
 /* ---------- the endpoint ---------- */
@@ -447,10 +464,12 @@ export async function onRequestPost(ctx) {
   let q;
   try { q = await takeQuota(env, token, kind); } catch (e) { return fail(502, 'usage_down', 'Could not check your daily limit. Try again in a moment.'); }
   if (!q.auth) return fail(401, 'signin', 'Your session ended. Sign in again.');
-  const no = checkLimit(env, q, kind);
-  if (no) return json({ ok: false, code: no.code, error: no.error, usage: { used: no.limit, limit: no.limit, plan: q.plan || null } }, no.status);
   if (q.total > intEnv(env.AI_GLOBAL_DAILY, GLOBAL_DAILY)) return fail(503, 'busy', 'The AI features are resting for today. Try again tomorrow.');
+  // AI credits (translate, card) or the per-feature limits (_lib/credits.js, _lib/limits.js)
+  const g = await gate(env, q, kind, token);
+  if (g.no) return refuse(g.no, q);
 
+  const res = await (async () => {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1, timeout: 60000 });
   let msg;
   try {
@@ -487,7 +506,10 @@ export async function onRequestPost(ctx) {
   await costLog(env, task, usd(msg.model || (task === 'translate' ? (env.AI_MODEL_TRANSLATE || TRANSLATE_MODEL) : (env.AI_MODEL || MODEL)), msg.usage));
   // what this answer cost (the reader no longer shows it; kept in the answer for testing)
   if (task === 'translate' && result && typeof result === 'object') { const mdl = env.AI_MODEL_TRANSLATE || TRANSLATE_MODEL; result.cost = Math.round(usd(mdl, msg.usage) * 1e6) / 1e6; result.tokens = [msg.usage && msg.usage.input_tokens, msg.usage && msg.usage.output_tokens]; }
-  return json({ ok: true, task, result, usage: { used: q.used, plan: q.plan || null } });
+  return json({ ok: true, task, result, usage: { used: q.used, plan: q.plan || null, credits: g.credits || undefined } });
+  })();
+  if (!res.ok) await giveBack(env, g.ticket); // the AI failed: the credits go back
+  return res;
 }
 
 export function onRequest() { return fail(405, 'method', 'Use POST.'); }

@@ -6,7 +6,7 @@
   const SBK = 'sb_publishable_olo4fOR9i7YuN5uoWXj7ww_EsJbLZ9t';
   const KEY = 'pulpAdmin';
   const $ = s => document.querySelector(s);
-  const PLAN_ES = { founder: 'Fundador', pro: 'Pro', plus: 'Plus', basic: 'Básico', free: 'Prueba', standard: 'Standard', lifetime: 'De por vida' };
+  const PLAN_ES = { founder: 'Fundador', pro: 'Pro', plus: 'Plus', basic: 'Básico', free: 'Prueba', standard: 'Standard', lifetime: 'De por vida', credits: 'Créditos IA' };
   const SRC_ES = { paddle: 'pagado', courtesy: 'cortesía', manual: 'manual' };
   const FB_WHERE = { menu: 'Botón "Danos tu opinión"', first: 'Al terminar su 1er cómic', trial: 'Al acabar la prueba' };
   const FACES = ['', '😣', '🙁', '😐', '🙂', '😍'];
@@ -478,8 +478,24 @@
       KINDS.forEach(([kind]) => { const i = num2(v[kind] != null ? v[kind] : '', 0, 100000); i.className = 'mini'; inputs[k][kind] = i; add(tr, add(el('td', 'n'), i)); });
       t.appendChild(tr);
     });
-    card('Límites de IA', AI_ROWS.map(r => r[0]), add(el('div'), add(el('div', 'wrap'), t), el('p', 'mut small', '0 = no incluido. Los planes pagados tienen además un tope por día (Cloudflare AI_LIMITS).')), async b => {
+    card('Límites de IA', AI_ROWS.map(r => r[0]), add(el('div'), add(el('div', 'wrap'), t), el('p', 'mut small', '0 = no incluido. Los planes pagados tienen además un tope por día (Cloudflare AI_LIMITS). Con los créditos de IA activos (credits.sql), traducir, voz y fichas usan créditos en vez de estos topes al mes.')), async b => {
       for (const [k] of AI_ROWS) { const o = {}; KINDS.forEach(([kind]) => { if (inputs[k][kind].value !== '') o[kind] = +inputs[k][kind].value; }); await save(k, JSON.stringify(o), b); }
+    }, true);
+    // AI credits (supabase/credits.sql): what each plan gets a month (trial: in total) and what each use spends
+    const CR_PLANS = [['free', 'Prueba (en total)'], ['basic', 'Básico'], ['plus', 'Plus'], ['pro', 'Pro'], ['founder', 'Fundador']];
+    const CR_COST = [['translate', 'Página traducida'], ['voice', 'Página con voces Pulp'], ['card', 'Ficha del número']];
+    const crIn = {}, crBox = el('div'), crForm = el('div', 'form2');
+    let crv = {}, ccv = {}; try { crv = JSON.parse(S.AI_CREDITS.use || '{}'); ccv = JSON.parse(S.AI_CREDIT_COST.use || '{}'); } catch (e) {}
+    CR_PLANS.forEach(([k, l]) => { crIn['p.' + k] = num2(crv[k] != null ? crv[k] : '', 0, 100000); add(crForm, add(el('label'), l, crIn['p.' + k])); });
+    const ccForm = el('div', 'form2');
+    CR_COST.forEach(([k, l]) => { crIn['c.' + k] = num2(ccv[k] != null ? ccv[k] : '', 0, 1000); add(ccForm, add(el('label'), l, crIn['c.' + k])); });
+    add(crBox, el('p', 'mut small', 'Créditos al mes por plan (no se acumulan). Los paquetes comprados duran 12 meses y se usan después de los del plan.'), crForm,
+      el('p', 'mut small', 'Cuánto gasta cada uso. Identificar, explicar, citas y viñetas no gastan créditos.'), ccForm);
+    card('Créditos de IA', ['AI_CREDITS', 'AI_CREDIT_COST'], crBox, async b => {
+      const p = {}, c = {};
+      CR_PLANS.forEach(([k]) => { if (crIn['p.' + k].value !== '') p[k] = +crIn['p.' + k].value; });
+      CR_COST.forEach(([k]) => { if (crIn['c.' + k].value !== '') c[k] = +crIn['c.' + k].value; });
+      await save('AI_CREDITS', JSON.stringify(p), b); await save('AI_CREDIT_COST', JSON.stringify(c), b);
     }, true);
     // discounts
     const dbx = clear($('#disc')); add(dbx, el('p', 'empty', 'Cargando…'));

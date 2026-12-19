@@ -13,6 +13,7 @@
 //                               January 31 in Mexico City). Founders who already paid keep their plan and price.
 //   PAY_AMOUNTS           text  optional JSON to change the prices the app SHOWS, e.g. {"plus":{"month":"3.49"}}.
 //                               Must match the Paddle prices (Paddle charges its own amount, this is only the label).
+//   PADDLE_PRICE_CREDITS_200, PADDLE_PRICE_CREDITS_450  text  AI credit packs (one-time); without them no pack is on sale
 //   TRIAL_DAYS, TRIAL_COMICS  text  the free trial on each device (default 7 days or 10 comics, whichever comes first)
 //   (FREE_THEMES, PAY_OPEN, TRIAL_*, CLOUD_GB_*, AI_LIMITS_* can also be set from the admin panel, which wins)
 //   FREE_THEMES           text  extra themes open to everyone, comma separated, e.g. "villains" on announcement day.
@@ -20,6 +21,7 @@
 // The app shows yearly prices as their monthly equivalent ("US$1.25/mes, cobrado al año") with the yearly total small.
 import { limitsFor, monthLimitsFor, cloudGbFor } from '../_lib/limits.js';
 import { withSettings } from '../_lib/settings.js';
+import { creditsConfig } from '../_lib/credits.js';
 
 // Joaquin 2026-12-16. Same numbers as site/legal-src/plans.py.
 export const AMOUNTS = { basic: { month: '1.99', year: '14.99' }, plus: { month: '2.99', year: '24.99' }, pro: { month: '4.99', year: '39.99' }, founder: { year: '19.99' } };
@@ -59,6 +61,8 @@ export function payConfig(env, now) {
     themes: String(env.FREE_THEMES || '').split(',').map(t => t.trim().toLowerCase()).filter(t => /^[a-z]{2,20}$/.test(t)),
     limits: { free: limitsFor(env, 'free'), founder: limitsFor(env, 'founder'), month: { founder: monthLimitsFor(env, 'founder'), plus: monthLimitsFor(env, 'plus'), pro: monthLimitsFor(env, 'pro') } },
     cloud: { plus: cloudGbFor(env, 'plus'), pro: cloudGbFor(env, 'pro'), founder: cloudGbFor(env, 'founder') },
+    // AI credits: what each use costs, what each plan gets a month (free = the trial, in total) and the packs on sale
+    credits: Object.assign(creditsConfig(env), { packs: ready ? creditsConfig(env).packs : [] }),
   };
 }
 

@@ -11,9 +11,10 @@
 //   { image?: page JPEG (comics), lines?: [{ speaker, text }] (comics, the translation on screen), texts?: [paragraphs] (books),
 //     lang?: 'es' | 'en' | ..., audio?: true (default) }
 //   audio: false = only the script (who says what), for the device's own voices: counts as one "explain" use.
-//   audio: true  = script + ElevenLabs audio: counts as one "voice" use (supabase/voice.sql, limits in _lib/limits.js).
+//   audio: true  = script + ElevenLabs audio: counts as one "voice" use (supabase/voice.sql) and spends AI credits
+//                  (4 a page, _lib/credits.js + supabase/credits.sql; before credits.sql: the limits in _lib/limits.js).
 // Answer: { ok: true, result: { source, lines: [{ who, speaker, text, audio? (base64 mp3) }], chars, cost }, usage }
-//         or { ok: false, code, error } (same codes as /api/ai: signin, plan, trial, limit, month, busy, not_configured...).
+//         or { ok: false, code, error } (same codes as /api/ai: signin, plan, trial, limit, month, credits, busy, not_configured...).
 //
 // Settings (Cloudflare variables, all optional):
 //   TTS_MODEL        ElevenLabs model, default eleven_v4_turbo (fast, expressive, US$0.04 per 1,000 characters on the API price list)
@@ -21,7 +22,7 @@
 //   TTS_USD_PER_1K   what 1,000 characters cost you, for the admin panel's AI spend (default 0.04)
 //   AI_MODEL_VOICE   the model that reads comic pages, default claude-haiku-5-5
 import Anthropic from '../_lib/anthropic.mjs';
-import { checkLimit } from '../_lib/limits.js';
+import { gate, giveBack } from '../_lib/credits.js';
 import { withSettings } from '../_lib/settings.js';
 
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
@@ -199,10 +200,20 @@ export async function onRequestPost(ctx) {
   try { q = await takeQuota(env, token, kind); } catch (e) { console.log('voice: counter', e.message); return fail(502, 'usage_down', 'Could not check your limit. Try again in a moment.'); }
   if (!q.auth) return fail(401, 'signin', 'Your session ended. Sign in again.');
   if (q.unknown) return fail(503, 'not_configured', 'Read aloud is not switched on yet (run supabase/voice.sql).');
-  const no = checkLimit(env, q, kind);
-  if (no) return json({ ok: false, code: no.code, error: no.error, usage: { used: no.limit, limit: no.limit, plan: q.plan || null } }, no.status);
   if (q.total > intEnv(env.AI_GLOBAL_DAILY, GLOBAL_DAILY)) return fail(503, 'busy', 'The AI features are resting for today. Try again tomorrow.');
-
+  // a Pulp voice page spends AI credits (_lib/credits.js); the script alone keeps the explain limit
+  const g = await gate(env, q, kind, token);
+  if (g.no) {
+    const usage = { used: g.no.limit, limit: g.no.limit, plan: q.plan || null };
+    if (g.no.code === 'credits') usage.credits = { left: g.no.left || 0, packs: g.no.packs || 0, cost: g.no.cost || 0 };
+    return json({ ok: false, code: g.no.code, error: g.no.error, usage }, g.no.status);
+  }
+  const res = await speakPage(env, b, q, g, audio, book);
+  // the voices failed, or the page had nothing to read: the credits go back
+  if (!res.ok || res.headers.get('X-Pulp-Empty') === '1') await giveBack(env, g.ticket);
+  return res;
+}
+async function speakPage(env, b, q, g, audio, book) {
   let s;
   // books: the paragraphs go as one piece, so the narrator reads the page in one breath (fewer calls, better flow)
   if (book) s = { source: '', cost: 0, lines: [{ who: 'narrator', speaker: '', text: b.texts.slice(0, 40).map(t => clip(t, MAX_CHARS)).join('\n\n') }] };
@@ -227,10 +238,12 @@ export async function onRequestPost(ctx) {
   const cost = s.cost + (audio ? chars / 1000 * (parseFloat(env.TTS_USD_PER_1K) || 0.04) : 0);
   await costLog(env, audio ? 'voice' : 'voice-script', cost);
   console.log('voice', book ? 'book' : 'comic', 'lines', lines.length, 'chars', chars, 'usd', cost.toFixed(5));
-  return json({
+  const out = json({
     ok: true, task: 'voice',
     result: { source: s.source, chars, cost: Math.round(cost * 1e6) / 1e6, lines: lines.map((l, i) => Object.assign({ who: l.who, speaker: l.speaker, text: l.say }, sounds ? { audio: sounds[i] } : {})) },
-    usage: { used: q.used, plan: q.plan || null },
+    usage: { used: q.used, plan: q.plan || null, credits: chars ? g.credits || undefined : undefined },
   });
+  if (!chars) out.headers.set('X-Pulp-Empty', '1');
+  return out;
 }
 export function onRequest() { return fail(405, 'method', 'Use POST.'); }
