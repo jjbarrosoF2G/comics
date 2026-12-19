@@ -246,15 +246,12 @@ h2{font:400 clamp(30px,4.2vw,48px)/1.08 "Dela Gothic One","Hanken Grotesk",sans-
 @keyframes wv{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 .ckph .pgw{position:absolute;left:0;right:0;top:calc(50% - 10px);aspect-ratio:2/3;transform:translateY(-50%)}.ckph .pg{display:block;width:100%;height:100%}
 .ckph text{font:800 31px/1 "Hanken Grotesk",sans-serif;fill:#05040b;text-anchor:middle;letter-spacing:.02em}
-.ckph .b3 text{font-size:25px}
-.ckph .bl{animation:spk 8s infinite;opacity:.55}
-.ckph .b2{animation-delay:2s}.ckph .b3{animation-delay:4s}.ckph .b4{animation-delay:6s}
-@keyframes spk{0%,24%{opacity:1}26%,100%{opacity:.55}}
-.tg{position:absolute;z-index:3;font:800 9.5px/1 "Hanken Grotesk";letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:99px;background:var(--yl);color:var(--bg);box-shadow:0 0 10px #ffe94a99;animation:tg 8s infinite;opacity:.35}
-.tg.w{background:var(--pk);box-shadow:0 0 10px #ff3fb499}.tg.m{background:var(--cy);box-shadow:0 0 10px #3ef3ff99}
-.t1{left:35%;top:2.5%}.t2{left:28%;top:28%}.t3{left:73%;top:36.5%}.t4{left:44%;top:63%}
+.ckph .b3 text{font-size:27px}.ckph .b2 text,.ckph .b4 text{font-size:27px}
+.tg{position:absolute;z-index:3;font:800 9.5px/1 "Hanken Grotesk";letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:99px;background:var(--yl);color:var(--bg);border:1.5px solid #05040b;animation:tg 8s infinite}
+.tg.w{background:var(--pk);--g:#ff3fb4}.tg.m{background:var(--cy);--g:#3ef3ff}.tg{--g:#ffe94a}
+.t1{left:36.5%;top:4.3%}.t2{left:40.5%;top:36.6%}.t3{left:83%;top:38.3%}.t4{left:75.5%;top:65.4%}
 .t2{animation-delay:2s}.t3{animation-delay:4s}.t4{animation-delay:6s}
-@keyframes tg{0%,24%{opacity:1;transform:scale(1.08)}26%,100%{opacity:.35;transform:none}}
+@keyframes tg{0%,24%{transform:scale(1.12);box-shadow:0 0 0 3px #05040b,0 0 16px var(--g)}26%,100%{transform:none;box-shadow:none}}
 .aud.c li::before{background:var(--pk);box-shadow:0 0 8px var(--pk)}
 
 /* story */
@@ -526,10 +523,10 @@ footer a{color:var(--ink)}
     <div class="bar"><span>‹ <span class="es">Cómics</span><span class="en">Comics</span></span><b>12 / 24</b></div>
     <div class="pgw"><svg class="pg" viewBox="0 0 1000 1500">
      <image href="img/covers/g-pagina-heroes.webp" width="1000" height="1500"/>
-     <g class="bl b1"><rect x="34" y="30" width="300" height="96" rx="4" fill="#ffe94a" stroke="#05040b" stroke-width="5"/><text x="184" y="72" class="es">NEO MÉXICO,</text><text x="184" y="108" class="es">3:00 A.M.</text><text x="184" y="72" class="en">NEO MEXICO,</text><text x="184" y="108" class="en">3:00 A.M.</text></g>
+     <g class="bl b1"><rect x="30" y="24" width="310" height="122" rx="3" fill="#ffe94a" stroke="#05040b" stroke-width="5"/><text x="185" y="76" class="es">NEO MÉXICO,</text><text x="185" y="114" class="es">3:00 A.M.</text><text x="185" y="76" class="en">NEO MEXICO,</text><text x="185" y="114" class="en">3:00 A.M.</text></g>
      <g class="bl b2"><text x="472" y="482" class="es">¿LLEGAS</text><text x="472" y="518" class="es">TARDE?</text><text x="472" y="482" class="en">LATE</text><text x="472" y="518" class="en">AGAIN?</text></g>
-     <g class="bl b3"><text x="902" y="498" class="es">¡SE</text><text x="902" y="532" class="es">ACABÓ!</text><text x="902" y="498" class="en">GAME</text><text x="902" y="532" class="en">OVER!</text></g>
-     <g class="bl b4"><text x="655" y="1000" class="es">¡NI LO</text><text x="655" y="1036" class="es">SUEÑES!</text><text x="655" y="1000" class="en">DON'T</text><text x="655" y="1036" class="en">BET ON IT!</text></g>
+     <g class="bl b3"><text x="903" y="514" class="es">¡ALTO!</text><text x="903" y="514" class="en">STOP!</text></g>
+     <g class="bl b4"><text x="655" y="1000" class="es">¡NI LO</text><text x="655" y="1036" class="es">SUEÑES!</text><text x="655" y="1000" class="en">NO</text><text x="655" y="1036" class="en">WAY!</text></g>
     </svg>
     <span class="tg t1"><span class="es">Narrador</span><span class="en">Narrator</span></span>
     <span class="tg t2 w"><span class="es">Ella</span><span class="en">Her</span></span>
