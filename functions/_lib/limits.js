@@ -1,6 +1,7 @@
 // AI limits per plan, shared by the AI server (api/ai.js) and the payment config (api/pay.js).
 // Kinds: identify (Haiku), translate (Sonnet, one page), explain (Haiku: explain a page, Pad quotes), card (issue card: Sonnet + web search),
-//        voice (one page read aloud with the Pulp voices: ElevenLabs, ~US$0.02 a comic page; api/voice.js, supabase/voice.sql).
+//        voice (one page read aloud with the Pulp voices: ElevenLabs, ~400 ElevenLabs credits, US$0.02-0.07 a comic page;
+//        Joaquin 2026-12-19: Pro 40 pages a month, Founder 20, trial 1; api/voice.js, supabase/voice.sql).
 // Feature ladder (Joaquin 2026-12-17): Basic = reader; Plus = reader + cloud + basic AI; Pro = cloud + full AI.
 //   plus                           basic AI only: identify + explain (Haiku, under US$0.001 a use)  override: AI_LIMITS_PLUS_MONTH
 //   pro                            full AI: also balloon translation and issue cards, with a monthly allowance  override: AI_LIMITS_PRO_MONTH
@@ -11,11 +12,11 @@
 // Paid plans also have a daily limit (AI_LIMITS) so one day cannot use the whole month.
 // Each override is JSON with any of the kinds, e.g. {"translate":100}. Costs behind these numbers: see the
 // "Pulp Reader: costos y margen por plan" doc (a card is ~US$0.075, a translated page ~US$0.015, the rest < US$0.001).
-export const LIMITS = { identify: 100, translate: 40, explain: 30, card: 10, voice: 60 };            // per day, paid plans
-export const MONTH_LIMITS = { identify: 1000, translate: 200, explain: 300, card: 10, voice: 100 };     // per calendar month (UTC), founder
+export const LIMITS = { identify: 100, translate: 40, explain: 30, card: 10, voice: 20 };            // per day, paid plans
+export const MONTH_LIMITS = { identify: 1000, translate: 200, explain: 300, card: 10, voice: 20 };      // per calendar month (UTC), founder
 export const PLUS_MONTH_LIMITS = { identify: 1000, translate: 0, explain: 300, card: 0, voice: 0 };   // per calendar month (UTC), plus
-export const PRO_MONTH_LIMITS = { identify: 1000, translate: 200, explain: 300, card: 10, voice: 100 }; // per calendar month (UTC), pro
-export const FREE_LIMITS = { identify: 30, translate: 10, explain: 10, card: 2, voice: 3 };          // in total, during the trial
+export const PRO_MONTH_LIMITS = { identify: 1000, translate: 200, explain: 300, card: 10, voice: 40 };  // per calendar month (UTC), pro
+export const FREE_LIMITS = { identify: 30, translate: 10, explain: 10, card: 2, voice: 1 };          // in total, during the trial
 const NONE = { identify: 0, translate: 0, explain: 0, card: 0, voice: 0 };
 
 function over(base, v) {

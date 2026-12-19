@@ -10,8 +10,8 @@
 - `api/voice.js`: read aloud ("Leer en voz alta"), `POST /api/voice`. Comics: Claude Haiku reads the page (or takes the
   balloon translation on screen) and says who speaks each balloon (narrator, male, female); ElevenLabs speaks each line with
   that voice (`eleven_v4_turbo`, change with `TTS_MODEL`; voices in the file, change with `TTS_VOICES`). Books: the app sends
-  the page's paragraphs and the narrator reads them. One `voice` use per page (Pro and Founders 100 a month, 60 a day;
-  3 pages in the free trial; Plus and Basic none). `audio: false` answers only the script for the device's own voices and
+  the page's paragraphs and the narrator reads them. One `voice` use per page (Pro 40 a month, Founders 20, both up to 20 a day;
+  1 page in the free trial; Plus and Basic none). `audio: false` answers only the script for the device's own voices and
   counts as one `explain` use. Needs the secret `ELEVENLABS_API_KEY` and `supabase/voice.sql` (adds the `voice` kind).
 - `api/fx.js`: `GET /api/fx`, exchange rates (ExchangeRate-API, open.er-api.com, no key, cached 6 h) and the visitor's country, for the "Ver precios en" currency picker over the plan table on the landing and the pricing page. Approximate only: we always charge in US$ through Paddle.
 - `api/pay.js`: `GET /api/pay`, public settings the app needs to open the Paddle checkout (token, price id, price label,
