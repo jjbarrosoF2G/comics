@@ -497,6 +497,9 @@
       CR_COST.forEach(([k]) => { if (crIn['c.' + k].value !== '') c[k] = +crIn['c.' + k].value; });
       await save('AI_CREDITS', JSON.stringify(p), b); await save('AI_CREDIT_COST', JSON.stringify(c), b);
     }, true);
+    // unlimited AI for a few accounts (no credits, no limits): emails live only here or in Cloudflare
+    const ul = el('textarea'); ul.rows = 2; ul.value = String(S.AI_UNLIMITED.use || '').split(',').filter(Boolean).join(', '); ul.style.width = '100%';
+    card('IA ilimitada', ['AI_UNLIMITED'], add(el('div'), ul, el('p', 'mut small', 'Correos de las cuentas sin límite de IA, separados por coma. No gastan créditos ni tienen topes por día o por mes. Las voces Pulp siguen saliendo del saldo de ElevenLabs.')), b => save('AI_UNLIMITED', ul.value, b), true);
     // discounts
     const dbx = clear($('#disc')); add(dbx, el('p', 'empty', 'Cargando…'));
     try {

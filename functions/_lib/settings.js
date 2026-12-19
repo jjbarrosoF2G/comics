@@ -4,7 +4,7 @@
 // Supabase can't be reached it answers env as it is, so the app never breaks because of this.
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 // the only names the panel may set (and the server reads from the table)
-export const SETTING_KEYS = ['FREE_THEMES', 'PAY_OPEN', 'TRIAL_DAYS', 'TRIAL_COMICS', 'CLOUD_GB_PLUS', 'CLOUD_GB_PRO', 'CLOUD_GB_FOUNDER', 'AI_LIMITS_FREE', 'AI_LIMITS_PLUS_MONTH', 'AI_LIMITS_PRO_MONTH', 'AI_LIMITS_MONTH', 'AI_CREDITS', 'AI_CREDIT_COST'];
+export const SETTING_KEYS = ['FREE_THEMES', 'PAY_OPEN', 'TRIAL_DAYS', 'TRIAL_COMICS', 'CLOUD_GB_PLUS', 'CLOUD_GB_PRO', 'CLOUD_GB_FOUNDER', 'AI_LIMITS_FREE', 'AI_LIMITS_PLUS_MONTH', 'AI_LIMITS_PRO_MONTH', 'AI_LIMITS_MONTH', 'AI_CREDITS', 'AI_CREDIT_COST', 'AI_UNLIMITED'];
 let memo = { at: 0, rows: null };
 
 export async function readSettings(env, fresh) {

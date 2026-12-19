@@ -43,6 +43,20 @@ export function allowanceFor(env, q, now) {
   return { period: new Date(now || Date.now()).toISOString().slice(0, 7), allow };
 }
 
+// Accounts with unlimited AI (Joaquin 2026-12-19: his and his wife's): AI_UNLIMITED = emails, comma separated
+// (Cloudflare variable or the admin panel; never in the repo). They spend no credits and skip the plan, trial,
+// monthly and daily limits; the global daily cap still applies.
+export function emailOf(token) {
+  try {
+    const p = String(token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return String(JSON.parse(atob(p + '==='.slice((p.length + 3) % 4))).email || '').toLowerCase();
+  } catch (e) { return ''; }
+}
+export function isUnlimited(env, token) {
+  const e = emailOf(token); if (!e) return false;
+  return String(env.AI_UNLIMITED || '').toLowerCase().split(/[\s,;]+/).filter(Boolean).indexOf(e) >= 0;
+}
+
 // the person's id from their Supabase access token. Only used after pulp_ai_take answered with that same token,
 // so Supabase has already checked it.
 export function userOf(token) {
@@ -109,6 +123,8 @@ export function packCredits(env, d) {
    old limits in limits.js. Answers { no: { status, code, error, limit?, left?, packs? } } to refuse, or
    { ticket, credits: { left, packs } } to go on (giveBack(env, ticket) if the AI then fails). */
 export async function gate(env, q, kind, token) {
+  // only after pulp_ai_take answered with this token (Supabase checked it), so its email can be trusted
+  if (isUnlimited(env, token)) return { no: null, ticket: null, credits: { unlimited: true } };
   if (!isCreditKind(env, kind)) return { no: checkLimit(env, q, kind), ticket: null };
   const day = checkLimit(env, q, kind, true);
   if (day) return { no: day, ticket: null };
