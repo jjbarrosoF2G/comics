@@ -13,6 +13,7 @@
   the page's paragraphs and the narrator reads them. One `voice` use per page (Pro and Founders 100 a month, 60 a day;
   3 pages in the free trial; Plus and Basic none). `audio: false` answers only the script for the device's own voices and
   counts as one `explain` use. Needs the secret `ELEVENLABS_API_KEY` and `supabase/voice.sql` (adds the `voice` kind).
+- `api/fx.js`: `GET /api/fx`, exchange rates (ExchangeRate-API, open.er-api.com, no key, cached 6 h) and the visitor's country, for the "Ver precios en" currency picker over the plan table on the landing and the pricing page. Approximate only: we always charge in US$ through Paddle.
 - `api/pay.js`: `GET /api/pay`, public settings the app needs to open the Paddle checkout (token, price id, price label,
   daily AI limits per plan). Change the price in Paddle and in the variables below; the app needs no new build.
 - `api/paddle.js`: `POST /api/paddle`, Paddle webhook. Checks the `Paddle-Signature`, then writes each completed payment
