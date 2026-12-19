@@ -34,8 +34,8 @@ const MAX_CHARS = 3000; // per page; a comic page is usually 200 to 800 characte
 // voices picked from the ElevenLabs library (Joaquin can change them with TTS_VOICES). Spanish: Mexican voices.
 const VOICES = {
   es: {
-    narrator: '6THLzUhwFJenQdDjg84s', // Eduardo: narrador cálido, medio-grave
-    male: 'sydMqzuACVQMeg4DzFrL',     // Cassiel: hombre joven, cálido
+    narrator: 'tnBkvv65Q7ApopoTflpb', // Juan: narrador serio y profesional, latino neutro (Joaquin wanted a more serious one)
+    male: 'hyNQoer8UTzqD00Z2eMq',     // Alcar: grave, profunda, con fuerza
     female: 'lP1VZ61RLnDtOoz41b3D',   // Jade: alegre, dinámica, con rango emocional
   },
   en: {
