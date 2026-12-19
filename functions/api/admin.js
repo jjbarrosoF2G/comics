@@ -188,6 +188,11 @@ function cleanSetting(key, v) {
     for (const k of KINDS) if (o && o[k] != null && o[k] !== '') { const n = intIn(o[k], 0, 100000); if (n == null) bad('Límite inválido en ' + k + '.'); out[k] = n; }
     return JSON.stringify(out);
   }
+  if (key === 'AI_UNLIMITED') {
+    const l = String(v || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
+    if (l.length > 20 || l.some(e => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))) bad('Escribe correos separados por coma.');
+    return l.join(',');
+  }
   if (key === 'AI_CREDITS' || key === 'AI_CREDIT_COST') {
     let o; try { o = typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { bad('Créditos inválidos.'); }
     const out = {}, names = Object.keys(key === 'AI_CREDITS' ? PLAN_CREDITS : CREDIT_COST);
@@ -198,7 +203,7 @@ function cleanSetting(key, v) {
 }
 const DEFAULTS = { FREE_THEMES: '', PAY_OPEN: '1', TRIAL_DAYS: '7', TRIAL_COMICS: '10', CLOUD_GB_PLUS: '20', CLOUD_GB_PRO: '100', CLOUD_GB_FOUNDER: '20',
   AI_LIMITS_FREE: JSON.stringify(FREE_LIMITS), AI_LIMITS_MONTH: JSON.stringify(MONTH_LIMITS), AI_LIMITS_PLUS_MONTH: JSON.stringify(PLUS_MONTH_LIMITS), AI_LIMITS_PRO_MONTH: JSON.stringify(PRO_MONTH_LIMITS),
-  AI_CREDITS: JSON.stringify(PLAN_CREDITS), AI_CREDIT_COST: JSON.stringify(CREDIT_COST) };
+  AI_CREDITS: JSON.stringify(PLAN_CREDITS), AI_CREDIT_COST: JSON.stringify(CREDIT_COST), AI_UNLIMITED: '' };
 async function settingsList(env) {
   const db = await readSettings(env, true);
   const rows = await sb(env, '/rest/v1/pulp_settings?select=key,updated_at,who');

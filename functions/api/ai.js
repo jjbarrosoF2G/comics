@@ -17,7 +17,7 @@
 // Answer: { ok: true, task, result, usage: { used, plan } } or { ok: false, error, code } with an HTTP status.
 // Codes when a limit stops the use: limit (today's), month (this month's), plan (Basic: no AI), trial (free trial used up or over).
 import Anthropic from '../_lib/anthropic.mjs';
-import { gate, giveBack } from '../_lib/credits.js';
+import { gate, giveBack, isUnlimited, emailOf } from '../_lib/credits.js';
 import { withSettings } from '../_lib/settings.js';
 
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
@@ -206,7 +206,7 @@ const textSystem = lang => `You are a professional comics translator preparing t
 Translate each balloon naturally, the way a published edition reads: each character keeps their own voice and register; names, code names and places stay as in the original unless they have a well-known ${lang} form; a sentence that runs across balloons (ending or starting with ... or --) still runs across them in the same places; keep every translation about as long as the original so it fits the same balloon. Keep the *asterisks* around the emphasised words, moving them to the matching ${lang} words. Write in normal sentence case; the app sets capitals.
 Return one item per balloon with its number i and the translation tr. Never merge, drop or reorder balloons.`;
 function tr2Allowed(env, token, q) {
-  if (env.TR2_OPEN === '1' || q.plan === 'pro') return true;
+  if (env.TR2_OPEN === '1' || q.plan === 'pro' || isUnlimited(env, token)) return true;
   const list = String(env.TR2_USERS || '').toLowerCase().split(/[\s,]+/).filter(Boolean);
   if (!list.length) return false;
   try {
@@ -512,4 +512,16 @@ export async function onRequestPost(ctx) {
   return res;
 }
 
+// GET /api/ai (signed in): does this account have unlimited AI? The app shows it in Tu cuenta > Plan.
+export async function onRequestGet(ctx) {
+  const env = await withSettings(ctx.env);
+  const auth = ctx.request.headers.get('Authorization') || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  if (!token) return fail(401, 'signin', 'Sign in.');
+  if (!isUnlimited(env, token)) return json({ ok: true, unlimited: false });
+  // the email in the token only counts once Supabase confirms the token
+  const r = await fetch((env.SUPABASE_URL || SB_URL) + '/auth/v1/user', { headers: { apikey: env.SUPABASE_KEY || SB_KEY, Authorization: 'Bearer ' + token } });
+  const u = r.ok ? await r.json() : null;
+  return json({ ok: true, unlimited: !!(u && String(u.email || '').toLowerCase() === emailOf(token)) });
+}
 export function onRequest() { return fail(405, 'method', 'Use POST.'); }

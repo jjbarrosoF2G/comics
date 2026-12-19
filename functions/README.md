@@ -67,6 +67,7 @@
 | `AI_GLOBAL_DAILY` | Text | optional | AI calls a day for everyone together (default 2000) |
 | `AI_CREDITS` | Text | optional | AI credits per plan per month (free = trial total), JSON, default `{"free":20,"basic":0,"plus":20,"pro":150,"founder":75}` (`_lib/credits.js`; also from the admin panel) |
 | `AI_CREDIT_COST` | Text | optional | credits per use, JSON, default `{"translate":1,"voice":4,"card":5}`. Needs `supabase/credits.sql`; before it, translate/voice/card use the monthly `AI_LIMITS_*` above |
+| `AI_UNLIMITED` | Text | optional | emails with unlimited AI (no credits, no plan/daily/monthly limits; the global daily cap still applies), comma separated. Set it in Cloudflare or the admin panel, never in the repo |
 | `PADDLE_PRICE_CREDITS_200`, `PADDLE_PRICE_CREDITS_450` | Text | optional | one-time price ids of the AI credit packs (200 credits US$4.99, 450 credits US$9.99). The webhook writes them to `pulp_credit_packs`, never as a plan |
 | `PADDLE_CLIENT_TOKEN` | Text | payments | client-side token (Paddle > Developer tools > Authentication) |
 | `PADDLE_PRICE_FOUNDER` | Text | payments | price id of the founder pass (`pri_...`), US$19.99 a year, sold only until `FOUNDER_UNTIL` |
