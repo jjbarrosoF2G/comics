@@ -35,7 +35,7 @@ const SB_KEY = 'sb_publishable_olo4fOR9i7YuN5uoWXj7ww_EsJbLZ9t'; // public key, 
 const PLANS = ['basic', 'plus', 'pro', 'founder'];
 const OWN = ['courtesy', 'manual'];
 // US$ per use, from the "costos y margen por plan" doc; override with AI_COSTS
-export const AI_COSTS = { identify: 0.0005, explain: 0.001, translate: 0.015, card: 0.075 };
+export const AI_COSTS = { identify: 0.0005, explain: 0.001, translate: 0.015, card: 0.075, voice: 0.04 };
 
 const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
 const fail = (status, code, error) => json({ ok: false, code, error }, status);

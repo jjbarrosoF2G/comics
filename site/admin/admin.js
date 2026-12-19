@@ -180,6 +180,16 @@
       (aiByPlan[a.plan] = aiByPlan[a.plan] || {})[a.day] = ((aiByPlan[a.plan] || {})[a.day] || 0) + c;
       if (String(a.day).slice(0, 7) === mStart) { aiMonth.cost += c; aiMonth.n += +a.n || 0; }
     });
+    // pages listened with the Pulp voices (ElevenLabs): one 'voice' use = one page (a long book page can be 2)
+    const vzByPlan = {}, vzMonth = { n: 0, cost: 0 }, today = new Date().toISOString().slice(0, 10);
+    let vzToday = 0;
+    const vzReal = (D.ai_cost || []).find(r => r.task === 'voice'), vzEach = vzReal && +vzReal.each ? +vzReal.each : (costs.voice || 0);
+    (D.ai_daily || []).filter(a => a.kind === 'voice').forEach(a => {
+      const n = +a.n || 0;
+      (vzByPlan[a.plan] = vzByPlan[a.plan] || {})[a.day] = ((vzByPlan[a.plan] || {})[a.day] || 0) + n;
+      if (String(a.day).slice(0, 7) === mStart) { vzMonth.n += n; vzMonth.cost += n * vzEach; }
+      if (String(a.day).slice(0, 10) === today) vzToday += n;
+    });
     const plans = D.plans || [];
     const paid = plans.reduce((s, p) => s + (+p.paid || 0), 0), given = plans.reduce((s, p) => s + (+p.given || 0), 0);
     const kp = clear($('#kpis'));
@@ -191,6 +201,7 @@
     const revK = el('b', '', '…'), revS = el('em', '', 'Paddle');
     add(kp, add(el('div', 'kpi'), revK, el('span', '', 'Ventas en 30 días'), revS));
     kpi(money(aiMonth.cost), 'IA este mes (estimado)', num(aiMonth.n) + ' usos', aiMonth.cost > 50);
+    kpi(num(vzMonth.n), 'Páginas escuchadas este mes', num(vzToday) + ' hoy · ~' + money(vzMonth.cost) + ' (voces Pulp)');
     const C = D.cloud || {};
     kpi(bytes(C.bytes), 'Nube usada', num(C.files) + ' archivos · ' + num(C.people) + ' personas');
     const F = D.feedback || {};
@@ -202,6 +213,9 @@
     const lg = clear($('#ai-legend'));
     planKeys.forEach(p => { const s = el('span'); const i = el('i'); i.style.background = PLAN_COL[p] || '#888'; add(lg, add(s, i, PLAN_ES[p] || p)); });
     add(lg, el('span', '', 'Costo por uso: ' + Object.keys(costs).map(k => k + ' $' + costs[k]).join(', ')));
+    const vzKeys = Object.keys(vzByPlan).sort();
+    bars($('#ch-vz'), days, vzKeys.map(p => ({ key: p, label: PLAN_ES[p] || p, color: PLAN_COL[p] || '#888', values: vzByPlan[p] })), num);
+    $('#vz-note').textContent = 'Cuenta las páginas que ElevenLabs leyó con las voces Pulp (narrador, hombre, mujer). Las páginas que ya estaban guardadas en el equipo y la voz del dispositivo no cuestan y no se cuentan aquí. Los créditos que quedan se ven en ElevenLabs > Subscription.';
     const acc = {}; (D.new_accounts_daily || []).forEach(x => acc[x.day] = x.n);
     bars($('#ch-acc'), days, [{ key: 'n', label: 'Nuevas', color: '#3ef3ff', values: acc }], num);
     const dev = {}, devNew = {}; (D.devices_daily || []).forEach(x => { dev[x.day] = (+x.active_people || 0) - (+x.new_people || 0); devNew[x.day] = x.new_people; });
@@ -233,7 +247,7 @@
     cb.appendChild(table([{ l: 'Correo', k: 'email' }, { l: 'Plan', f: r => pill(r.plan) }, { l: 'Archivos', k: 'files', n: 1 }, { l: 'Usa', f: r => bytes(r.bytes), n: 1 }], D.cloud_top, r => openUser(r.email)));
 
     // real AI spend measured by the AI server
-    const TASK_ES = { translate: 'Traducir (motor actual)', translate2: 'Traducir (dos pasos)', identify: 'Identificar', explain: 'Explicar', quote: 'Citas del Pad', panels: 'Viñetas con IA', card: 'Fichas' };
+    const TASK_ES = { translate: 'Traducir (motor actual)', translate2: 'Traducir (dos pasos)', voice: 'Leer en voz alta (voces Pulp)', 'voice-script': 'Guion para la voz del dispositivo', identify: 'Identificar', explain: 'Explicar', quote: 'Citas del Pad', panels: 'Viñetas con IA', card: 'Fichas' };
     const ac = clear($('#aicost')), rows = D.ai_cost || [];
     ac.appendChild(table([{ l: 'Qué', f: r => TASK_ES[r.task] || r.task }, { l: 'Usos', f: r => num(r.n), n: 1 }, { l: 'Total', f: r => money(r.usd), n: 1 },
       { l: 'Por uso', f: r => 'US$' + (+r.each || 0).toFixed(4), n: 1 }], rows));
