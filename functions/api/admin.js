@@ -29,6 +29,7 @@
 
 import { SETTING_KEYS, readSettings, forgetSettings } from '../_lib/settings.js';
 import { MONTH_LIMITS, PLUS_MONTH_LIMITS, PRO_MONTH_LIMITS, FREE_LIMITS } from '../_lib/limits.js';
+import { PLAN_CREDITS, CREDIT_COST } from '../_lib/credits.js';
 
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const SB_KEY = 'sb_publishable_olo4fOR9i7YuN5uoWXj7ww_EsJbLZ9t'; // public key, same one the app uses
@@ -144,7 +145,7 @@ async function revenue(env, days) {
   const since = new Date(Date.now() - days * 864e5).toISOString();
   const prices = {};
   try { Object.assign(prices, JSON.parse(env.PADDLE_PLANS || '{}')); } catch (e) {}
-  for (const [k, p] of [['PADDLE_PRICE_FOUNDER', 'founder'], ['PADDLE_PRICE_BASIC_MONTH', 'basic'], ['PADDLE_PRICE_BASIC_YEAR', 'basic'], ['PADDLE_PRICE_PLUS_MONTH', 'plus'], ['PADDLE_PRICE_PLUS_YEAR', 'plus'], ['PADDLE_PRICE_PRO_MONTH', 'pro'], ['PADDLE_PRICE_PRO_YEAR', 'pro']]) if (env[k]) prices[env[k]] = p;
+  for (const [k, p] of [['PADDLE_PRICE_FOUNDER', 'founder'], ['PADDLE_PRICE_BASIC_MONTH', 'basic'], ['PADDLE_PRICE_BASIC_YEAR', 'basic'], ['PADDLE_PRICE_PLUS_MONTH', 'plus'], ['PADDLE_PRICE_PLUS_YEAR', 'plus'], ['PADDLE_PRICE_PRO_MONTH', 'pro'], ['PADDLE_PRICE_PRO_YEAR', 'pro'], ['PADDLE_PRICE_CREDITS_200', 'credits'], ['PADDLE_PRICE_CREDITS_450', 'credits']]) if (env[k]) prices[env[k]] = p;
   let url = base + '/transactions?status=completed&per_page=200&order_by=billed_at[DESC]&billed_at[GTE]=' + encodeURIComponent(since);
   const out = { days, n: 0, by: {}, daily: {}, recent: [] };
   for (let page = 0; url && page < 10; page++) {
@@ -187,10 +188,17 @@ function cleanSetting(key, v) {
     for (const k of KINDS) if (o && o[k] != null && o[k] !== '') { const n = intIn(o[k], 0, 100000); if (n == null) bad('Límite inválido en ' + k + '.'); out[k] = n; }
     return JSON.stringify(out);
   }
+  if (key === 'AI_CREDITS' || key === 'AI_CREDIT_COST') {
+    let o; try { o = typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { bad('Créditos inválidos.'); }
+    const out = {}, names = Object.keys(key === 'AI_CREDITS' ? PLAN_CREDITS : CREDIT_COST);
+    for (const k of names) if (o && o[k] != null && o[k] !== '') { const n = intIn(o[k], 0, 100000); if (n == null) bad('Número inválido en ' + k + '.'); out[k] = n; }
+    return JSON.stringify(out);
+  }
   bad('Ese interruptor no existe.');
 }
 const DEFAULTS = { FREE_THEMES: '', PAY_OPEN: '1', TRIAL_DAYS: '7', TRIAL_COMICS: '10', CLOUD_GB_PLUS: '20', CLOUD_GB_PRO: '100', CLOUD_GB_FOUNDER: '20',
-  AI_LIMITS_FREE: JSON.stringify(FREE_LIMITS), AI_LIMITS_MONTH: JSON.stringify(MONTH_LIMITS), AI_LIMITS_PLUS_MONTH: JSON.stringify(PLUS_MONTH_LIMITS), AI_LIMITS_PRO_MONTH: JSON.stringify(PRO_MONTH_LIMITS) };
+  AI_LIMITS_FREE: JSON.stringify(FREE_LIMITS), AI_LIMITS_MONTH: JSON.stringify(MONTH_LIMITS), AI_LIMITS_PLUS_MONTH: JSON.stringify(PLUS_MONTH_LIMITS), AI_LIMITS_PRO_MONTH: JSON.stringify(PRO_MONTH_LIMITS),
+  AI_CREDITS: JSON.stringify(PLAN_CREDITS), AI_CREDIT_COST: JSON.stringify(CREDIT_COST) };
 async function settingsList(env) {
   const db = await readSettings(env, true);
   const rows = await sb(env, '/rest/v1/pulp_settings?select=key,updated_at,who');
@@ -198,11 +206,11 @@ async function settingsList(env) {
   return SETTING_KEYS.map(k => {
     const cf = k === 'CLOUD_GB_PRO' ? (env.CLOUD_GB_PRO || env.CLOUD_GB) : env[k];
     let def = DEFAULTS[k];
-    if (/^AI_LIMITS_/.test(k) && cf) { try { def = JSON.stringify(Object.assign(JSON.parse(DEFAULTS[k]), JSON.parse(cf))); } catch (e) {} }
+    if (/^AI_(LIMITS_|CREDIT)/.test(k) && cf) { try { def = JSON.stringify(Object.assign(JSON.parse(DEFAULTS[k]), JSON.parse(cf))); } catch (e) {} }
     else if (cf != null && cf !== '') def = String(cf);
     const panel = db[k];
     let use = panel != null ? panel : def;
-    if (/^AI_LIMITS_/.test(k) && panel != null) { try { use = JSON.stringify(Object.assign(JSON.parse(def), JSON.parse(panel))); } catch (e) {} }
+    if (/^AI_(LIMITS_|CREDIT)/.test(k) && panel != null) { try { use = JSON.stringify(Object.assign(JSON.parse(def), JSON.parse(panel))); } catch (e) {} }
     return { key: k, cloudflare: def, panel: panel == null ? null : panel, use, at: meta[k] && meta[k].updated_at, who: meta[k] && meta[k].who };
   });
 }

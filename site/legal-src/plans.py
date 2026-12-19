@@ -17,10 +17,13 @@ def per_month(year):
 Y, N = 'y', 'n'  # check / dash; any other value is a short note shown in the cell
 # Feature ladder (Joaquin 2026-12-17): Basic = reader; Plus = reader + cloud + basic AI; Pro = cloud + full AI.
 # Keep in step with functions/_lib/limits.js (AI allowance and cloud GB per plan).
-PRO_AI = ('200 páginas y 10 fichas al mes', '200 pages and 10 cards a month')
 TASTE = ('Una probadita', 'A taste')
-PRO_VOICE = ('40 páginas al mes', '40 pages a month')
-TRIAL_VOICE = ('1 página', '1 page')
+# AI credits (Joaquin 2026-12-19): keep in step with functions/_lib/credits.js (PLAN_CREDITS, CREDIT_COST, PACKS).
+CREDITS = {'free': 20, 'plus': 20, 'pro': 150, 'founder': 75}
+COST = {'translate': 1, 'voice': 4, 'card': 5}
+PACKS = [(200, '4.99'), (450, '9.99')]
+def _cr(n, trial=False):
+    return (f'{n} en total', f'{n} in total') if trial else (f'{n} al mes', f'{n} a month')
 
 # columns: trial, basic, plus, pro. The founder pass is a separate offer under the table (founder_promo),
 # so its yearly price does not sit next to the monthly ones (Joaquin 2026-12-16).
@@ -32,10 +35,14 @@ ROWS = [
     (('Temas Heroes y Pulp', 'Heroes and Pulp themes'), [Y, N, Y, Y]),
     (('Biblioteca privada en la nube: tus propios archivos en cualquier equipo', 'Private cloud library: your own files on any device'), [N, N, ('20 GB', '20 GB'), ('100 GB', '100 GB')]),
     (('IA básica: identifica tus cómics y explica páginas y citas', 'Basic AI: identifies your comics and explains pages and quotes'), [TASTE, N, Y, Y]),
-    (('IA completa: traducción de globos y fichas de cada número', 'Full AI: balloon translation and issue cards'), [TASTE, N, N, PRO_AI]),
-    # Read aloud (PR 103): books with the device voice on any plan; Pulp voices (ElevenLabs) on Pro and founder. Keep in step with limits.js voice.
+    # Read aloud (PR 103): books with the device voice on any plan.
     (('Modo libros y libros leídos en voz alta con la voz de tu dispositivo', 'Books mode, and books read aloud with your device voice'), [Y, Y, Y, Y]),
-    (('Voces Pulp: narrador, hombre y mujer leen tus cómics y libros', 'Pulp voices: a narrator, a man and a woman read your comics and books'), [TRIAL_VOICE, N, N, PRO_VOICE]),
+    # AI credits: translation, Pulp voices and issue cards spend them; packs work on any plan.
+    ((f'Créditos de IA: traducir una página ({COST["translate"]}), escucharla con las voces Pulp: narrador, hombre y mujer ({COST["voice"]}) y la ficha de un número ({COST["card"]})',
+      f'AI credits: translate a page ({COST["translate"]}), hear it with the Pulp voices: narrator, man and woman ({COST["voice"]}) and an issue card ({COST["card"]})'),
+     [_cr(CREDITS['free'], True), N, _cr(CREDITS['plus']), _cr(CREDITS['pro'])]),
+    ((f'Paquetes de créditos: {PACKS[0][0]} por US${PACKS[0][1]} o {PACKS[1][0]} por US${PACKS[1][1]}, duran 12 meses',
+      f'Credit packs: {PACKS[0][0]} for US${PACKS[0][1]} or {PACKS[1][0]} for US${PACKS[1][1]}, they last 12 months'), [Y, Y, Y, Y]),
 ]
 
 def _b(es, en):
@@ -78,9 +85,8 @@ def table(app_url='https://app.pulpreader.com/'):
             + f'<thead>{head}</thead><tbody>{body}{foot}</tbody></table></div>' + founder_promo(app_url) + CLOSE_JS + FX_JS)
 
 def founder_promo(app_url):
-    items = [('La IA completa: traducción de globos y fichas (200 páginas y 10 fichas al mes)', 'The full AI: balloon translation and issue cards (200 pages and 10 cards a month)'),
-             ('Todos los temas y 20 GB de nube privada', 'Every theme and 20 GB of private cloud'),
-             ('Las voces Pulp para escuchar tus cómics y libros (20 páginas al mes)', 'The Pulp voices to listen to your comics and books (20 pages a month)'),
+    items = [(f'{CREDITS["founder"]} créditos de IA al mes: traducción de globos, voces Pulp y fichas', f'{CREDITS["founder"]} AI credits a month: balloon translation, Pulp voices and issue cards'),
+             ('La IA básica, todos los temas y 20 GB de nube privada', 'The basic AI, every theme and 20 GB of private cloud'),
              ('Tu precio congelado mientras sigas suscrito', 'Your price locked while you stay subscribed'),
              ('Las novedades antes que nadie', 'New features before anyone else'),
              ('Si cancelas tras el primer año, el lector es tuyo para siempre', 'Cancel after year one and the reader is yours forever')]

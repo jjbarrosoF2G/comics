@@ -10,6 +10,8 @@
 //   free                           the trial: a few uses in total, only during the first TRIAL_DAYS days of the account
 //                                  override: AI_LIMITS_FREE (totals), AI_TRIAL_DAYS (default TRIAL_DAYS, then 7)
 // Paid plans also have a daily limit (AI_LIMITS) so one day cannot use the whole month.
+// Since the AI credits (Joaquin 2026-12-19, _lib/credits.js): translate, voice and card spend credits instead of these monthly
+// numbers once supabase/credits.sql is run; the monthly numbers below stay as the fallback until then.
 // Each override is JSON with any of the kinds, e.g. {"translate":100}. Costs behind these numbers: see the
 // "Pulp Reader: costos y margen por plan" doc (a card is ~US$0.075, a translated page ~US$0.015, the rest < US$0.001).
 export const LIMITS = { identify: 100, translate: 40, explain: 30, card: 10, voice: 20 };            // per day, paid plans
@@ -38,9 +40,15 @@ export function monthLimitsFor(env, plan) {
 }
 
 /* q = the counter's answer for this use (already counted): { used (today), month, ever, plan, joined }.
-   Returns null when the use is allowed, else { status, code, error, limit }. */
-export function checkLimit(env, q, kind) {
+   Returns null when the use is allowed, else { status, code, error, limit }.
+   credits = true when AI credits are on (supabase/credits.sql, _lib/credits.js) and this kind spends them: then the credits
+   decide (plan, trial and monthly limits do not apply to it) and only the daily limit stays, against abuse. */
+export function checkLimit(env, q, kind, credits) {
   const plan = q.plan || 'free';
+  if (credits) {
+    const day = over(LIMITS, env.AI_LIMITS)[kind] || 0;
+    return q.used > day ? { status: 429, code: 'limit', limit: day, error: 'You reached today\'s limit for this feature. It resets at midnight UTC.' } : null;
+  }
   if (plan === 'basic') return { status: 403, code: 'plan', limit: 0, error: 'Your plan does not include the AI features. Plus and Pro have them.' };
   if (plan === 'free') {
     const L = limitsFor(env, 'free')[kind] || 0;

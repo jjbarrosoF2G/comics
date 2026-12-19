@@ -65,6 +65,9 @@
 | `AI_LIMITS_FREE` | Text | optional | free accounts (trial), totals, JSON, default `{"identify":30,"translate":10,"explain":10,"card":2}` |
 | `AI_TRIAL_DAYS` | Text | optional | days after sign-up a free account may use the AI (default `TRIAL_DAYS`, else 7) |
 | `AI_GLOBAL_DAILY` | Text | optional | AI calls a day for everyone together (default 2000) |
+| `AI_CREDITS` | Text | optional | AI credits per plan per month (free = trial total), JSON, default `{"free":20,"basic":0,"plus":20,"pro":150,"founder":75}` (`_lib/credits.js`; also from the admin panel) |
+| `AI_CREDIT_COST` | Text | optional | credits per use, JSON, default `{"translate":1,"voice":4,"card":5}`. Needs `supabase/credits.sql`; before it, translate/voice/card use the monthly `AI_LIMITS_*` above |
+| `PADDLE_PRICE_CREDITS_200`, `PADDLE_PRICE_CREDITS_450` | Text | optional | one-time price ids of the AI credit packs (200 credits US$4.99, 450 credits US$9.99). The webhook writes them to `pulp_credit_packs`, never as a plan |
 | `PADDLE_CLIENT_TOKEN` | Text | payments | client-side token (Paddle > Developer tools > Authentication) |
 | `PADDLE_PRICE_FOUNDER` | Text | payments | price id of the founder pass (`pri_...`), US$19.99 a year, sold only until `FOUNDER_UNTIL` |
 | `FOUNDER_UNTIL` | Text | optional | when the founder pass stops selling, ISO time (default `2027-02-01T06:00:00Z`, end of January 31 in Mexico City). Keep it equal to `FOUNDER_UNTIL` in `site/legal-src/plans.py` |
