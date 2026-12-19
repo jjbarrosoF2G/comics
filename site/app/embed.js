@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var Q = new URLSearchParams(location.search);
-  var VER = '2026-12-16b';   // shown in the console, to check which reader a page runs
+  var VER = '2026-12-19';   // shown in the console, to check which reader a page runs
   try { console.info('[pulp embed] ' + VER + (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? ' · reduced motion: no page curl' : '')); } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
   var inFrame = window.parent !== window;
@@ -13,7 +13,7 @@
   // ---------- language ----------
   var T = {
     en: { prev: 'Previous', next: 'Next', end: 'End', page: 'Page', dl: 'Download images', fs: 'Full screen', fsx: 'Exit full screen',
-      view: 'View', save: 'Download', again: 'Read again from the start', made: 'Read with', close: 'Close', pageFail: 'This page didn\'t load.',
+      view: 'View', save: 'Download', again: 'Read again from the start', made: 'Read with', newTab: 'opens in a new tab', close: 'Close', pageFail: 'This page didn\'t load.',
       cover: 'Cover', loading: 'Loading…', modes: 'Reading mode',
       m_auto: 'Auto', m_page: '1 page', m_spread: '2 pages', m_panel: 'Panels', m_scroll: 'Infinite scroll',
       notAllowed: ['This comic can\'t be shown here', 'Pulp Reader only opens previews from approved sites.'],
@@ -22,7 +22,7 @@
       badFmt: ['Unsupported file', 'Use a JSON manifest, a CBZ or a PDF.'],
       empty: ['No pages', 'The manifest has no pages to show.'] },
     es: { prev: 'Anterior', next: 'Siguiente', end: 'Fin', page: 'Página', dl: 'Descargar imágenes', fs: 'Pantalla completa', fsx: 'Salir de pantalla completa',
-      view: 'Ver', save: 'Descargar', again: 'Leer otra vez desde el inicio', made: 'Leído con', close: 'Cerrar', pageFail: 'Esta página no cargó.',
+      view: 'Ver', save: 'Descargar', again: 'Leer otra vez desde el inicio', made: 'Leído con', newTab: 'se abre en una pestaña nueva', close: 'Cerrar', pageFail: 'Esta página no cargó.',
       cover: 'Portada', loading: 'Cargando…', modes: 'Modo de lectura',
       m_auto: 'Auto', m_page: '1 página', m_spread: '2 páginas', m_panel: 'Viñetas', m_scroll: 'Infinite scroll',
       notAllowed: ['Este cómic no se puede mostrar aquí', 'Pulp Reader solo abre previews de sitios aprobados.'],
@@ -136,6 +136,7 @@
       var lg = str(e.logo, 600) && abs(e.logo, url);
       if (lg && allowed(lg)) endInfo.logo = lg;   // a logo from any other host is left out
       if (e.style === 'lair') endInfo.style = 'lair';
+      endInfo.brand = e.brand === 'small' ? 'small' : 'large';   // how big the Pulp Reader credit is
       (Array.isArray(e.links) ? e.links : []).slice(0, 5).forEach(function (l) {
         var h = l && abs(l.href);
         if (h && /^https?:/.test(h) && str(l.text)) endInfo.links.push({ text: str(l.text, 80), href: h });
@@ -266,8 +267,15 @@
     var again = add('button', 'again', L.again);
     again.addEventListener('click', function () { goPage(0); });
     add('div', 'cr', credit);
-    var made = document.createElement('a'); made.className = 'made'; made.href = 'https://pulpreader.com/'; made.target = '_blank'; made.rel = 'noopener';
-    made.append(L.made + ' '); var b = document.createElement('b'); b.textContent = 'Pulp Reader'; made.appendChild(b);
+    // the Pulp Reader credit, a small ad: app logo + text, all one link to pulpreader.com
+    var made = document.createElement('a'); made.className = 'made ' + endInfo.brand; made.href = 'https://pulpreader.com/?utm_source=embed&utm_medium=end_page'; made.target = '_blank'; made.rel = 'noopener';
+    made.setAttribute('aria-label', L.made + ' Pulp Reader (' + L.newTab + ')');
+    made.innerHTML = '<svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b0a18"/><rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="rgba(62,243,255,.35)" stroke-width="2"/>' +
+      '<g transform="translate(3.5 3.5) scale(.72)"><path d="M50 18C71 18 86 30 86 45C86 60 71 71 52 71L32 85L37 69C22 65 14 56 14 45C14 30 29 18 50 18Z" fill="none" stroke="#ff3fb4" stroke-width="6" stroke-linejoin="round" transform="translate(-10 -12)"/>' +
+      '<text x="39.5" y="44" text-anchor="middle" fill="#3ef3ff" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="900" font-size="46">p</text></g></svg>';
+    var tx = document.createElement('span'); tx.className = 'mt';
+    tx.append(L.made + ' '); var b = document.createElement('b'); b.textContent = 'Pulp Reader'; tx.appendChild(b);
+    made.appendChild(tx);
     w.appendChild(made);
     return bg;
   }

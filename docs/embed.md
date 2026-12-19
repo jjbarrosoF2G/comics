@@ -45,6 +45,7 @@ or `&flip=0`.
     "note": "On sale Dec 17.",
     "logo": "https://img.lexluthorslair.com/brand/lll-logo.png",
     "style": "lair",
+    "brand": "large",
     "links": [
       { "text": "Read it on DC Universe Infinite", "href": "https://www.dcuniverseinfinite.com/" },
       { "text": "Find your local comic shop", "href": "https://www.comicshoplocator.com/" }
@@ -63,6 +64,10 @@ or `&flip=0`.
   pattern (two `radial-gradient(#4D1560 30%, transparent 33%)`, 14 px, at 0 0 and 7px 7px), green #3CBE38 kicker,
   white title in Bowlby One (self-hosted, `site/app/bowlby-one-latin.woff2`, SIL OFL), green main button and white
   second button with a #12021A border and hard shadow. Without `style`, the Pulp design.
+- `end.brand` (optional): size of the "Read with Pulp Reader" credit at the bottom of the end page. `"large"`
+  (default): Pulp logo 30 px tall on phones and 38 px from 600 px wide, text 13/14 px; on screens under 340 px the
+  logo sits above the text. `"small"`: logo 20/24 px, text 11/12 px. Logo and text are one link to pulpreader.com
+  (new tab, `utm_source=embed&utm_medium=end_page`). With `style: "lair"` it uses a dark tile and white text.
 - Text is shown as plain text (no HTML). Up to 300 pages.
 
 ## Code for the host page
