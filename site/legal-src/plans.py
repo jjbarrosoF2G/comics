@@ -19,6 +19,7 @@ Y, N = 'y', 'n'  # check / dash; any other value is a short note shown in the ce
 # Keep in step with functions/_lib/limits.js (AI allowance and cloud GB per plan).
 PRO_AI = ('200 páginas y 10 fichas al mes', '200 pages and 10 cards a month')
 TASTE = ('Una probadita', 'A taste')
+PRO_VOICE = ('100 páginas al mes', '100 pages a month')
 
 # columns: trial, basic, plus, pro. The founder pass is a separate offer under the table (founder_promo),
 # so its yearly price does not sit next to the monthly ones (Joaquin 2026-12-16).
@@ -31,6 +32,9 @@ ROWS = [
     (('Biblioteca privada en la nube: tus propios archivos en cualquier equipo', 'Private cloud library: your own files on any device'), [N, N, ('20 GB', '20 GB'), ('100 GB', '100 GB')]),
     (('IA básica: identifica tus cómics y explica páginas y citas', 'Basic AI: identifies your comics and explains pages and quotes'), [TASTE, N, Y, Y]),
     (('IA completa: traducción de globos y fichas de cada número', 'Full AI: balloon translation and issue cards'), [TASTE, N, N, PRO_AI]),
+    # Read aloud (PR 103): books with the device voice on any plan; Pulp voices (ElevenLabs) on Pro and founder. Keep in step with limits.js voice.
+    (('Modo libros y libros leídos en voz alta con la voz de tu dispositivo', 'Books mode, and books read aloud with your device voice'), [Y, Y, Y, Y]),
+    (('Voces Pulp: narrador, hombre y mujer leen tus cómics y libros', 'Pulp voices: a narrator, a man and a woman read your comics and books'), [TASTE, N, N, PRO_VOICE]),
 ]
 
 def _b(es, en):
@@ -74,6 +78,7 @@ def table(app_url='https://app.pulpreader.com/'):
 def founder_promo(app_url):
     items = [('La IA completa: traducción de globos y fichas (200 páginas y 10 fichas al mes)', 'The full AI: balloon translation and issue cards (200 pages and 10 cards a month)'),
              ('Todos los temas y 20 GB de nube privada', 'Every theme and 20 GB of private cloud'),
+             ('Las voces Pulp para escuchar tus cómics y libros (100 páginas al mes)', 'The Pulp voices to listen to your comics and books (100 pages a month)'),
              ('Tu precio congelado mientras sigas suscrito', 'Your price locked while you stay subscribed'),
              ('Las novedades antes que nadie', 'New features before anyone else'),
              ('Si cancelas tras el primer año, el lector es tuyo para siempre', 'Cancel after year one and the reader is yours forever')]
