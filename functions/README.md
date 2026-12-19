@@ -7,6 +7,12 @@
   and `card` (Claude Sonnet 5.5, the card with web search). Needs a signed-in Pulp Reader account (Supabase access token
   as `Authorization: Bearer`). Uses are counted in Supabase (`supabase/ai-limits.sql`) and checked against
   `_lib/limits.js`, plus a cap of 2,000 calls a day for everyone together (`AI_GLOBAL_DAILY`).
+- `api/voice.js`: read aloud ("Leer en voz alta"), `POST /api/voice`. Comics: Claude Haiku reads the page (or takes the
+  balloon translation on screen) and says who speaks each balloon (narrator, male, female); ElevenLabs speaks each line with
+  that voice (`eleven_v4_turbo`, change with `TTS_MODEL`; voices in the file, change with `TTS_VOICES`). Books: the app sends
+  the page's paragraphs and the narrator reads them. One `voice` use per page (Pro and Founders 100 a month, 60 a day;
+  3 pages in the free trial; Plus and Basic none). `audio: false` answers only the script for the device's own voices and
+  counts as one `explain` use. Needs the secret `ELEVENLABS_API_KEY` and `supabase/voice.sql` (adds the `voice` kind).
 - `api/pay.js`: `GET /api/pay`, public settings the app needs to open the Paddle checkout (token, price id, price label,
   daily AI limits per plan). Change the price in Paddle and in the variables below; the app needs no new build.
 - `api/paddle.js`: `POST /api/paddle`, Paddle webhook. Checks the `Paddle-Signature`, then writes each completed payment
