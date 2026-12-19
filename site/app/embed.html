@@ -116,8 +116,11 @@ html.m-scroll .edge{display:none}
 .lair .end a.btn:first-child{background:#3CBE38;border-color:#12021A;color:#12021A;box-shadow:4px 4px 0 #12021A}
 .lair .end a.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #12021A}
 .lair .end .links{gap:12px}
-.lair .end .again,.lair .end .cr,.lair .end .made{color:#d8c2e3}
+.lair .end .again,.lair .end .cr{color:#d8c2e3}
+.lair .end .made{color:#fff;background:rgba(18,2,26,.55);border-color:rgba(255,255,255,.28)}
+.lair .end .made:hover{background:rgba(18,2,26,.8);border-color:#3CBE38}
 .lair .end .made b{color:#3CBE38}
+.lair .end .made .mk{filter:drop-shadow(3px 3px 0 #12021A)}
 .end .k{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--pink);font-weight:800}
 .end h2{margin:8px 0 6px;font-size:clamp(20px,6vw,30px);line-height:1.1;font-weight:900}
 .end p{margin:0 0 14px;color:var(--dim);font-size:14px}
@@ -127,8 +130,16 @@ html.m-scroll .edge{display:none}
 .end a.btn:hover{filter:brightness(1.12)}
 .end .again{margin-top:6px;font-size:13px;color:var(--dim);text-decoration:underline}
 .end .cr{font-size:10px;color:var(--dim);margin-top:14px}
-.end .made{display:inline-block;margin-top:8px;font-size:11px;color:var(--dim);text-decoration:none}
-.end .made b{color:var(--cyan)}
+/* the Pulp Reader credit: a small ad. "brand": "large" (default) or "small" */
+.end .made{display:inline-flex;align-items:center;gap:9px;margin-top:14px;padding:7px 12px 7px 8px;border-radius:12px;color:var(--text);text-decoration:none;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font-size:13px;line-height:1.2;transition:background .15s,border-color .15s}
+.end .made:hover{background:rgba(255,255,255,.1);border-color:rgba(62,243,255,.5)}
+.end .made .mk{height:30px;width:30px;flex:none;filter:drop-shadow(0 0 6px rgba(255,63,180,.35))}
+.end .made b{color:var(--cyan);font-weight:800}
+.end .made.small{gap:6px;padding:4px 8px 4px 5px;font-size:11px;margin-top:10px}
+.end .made.small .mk{height:20px;width:20px}
+@media (min-width:600px){.end .made{font-size:14px}.end .made .mk{height:38px;width:38px}.end .made.small{font-size:12px}.end .made.small .mk{height:24px;width:24px}}
+@media (max-width:340px){.end .made:not(.small){flex-direction:column;gap:5px;padding:8px 12px}}
 /* notice / error */
 #note{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:4;background:var(--night)}
 #note.on{display:flex}
