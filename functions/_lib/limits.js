@@ -1,5 +1,6 @@
 // AI limits per plan, shared by the AI server (api/ai.js) and the payment config (api/pay.js).
-// Kinds: identify (Haiku), translate (Sonnet, one page), explain (Haiku: explain a page, Pad quotes), card (issue card: Sonnet + web search).
+// Kinds: identify (Haiku), translate (Sonnet, one page), explain (Haiku: explain a page, Pad quotes), card (issue card: Sonnet + web search),
+//        voice (one page read aloud with the Pulp voices: ElevenLabs, ~US$0.02 a comic page; api/voice.js, supabase/voice.sql).
 // Feature ladder (Joaquin 2026-12-17): Basic = reader; Plus = reader + cloud + basic AI; Pro = cloud + full AI.
 //   plus                           basic AI only: identify + explain (Haiku, under US$0.001 a use)  override: AI_LIMITS_PLUS_MONTH
 //   pro                            full AI: also balloon translation and issue cards, with a monthly allowance  override: AI_LIMITS_PRO_MONTH
@@ -10,12 +11,12 @@
 // Paid plans also have a daily limit (AI_LIMITS) so one day cannot use the whole month.
 // Each override is JSON with any of the kinds, e.g. {"translate":100}. Costs behind these numbers: see the
 // "Pulp Reader: costos y margen por plan" doc (a card is ~US$0.075, a translated page ~US$0.015, the rest < US$0.001).
-export const LIMITS = { identify: 100, translate: 40, explain: 30, card: 10 };            // per day, paid plans
-export const MONTH_LIMITS = { identify: 1000, translate: 200, explain: 300, card: 10 };     // per calendar month (UTC), founder
-export const PLUS_MONTH_LIMITS = { identify: 1000, translate: 0, explain: 300, card: 0 };   // per calendar month (UTC), plus
-export const PRO_MONTH_LIMITS = { identify: 1000, translate: 200, explain: 300, card: 10 }; // per calendar month (UTC), pro
-export const FREE_LIMITS = { identify: 30, translate: 10, explain: 10, card: 2 };          // in total, during the trial
-const NONE = { identify: 0, translate: 0, explain: 0, card: 0 };
+export const LIMITS = { identify: 100, translate: 40, explain: 30, card: 10, voice: 60 };            // per day, paid plans
+export const MONTH_LIMITS = { identify: 1000, translate: 200, explain: 300, card: 10, voice: 100 };     // per calendar month (UTC), founder
+export const PLUS_MONTH_LIMITS = { identify: 1000, translate: 0, explain: 300, card: 0, voice: 0 };   // per calendar month (UTC), plus
+export const PRO_MONTH_LIMITS = { identify: 1000, translate: 200, explain: 300, card: 10, voice: 100 }; // per calendar month (UTC), pro
+export const FREE_LIMITS = { identify: 30, translate: 10, explain: 10, card: 2, voice: 3 };          // in total, during the trial
+const NONE = { identify: 0, translate: 0, explain: 0, card: 0, voice: 0 };
 
 function over(base, v) {
   try { if (v) return Object.assign({}, base, JSON.parse(v)); } catch (e) {}
@@ -51,7 +52,7 @@ export function checkLimit(env, q, kind) {
     return q.ever > L ? { status: 403, code: 'trial', limit: L, error: 'You used the AI included in your free trial. Plus and Pro have it every month.' } : null;
   }
   const month = monthLimitsFor(env, plan)[kind] || 0;
-  if (!month) return { status: 403, code: 'plan', limit: 0, error: kind === 'translate' || kind === 'card' ? 'Balloon translation and issue cards come with Pro.' : 'Your plan does not include this AI feature.' };
+  if (!month) return { status: 403, code: 'plan', limit: 0, error: kind === 'voice' ? 'Read aloud with the Pulp voices comes with Pro.' : kind === 'translate' || kind === 'card' ? 'Balloon translation and issue cards come with Pro.' : 'Your plan does not include this AI feature.' };
   const day = limitsFor(env, plan)[kind] || 0;
   if (q.used > day) return { status: 429, code: 'limit', limit: day, error: 'You reached today\'s limit for this feature. It resets at midnight UTC.' };
   if (q.month != null && q.month > month) return { status: 429, code: 'month', limit: month, error: 'You reached this month\'s limit for this feature. It starts again on the 1st (UTC).' };
