@@ -19,6 +19,8 @@ Y, N = 'y', 'n'  # check / dash; any other value is a short note shown in the ce
 # Keep in step with functions/_lib/limits.js (AI allowance and cloud GB per plan).
 PRO_AI = ('200 páginas y 10 fichas al mes', '200 pages and 10 cards a month')
 TASTE = ('Una probadita', 'A taste')
+PRO_VOICE = ('40 páginas al mes', '40 pages a month')
+TRIAL_VOICE = ('1 página', '1 page')
 
 # columns: trial, basic, plus, pro. The founder pass is a separate offer under the table (founder_promo),
 # so its yearly price does not sit next to the monthly ones (Joaquin 2026-12-16).
@@ -31,6 +33,9 @@ ROWS = [
     (('Biblioteca privada en la nube: tus propios archivos en cualquier equipo', 'Private cloud library: your own files on any device'), [N, N, ('20 GB', '20 GB'), ('100 GB', '100 GB')]),
     (('IA básica: identifica tus cómics y explica páginas y citas', 'Basic AI: identifies your comics and explains pages and quotes'), [TASTE, N, Y, Y]),
     (('IA completa: traducción de globos y fichas de cada número', 'Full AI: balloon translation and issue cards'), [TASTE, N, N, PRO_AI]),
+    # Read aloud (PR 103): books with the device voice on any plan; Pulp voices (ElevenLabs) on Pro and founder. Keep in step with limits.js voice.
+    (('Modo libros y libros leídos en voz alta con la voz de tu dispositivo', 'Books mode, and books read aloud with your device voice'), [Y, Y, Y, Y]),
+    (('Voces Pulp: narrador, hombre y mujer leen tus cómics y libros', 'Pulp voices: a narrator, a man and a woman read your comics and books'), [TRIAL_VOICE, N, N, PRO_VOICE]),
 ]
 
 def _b(es, en):
@@ -47,7 +52,8 @@ def _paid(key, name):
     # the real monthly price big and first; the yearly option small underneath (Joaquin 2026-12-16)
     m, y = PRICES[key]
     return ('', name, f'<small>US$</small>{m}<small>{_b("/mes", "/mo")}</small>',
-            '<span class="lg">' + _b(f'o US${y} al año (US${per_month(y)}/mes)', f'or US${y} a year (US${per_month(y)}/mo)') + '</span>'
+            f'<span class="fx" data-usd="{m}" data-per="mo" hidden></span>'
+            + '<span class="lg">' + _b(f'o US${y} al año (US${per_month(y)}/mes)', f'or US${y} a year (US${per_month(y)}/mo)') + '</span>'
             + '<span class="sm">' + _b(f'o US${y} al año', f'or US${y} a year') + '</span>')
 
 def table(app_url='https://app.pulpreader.com/'):
@@ -68,12 +74,13 @@ def table(app_url='https://app.pulpreader.com/'):
             f'<td class="{cols[i][0]}">{_cell(v)}</td>' for i, v in enumerate(vals)) + '</tr>'
         for label, vals in ROWS)
     foot = '<tr class="cta"><td class="ft"></td>' + ''.join(f'<td class="{c}">{btn}</td>' for c, _, _, _, btn in cols) + '</tr>'
-    return ('<div class="cmp"><table>' + f'<caption class="vh">{_b("Comparación de planes de Pulp Reader", "Pulp Reader plan comparison")}</caption>'
-            + f'<thead>{head}</thead><tbody>{body}{foot}</tbody></table></div>' + founder_promo(app_url) + CLOSE_JS)
+    return (FX_BAR + '<div class="cmp"><table>' + f'<caption class="vh">{_b("Comparación de planes de Pulp Reader", "Pulp Reader plan comparison")}</caption>'
+            + f'<thead>{head}</thead><tbody>{body}{foot}</tbody></table></div>' + founder_promo(app_url) + CLOSE_JS + FX_JS)
 
 def founder_promo(app_url):
     items = [('La IA completa: traducción de globos y fichas (200 páginas y 10 fichas al mes)', 'The full AI: balloon translation and issue cards (200 pages and 10 cards a month)'),
              ('Todos los temas y 20 GB de nube privada', 'Every theme and 20 GB of private cloud'),
+             ('Las voces Pulp para escuchar tus cómics y libros (20 páginas al mes)', 'The Pulp voices to listen to your comics and books (20 pages a month)'),
              ('Tu precio congelado mientras sigas suscrito', 'Your price locked while you stay subscribed'),
              ('Las novedades antes que nadie', 'New features before anyone else'),
              ('Si cancelas tras el primer año, el lector es tuyo para siempre', 'Cancel after year one and the reader is yours forever')]
@@ -81,6 +88,7 @@ def founder_promo(app_url):
             + f'<span class="fpk">{_b(f"Oferta de lanzamiento · solo hasta el {PRESALE_END_ES}", f"Launch offer · only until {PRESALE_END_EN}")}</span>'
             + f'<span class="fpn">{_b("Pase de fundador", "Founder pass")}</span>'
             + f'<span class="fpp"><small>US$</small>{FOUNDER_YEAR}<small>{_b(" al año", " a year")}</small></span>'
+            + f'<span class="fx" data-usd="{FOUNDER_YEAR}" data-per="yr" hidden></span>'
             + f'<span class="fpd">{_b(f"Un solo pago al año, equivale a US${per_month(FOUNDER_YEAR)} al mes", f"One payment a year, equals US${per_month(FOUNDER_YEAR)} a month")}</span>'
             + '</div><div class="fpr"><ul>' + ''.join(f'<li>{_b(*t)}</li>' for t in items) + '</ul>'
             + f'<a class="cbtn" href="{app_url}#fundador" target="_blank" rel="noopener">{_b("Hazte fundador", "Become a founder")}</a></div></div>')
@@ -88,6 +96,23 @@ def founder_promo(app_url):
 # After FOUNDER_UNTIL every element with class "fo" (the founder offer, founder-only lines) hides itself and
 # elements with class "fc" (shown only once the founder pass closed) appear.
 CLOSE_JS = ('<script>if(Date.now()>Date.parse("' + FOUNDER_UNTIL + '"))document.documentElement.classList.add("fclosed")</script>')
+
+# Prices in the visitor's currency (Joaquin 2026-12-19). We always charge in US$ through Paddle; the converted amount is
+# only a guide, with the day's rate from functions/api/fx.js (ExchangeRate-API). The currency starts as the one of the
+# visitor's country (Cloudflare tells /api/fx), USD otherwise. Nothing is stored. Without /api/fx the bar stays hidden.
+FX_BAR = ('<div class="fxbar" id="fxBar" hidden><label for="fxSel">' + _b('Ver precios en', 'Show prices in') + '</label> <select id="fxSel"></select>'
+          + '<p class="fxn" id="fxNote" hidden></p></div>')
+FX_JS = r"""<script>(function(){var S=document.getElementById('fxSel'),B=document.getElementById('fxBar'),N=document.getElementById('fxNote');if(!S||!window.fetch||!window.Intl)return;
+var C={MX:'MXN',AR:'ARS',CO:'COP',CL:'CLP',PE:'PEN',BR:'BRL',UY:'UYU',GT:'GTQ',CR:'CRC',DO:'DOP',BO:'BOB',PY:'PYG',HN:'HNL',NI:'NIO',GB:'GBP',CA:'CAD',ES:'EUR',DE:'EUR',FR:'EUR',IT:'EUR',PT:'EUR',NL:'EUR',BE:'EUR',AT:'EUR',IE:'EUR',FI:'EUR',GR:'EUR',LU:'EUR',SK:'EUR',SI:'EUR',EE:'EUR',LV:'EUR',LT:'EUR',HR:'EUR',CY:'EUR',MT:'EUR'},R=null,D='';
+function lg(){return document.documentElement.lang==='en'?'en':'es'}
+function num(v){var big=v>=100;return new Intl.NumberFormat(lg()==='en'?'en-US':'es-MX',{maximumFractionDigits:big?0:2,minimumFractionDigits:big?0:2}).format(v)}
+function nm(c){try{var n=new Intl.DisplayNames([lg()],{type:'currency'}).of(c);return c+' · '+n.charAt(0).toUpperCase()+n.slice(1)}catch(e){return c}}
+function opts(){var v=S.value;S.innerHTML='';Object.keys(R).forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=nm(c);S.appendChild(o)});if(v)S.value=v}
+function day(){try{return new Intl.DateTimeFormat(lg()==='en'?'en-US':'es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(D+'T12:00:00Z'))}catch(e){return D}}
+function show(){var c=S.value,r=R[c],on=c!=='USD'&&r;document.querySelectorAll('.fx').forEach(function(e){if(!on){e.hidden=true;return}var y=e.getAttribute('data-per')==='yr',en=lg()==='en';e.textContent='≈ '+num(+e.getAttribute('data-usd')*r)+' '+c+(y?(en?' a year':' al año'):(en?'/mo':'/mes'));e.hidden=false});
+N.hidden=!on;if(on)N.textContent=lg()==='en'?'Approximate, at the exchange rate of '+day()+' (ExchangeRate-API). We always charge in US dollars; your bank or card converts it and may add a fee.':'Aproximado, con el tipo de cambio del '+day()+' (ExchangeRate-API). Siempre cobramos en dólares; tu banco o tarjeta hace la conversión y puede cobrar una comisión.'}
+fetch('/api/fx').then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.rates||!j.rates.USD)return;R=j.rates;D=j.date||'';opts();var c=C[j.country];S.value=c&&R[c]?c:'USD';B.hidden=false;show();S.addEventListener('change',show);
+new MutationObserver(function(){opts();show()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}).catch(function(){})})()</script>"""
 
 # Needs --card --line --mut --ink --pk --yl --cy from the page.
 CSS = '''
@@ -125,13 +150,19 @@ CSS = '''
 .fpromo .fpd{font-size:13px;color:var(--mut);font-weight:600}
 .fpromo ul{margin:0 0 16px;padding-left:18px;text-align:left;color:#d7dcf3;font-size:15px;line-height:1.45}.fpromo li{margin:4px 0}
 .fpromo .cbtn{display:inline-block;padding:12px 24px;border-radius:99px;background:var(--pk);color:#fff;font-weight:800;font-size:15px;line-height:1.15;text-decoration:none}
+.fxbar{max-width:1000px;margin:22px auto 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;font-size:14px;font-weight:700;color:#d7dcf3}
+.fxbar select{font:700 14px/1.2 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 12px;max-width:100%}
+.fxbar select:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.fxbar .fxn{flex-basis:100%;margin:0;text-align:center;font-size:12.5px;font-weight:600;color:var(--mut)}
+.cmp .fx{display:block;font-size:12.5px;font-weight:800;color:var(--cy);margin:-2px 0 3px;white-space:nowrap}.cmp .fx[hidden],.fpromo .fx[hidden]{display:none}
+.fpromo .fx{font-size:14px;font-weight:800;color:var(--cy)}
 @media (max-width:760px){
  .fpromo{grid-template-columns:1fr;gap:14px;margin-top:40px;padding:20px 18px;border-radius:16px}.fpromo .fpn{font-size:22px}.fpromo .fpp{font-size:26px}.fpromo ul{font-size:14px}.fpromo .cbtn{display:block;text-align:center;padding:12px;font-size:15px;border-radius:99px}
  .cmp{border-radius:16px;padding:2px 0 8px;margin-left:-6px;margin-right:-6px}
  .cmp th,.cmp td{padding:9px 3px;font-size:12.5px}
  .cmp .ft{width:25%;padding-left:8px;font-size:12.5px}
  .cmp .pd .lg{display:none}.cmp .pd .sm{display:inline}.cmp .pp small+small,.cmp .pp small:last-child{display:block;font-size:9px;margin:0}
- .cmp .pn{font-size:10px;letter-spacing:.03em}.cmp .pp{font-size:17px}.cmp thead .soon .pp{font-size:14px}.cmp .pd{font-size:10.5px}
+ .cmp .fx{font-size:10px;white-space:normal}.cmp .pn{font-size:10px;letter-spacing:.03em}.cmp .pp{font-size:17px}.cmp thead .soon .pp{font-size:14px}.cmp .pd{font-size:10.5px}
  .cmp .ck{width:21px;height:21px}.cmp .ck svg{width:14px;height:14px}
  .cmp .nt{font-size:11px}
  .cmp .cbtn{display:block;padding:8px 2px;font-size:11px;border-radius:10px;white-space:normal}
