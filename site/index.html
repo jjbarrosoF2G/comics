@@ -239,7 +239,12 @@ h2{font:400 clamp(30px,4.2vw,48px)/1.08 "Dela Gothic One","Hanken Grotesk",sans-
 @keyframes rd{from{background:#ffe94a55;box-shadow:0 0 0 4px #ffe94a55}to{background:#ffe94aaa;box-shadow:0 0 0 4px #ffe94aaa}}
 .vzp{position:absolute;inset:auto 12px 14px;z-index:4;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:99px;background:#0d0a1fee;border:1px solid #3ef3ff77;box-shadow:0 0 18px #3ef3ff44;color:#eef;font:800 12px/1 "Hanken Grotesk"}
 .vzp .pl{width:26px;height:26px;border-radius:50%;background:var(--pk);flex:none;position:relative;box-shadow:0 0 10px #ff3fb488}
-.vzp .pl::before,.vzp .pl::after{content:"";position:absolute;top:8px;width:3px;height:10px;background:var(--bg);border-radius:1px}.vzp .pl::before{left:9px}.vzp .pl::after{right:9px}
+button.vzp{cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;animation:vzc 2.4s ease-in-out infinite}
+button.vzp:hover{border-color:var(--cy)}button.vzp:focus-visible{outline:2px solid var(--yl);outline-offset:3px}
+@keyframes vzc{0%,100%{box-shadow:0 0 18px #3ef3ff44}50%{box-shadow:0 0 0 4px #3ef3ff33,0 0 26px #3ef3ff88}}
+.vzp .pl::before{content:"";position:absolute;left:10px;top:7px;border-style:solid;border-width:6px 0 6px 9px;border-color:transparent transparent transparent var(--bg)}
+.vzp.on{animation:none}.vzp.on .pl::before,.vzp.on .pl::after{content:"";position:absolute;top:8px;width:3px;height:10px;background:var(--bg);border:0;border-radius:1px}.vzp.on .pl::before{left:9px}.vzp.on .pl::after{right:9px}
+.vzp:not(.on) .wv i{animation-play-state:paused;transform:scaleY(.35)}
 .vzp>span{flex:1;white-space:nowrap}.vzp small{color:var(--cy);font-size:11px}
 .wv{display:flex;gap:3px;align-items:center;height:16px}.wv i{width:3px;height:100%;border-radius:2px;background:var(--cy);animation:wv 1s ease-in-out infinite alternate;transform-origin:center}
 .wv i:nth-child(2){animation-delay:-.6s}.wv i:nth-child(3){animation-delay:-.2s}.wv i:nth-child(4){animation-delay:-.8s}.wv i:nth-child(5){animation-delay:-.4s}
@@ -251,6 +256,7 @@ h2{font:400 clamp(30px,4.2vw,48px)/1.08 "Dela Gothic One","Hanken Grotesk",sans-
 .tg.w{background:var(--pk);--g:#ff3fb4}.tg.m{background:var(--cy);--g:#3ef3ff}.tg{--g:#ffe94a}
 .t1{left:36.5%;top:4.3%}.t2{left:40.5%;top:36.6%}.t3{left:83%;top:38.3%}.t4{left:75.5%;top:65.4%}
 .t2{animation-delay:2s}.t3{animation-delay:4s}.t4{animation-delay:6s}
+.ckph.play .tg{animation:none}.ckph.play .tg.cur{transform:scale(1.12);box-shadow:0 0 0 3px #05040b,0 0 16px var(--g)}
 @keyframes tg{0%,24%{transform:scale(1.12);box-shadow:0 0 0 3px #05040b,0 0 16px var(--g)}26%,100%{transform:none;box-shadow:none}}
 .aud.c li::before{background:var(--pk);box-shadow:0 0 8px var(--pk)}
 
@@ -496,16 +502,16 @@ footer a{color:var(--ink)}
   <p class="sub"><span class="es">Pulp Reader ya no es solo para cómics: abre tus libros en PDF con letra cómoda, y escucha tus cómics y tus libros con voces de verdad.</span><span class="en">Pulp Reader isn't just for comics anymore: open your PDF books with comfortable type, and listen to your comics and books with real voices.</span></p>
  </div>
  <div class="wrap nvrow">
-  <div class="phone bkph" aria-hidden="true">
+  <div class="phone bkph">
    <div class="screen">
-    <div class="bar"><span>‹ <span class="es">Libros</span><span class="en">Books</span></span><b>Aa</b></div>
-    <div class="bktx">
+    <div class="bar" aria-hidden="true"><span>‹ <span class="es">Libros</span><span class="en">Books</span></span><b>Aa</b></div>
+    <div class="bktx" aria-hidden="true">
      <h4><span class="es">Capítulo 1</span><span class="en">Chapter 1</span></h4>
      <p><span class="es">La lluvia no había parado en tres días. Desde la ventana de su oficina, Elena Cruz veía parpadear los anuncios de neón sobre el puerto.</span><span class="en">The rain hadn't stopped in three days. From her office window, Elena Cruz watched the neon signs flicker over the harbor.</span></p>
      <p class="rd"><span class="es">Alguien tocó la puerta dos veces, despacio, como quien no quiere ser oído. Elena guardó el revólver en el cajón y dijo que pasara.</span><span class="en">Someone knocked twice, slowly, like a person who doesn't want to be heard. Elena slipped the revolver into the drawer and said to come in.</span></p>
      <p><span class="es">Era un hombre alto, con el sombrero empapado y una carta en la mano. La carta tenía su nombre escrito con una letra que ella conocía demasiado bien.</span><span class="en">He was a tall man, hat soaked through, a letter in his hand. The letter bore her name, written in a hand she knew far too well.</span></p>
     </div>
-    <div class="vzp"><i class="pl"></i><span><span class="es">Narrador</span><span class="en">Narrator</span></span><em class="wv"><i></i><i></i><i></i><i></i><i></i></em><small>1.0×</small></div>
+    <button type="button" class="vzp" data-clip="book" aria-pressed="false"><i class="pl" aria-hidden="true"></i><span class="vl"><span class="es">Escuchar · Narrador</span><span class="en">Listen · Narrator</span></span><em class="wv" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></em><small aria-hidden="true">1.0×</small></button>
    </div>
   </div>
   <div class="libtxt">
@@ -518,10 +524,10 @@ footer a{color:var(--ink)}
   </div>
  </div>
  <div class="wrap nvrow rev">
-  <div class="phone ckph" aria-hidden="true">
+  <div class="phone ckph">
    <div class="screen">
-    <div class="bar"><span>‹ <span class="es">Cómics</span><span class="en">Comics</span></span><b>12 / 24</b></div>
-    <div class="pgw"><svg class="pg" viewBox="0 0 1000 1500">
+    <div class="bar" aria-hidden="true"><span>‹ <span class="es">Cómics</span><span class="en">Comics</span></span><b>12 / 24</b></div>
+    <div class="pgw" aria-hidden="true"><svg class="pg" viewBox="0 0 1000 1500">
      <image href="img/covers/g-pagina-heroes.webp" width="1000" height="1500"/>
      <g class="bl b1"><rect x="30" y="24" width="310" height="122" rx="3" fill="#ffe94a" stroke="#05040b" stroke-width="5"/><text x="185" y="76" class="es">NEO MÉXICO,</text><text x="185" y="114" class="es">3:00 A.M.</text><text x="185" y="76" class="en">NEO MEXICO,</text><text x="185" y="114" class="en">3:00 A.M.</text></g>
      <g class="bl b2"><text x="472" y="482" class="es">¿LLEGAS</text><text x="472" y="518" class="es">TARDE?</text><text x="472" y="482" class="en">LATE</text><text x="472" y="518" class="en">AGAIN?</text></g>
@@ -532,7 +538,7 @@ footer a{color:var(--ink)}
     <span class="tg t2 w"><span class="es">Ella</span><span class="en">Her</span></span>
     <span class="tg t3 m"><span class="es">Él</span><span class="en">Him</span></span>
     <span class="tg t4 w"><span class="es">Ella</span><span class="en">Her</span></span></div>
-    <div class="vzp"><i class="pl"></i><span><span class="es">Voces Pulp</span><span class="en">Pulp voices</span></span><em class="wv"><i></i><i></i><i></i><i></i><i></i></em><small>1.0×</small></div>
+    <button type="button" class="vzp" data-clip="comic" aria-pressed="false"><i class="pl" aria-hidden="true"></i><span class="vl"><span class="es">Escuchar · Voces Pulp</span><span class="en">Listen · Pulp voices</span></span><em class="wv" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></em><small aria-hidden="true">1.0×</small></button>
    </div>
   </div>
   <div class="libtxt">
@@ -904,5 +910,21 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
 })();
 </script>
 <script>(function(){function o(){var d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==="DETAILS"){d.open=true;d.scrollIntoView()}}addEventListener("hashchange",o);o()})()</script>
+<script>(function(){
+/* Read-aloud samples on the landing mockups: real clips made with the Pulp voices (ElevenLabs, generated once, in /audio).
+   They play only when tapped; the comic one lights up the speaker tag of each line as it plays. */
+var T={es:[0,2.77,4.74,6.23],en:[0,2.85,4.74,6.31]},WHO={es:['Narrador','Ella','Él','Ella'],en:['Narrator','Her','Him','Her']},cur=null;
+function lg(){return document.documentElement.lang==='en'?'en':'es'}
+function stop(){if(!cur)return;cur.a.pause();cur.b.classList.remove('on');cur.b.setAttribute('aria-pressed','false');cur.b.querySelector('.vl').innerHTML=cur.lbl;var ph=cur.b.closest('.phone');ph.classList.remove('play');ph.querySelectorAll('.tg.cur').forEach(function(t){t.classList.remove('cur')});cur=null}
+document.querySelectorAll('button.vzp').forEach(function(b){b.addEventListener('click',function(){
+ if(cur&&cur.b===b){stop();return}stop();
+ var L=lg(),k=b.getAttribute('data-clip'),a=new Audio('audio/'+k+'-'+L+'.mp3'),ph=b.closest('.phone'),tg=ph.querySelectorAll('.tg');
+ cur={a:a,b:b,lbl:b.querySelector('.vl').innerHTML};b.classList.add('on');b.setAttribute('aria-pressed','true');
+ if(k==='comic'){ph.classList.add('play');a.addEventListener('timeupdate',function(){var t=a.currentTime,i=0;for(var j=0;j<4;j++)if(t>=T[L][j])i=j;
+  tg.forEach(function(x,n){x.classList.toggle('cur',n===i)});b.querySelector('.vl').textContent=WHO[L][i]})}
+ else b.querySelector('.vl').textContent=L==='en'?'Narrator':'Narrador';
+ a.addEventListener('ended',stop);a.play().catch(stop)})});
+document.addEventListener('visibilitychange',function(){if(document.hidden)stop()});
+})()</script>
 </body>
 </html>
