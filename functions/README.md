@@ -71,7 +71,7 @@
 | `AI_CREDITS` | Text | optional | AI credits per plan per month (free = trial total), JSON, default `{"free":20,"basic":0,"plus":20,"pro":150,"founder":75}` (`_lib/credits.js`; also from the admin panel) |
 | `AI_CREDIT_COST` | Text | optional | credits per use, JSON, default `{"translate":1,"voice":4,"card":5}`. Needs `supabase/credits.sql`; before it, translate/voice/card use the monthly `AI_LIMITS_*` above |
 | `AI_UNLIMITED` | Text | optional | emails with unlimited AI (no credits, no plan/daily/monthly limits; the global daily cap still applies), comma separated. Set it in Cloudflare or the admin panel, never in the repo |
-| `PADDLE_PRICE_CREDITS_200`, `PADDLE_PRICE_CREDITS_450` | Text | optional | one-time price ids of the AI credit packs (200 credits US$4.99, 450 credits US$9.99). The webhook writes them to `pulp_credit_packs`, never as a plan |
+| `PADDLE_PRICE_CREDITS_200`, `PADDLE_PRICE_CREDITS_450` | Text | optional | one-time price ids of the AI credit packs (200 credits US$4.99, 450 credits US$9.99). The webhook writes them to `pulp_credit_packs`, never as a plan. Packs never expire (`supabase/credits-forever.sql`) |
 | `PADDLE_CLIENT_TOKEN` | Text | payments | client-side token (Paddle > Developer tools > Authentication) |
 | `PADDLE_PRICE_FOUNDER` | Text | payments | price id of the founder pass (`pri_...`), US$19.99 a year, sold only until `FOUNDER_UNTIL` |
 | `FOUNDER_UNTIL` | Text | optional | when the founder pass stops selling, ISO time (default `2027-02-01T06:00:00Z`, end of January 31 in Mexico City). Keep it equal to `FOUNDER_UNTIL` in `site/legal-src/plans.py` |
@@ -127,6 +127,8 @@ Run `supabase/founders.sql` when payments open: from then on, accounts without a
 Run `supabase/plan-rank.sql` last, after `voice.sql`, `credits.sql` and `admin.sql`, and only once the server that calls
 `pulp_ai_count` is live: the highest active plan wins when someone has two, and only allowed AI uses count toward
 `AI_GLOBAL_DAILY`. Run it again whenever one of those older files is run again.
+Run `supabase/credits-forever.sql` once after `credits.sql`, with the server that sends no end date for packs live: packs,
+also those already sold, never expire. It does not touch `plan-rank.sql`.
 Run `supabase/ai-limits.sql` (after founders.sql) for monthly limits, the trial window and the card counter. Until it
 runs, the server still works: cards count as explain and only the daily limits apply.
 

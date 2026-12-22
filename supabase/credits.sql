@@ -2,7 +2,8 @@
 -- One balance for the AI uses that cost money (Joaquin 2026-12-19): a translated page, a page read aloud with the Pulp
 -- voices and an issue card spend credits. The small AI uses (identify, explain, quotes, panels) do not.
 --   * Each plan gets credits every calendar month (UTC); unused ones do not carry over. The trial gets a few in total.
---   * Credit packs bought in Paddle (one-time) last 12 months and are used after the plan's credits.
+--   * Credit packs bought in Paddle (one-time) never expire (credits-forever.sql changed the packs
+--     already sold) and are used after the plan's credits.
 -- How many credits each plan gets and what each use costs lives in functions/_lib/credits.js (and Cloudflare /
 -- the admin panel); this only keeps the counts. Until this file is run, the server keeps the old per-feature limits.
 
@@ -24,7 +25,7 @@ create table if not exists public.pulp_credit_packs (
   used integer not null default 0,
   source text not null default 'paddle',
   created_at timestamptz not null default now(),
-  expires_at timestamptz not null default now() + interval '365 days',
+  expires_at timestamptz not null default 'infinity',
   revoked boolean not null default false
 );
 create index if not exists pulp_credit_packs_user on public.pulp_credit_packs (user_id);
@@ -55,8 +56,8 @@ as $$
     and (p.user_id = p_user or (p.user_id is null and lower(p.email) = (select lower(email) from auth.users where id = p_user)));
 $$;
 
--- spend p_cost credits: from the period's allowance (p_allow) when it fits, else all from one pack (the one that
--- expires first). Answers { ok, from: 'plan'|'pack', pack, left (plan credits left), packs (pack credits left) }.
+-- spend p_cost credits: from the period's allowance (p_allow) when it fits, else all from one pack (the
+-- oldest). Answers { ok, from: 'plan'|'pack', pack, left (plan credits left), packs (pack credits left) }.
 create or replace function public.pulp_credit_take(p_user uuid, p_cost integer, p_allow integer, p_period text)
 returns json
 language plpgsql
@@ -82,7 +83,7 @@ begin
   select ref into pk from pulp_credit_packs
     where not revoked and expires_at > now() and credits - used >= p_cost
       and (user_id = p_user or (user_id is null and lower(email) = em))
-    order by expires_at limit 1 for update;
+    order by expires_at, created_at limit 1 for update;
   if pk is not null then
     update pulp_credit_packs set used = used + p_cost, user_id = coalesce(user_id, p_user) where ref = pk;
     return json_build_object('ok', true, 'from', 'pack', 'pack', pk, 'left', greatest(coalesce(p_allow, 0) - used_now, 0),

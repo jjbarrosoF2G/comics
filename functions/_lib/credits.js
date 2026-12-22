@@ -6,8 +6,8 @@
 // daily limits in limits.js. 1 credit is about US$0.015 of cost.
 // Credits each plan gets every calendar month (UTC), unused ones do not carry over:
 //   basic 0, plus 20, pro 150, founder 75 (also old standard/lifetime); free = the trial: 20 in total, only during the
-//   first AI_TRIAL_DAYS days of the account. Credit packs (Paddle one-time: 200 for US$4.99, 450 for US$9.99) last
-//   12 months, work on any plan (Basic too) and are used after the plan's credits.
+//   first AI_TRIAL_DAYS days of the account. Credit packs (Paddle one-time: 200 for US$4.99, 450 for US$9.99) never
+//   expire, work on any plan (Basic too) and are used after the plan's credits.
 // Overrides (Cloudflare variables or the admin panel): AI_CREDITS = JSON per plan, e.g. {"pro":200,"free":10};
 // AI_CREDIT_COST = JSON per use, e.g. {"voice":3}. Counts live in Supabase (supabase/credits.sql). Until that file is
 // run, spend() answers { missing: true } and the server keeps the old per-feature monthly limits.
