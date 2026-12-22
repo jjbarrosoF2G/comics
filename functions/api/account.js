@@ -4,6 +4,11 @@
 //   POST /api/account?op=portal  -> { ok, url } a signed-in link to Paddle's customer portal, where the person cancels,
 //                                   changes the card or downloads invoices; { ok, none: true } when Paddle has no
 //                                   purchase under this email (free account or a courtesy plan)
+//   POST /api/account?op=upgrade-quote { plan: "plus"|"pro" } -> { ok, options: [{ per, today, then, currency, next }] }
+//                                   what moving to that plan costs today and at each renewal; { ok, none: true } when there
+//                                   is no Paddle subscription to change (the app then opens a normal checkout)
+//   POST /api/account?op=upgrade { plan, per: "month"|"year", shown: <today, as quoted> } -> { ok, done: true }
+//                                   changes the subscription and charges the difference (_lib/upgrade.js)
 //   POST /api/account?op=delete  { confirm: "DELETE" } -> { ok }
 //                                   Supabase pulp_delete_me() removes the synced library, AI counts, cloud file list and
 //                                   the sign-in itself, then the cloud library files (R2) go. Purchase records
@@ -12,12 +17,15 @@
 //
 // Settings (Cloudflare > Workers & Pages > comics > Settings > Variables and secrets):
 //   PADDLE_API_KEY       secret  already set; for the portal it needs the permissions Customers: Read and
-//                                Customer portal sessions: Write (Paddle > Developer tools > Authentication)
+//                                Customer portal sessions: Write; for upgrades also Transactions: Read, Subscriptions: Read
+//                                and Subscriptions: Write (Paddle > Developer tools > Authentication)
 //   PADDLE_PORTAL_URL    text    optional fallback, your customer portal login page (Paddle > Checkout > Customer portal),
 //                                used if the API key cannot make portal links
 //   PADDLE_ENV           text    already set
 //   PULP_FILES           R2      already bound (cloud library)
 // Run supabase/account.sql once in Supabase > SQL Editor.
+import { upgradeQuote, upgradeDo } from '../_lib/upgrade.js';
+import { withSettings } from '../_lib/settings.js';
 
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const SB_KEY = 'sb_publishable_olo4fOR9i7YuN5uoWXj7ww_EsJbLZ9t'; // public key, same one the app uses
@@ -84,6 +92,11 @@ export async function onRequestPost({ request, env }) {
   if (!u) return fail(401, 'signed_out', 'Sign in first.');
   try {
     if (op === 'portal') return await portal(u, env);
+    if (op === 'upgrade-quote' || op === 'upgrade') {
+      const b = await request.json().catch(() => ({})), e2 = await withSettings(env); // PAY_OPEN may come from the admin panel
+      try { return json(Object.assign({ ok: true }, op === 'upgrade' ? await upgradeDo(e2, u, b.plan, b.per, b.shown) : await upgradeQuote(e2, u, b.plan))); }
+      catch (e) { if (e && e.code && e.status) return fail(e.status, e.code, 'Could not change the plan.'); throw e; }
+    }
     if (op === 'delete') return await remove(u, env, request);
     return fail(400, 'bad_op', 'Unknown request.');
   } catch (e) {

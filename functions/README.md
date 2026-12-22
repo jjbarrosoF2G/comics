@@ -27,6 +27,9 @@
   Supabase `pulp_delete_me()` (`supabase/account.sql`) removes the synced library, AI counts, cloud file list and the
   sign-in, then the person's files in R2 go. Purchase records stay, unlinked, because tax law asks us to keep them.
   Deleting does not cancel a Paddle subscription; the app asks people to cancel first.
+  `op=upgrade-quote` {plan} and `op=upgrade` {plan, per, shown} move someone who already pays to Plus or Pro by changing
+  the Paddle subscription they have (`_lib/upgrade.js`): the quote changes nothing, and the change is refused if today's
+  price is above the one shown. The new plan is recorded by `api/paddle.js` when Paddle sends the paid transaction.
 - `api/admin.js`: `/api/admin`, the server of the private admin panel at pulpreader.com/admin (page in `site/admin/`).
   Only signed-in accounts listed in `ADMIN_EMAILS` get in. Search people, see plan, expiry, AI use and cloud use, give,
   change or switch off courtesy plans (rows with source `courtesy`/`manual` in `pulp_entitlements`; Paddle rows are
@@ -74,7 +77,7 @@
 | `FOUNDER_UNTIL` | Text | optional | when the founder pass stops selling, ISO time (default `2027-02-01T06:00:00Z`, end of January 31 in Mexico City). Keep it equal to `FOUNDER_UNTIL` in `site/legal-src/plans.py` |
 | `PADDLE_ENV` | Text | payments | `sandbox` while testing, `production` when live |
 | `PADDLE_WEBHOOK_SECRET` | Secret | payments | secret key of the notification destination pointing at `https://pulpreader.com/api/paddle` |
-| `PADDLE_API_KEY` | Secret | payments | API key with the permissions Customers: Read and Customer portal sessions: Write (reads the buyer's email when the app did not send it, and opens "Manage or cancel subscription") |
+| `PADDLE_API_KEY` | Secret | payments | API key with the permissions Customers: Read and Customer portal sessions: Write (reads the buyer's email when the app did not send it, and opens "Manage or cancel subscription"); for plan changes also Transactions: Read, Subscriptions: Read and Subscriptions: Write (without them the app says to write to us) |
 | `PADDLE_PLANS` | Text | optional | JSON `{"pri_...":"plus"}` for any extra price; prices not in any variable count as founder |
 | `PAY_AMOUNTS` | Text | optional | prices the app shows, only if they change, e.g. `{"plus":{"month":"3.49"}}` (defaults in `api/pay.js`: Basic 1.99/14.99, Plus 2.99/24.99, Pro 4.99/39.99, Founder 19.99). Must match Paddle |
 | `PAY_OPEN` | Text | optional | `0` hides every buy button |
@@ -121,6 +124,9 @@ Run `supabase/ai-usage.sql` once in Supabase > SQL Editor (project Pulp_reader) 
 Run `supabase/cloud.sql` before turning on the cloud library (needs `founders.sql` first).
 Run `supabase/account.sql` once for "Delete my account".
 Run `supabase/founders.sql` when payments open: from then on, accounts without a paid plan get the free limits.
+Run `supabase/plan-rank.sql` last, after `voice.sql`, `credits.sql` and `admin.sql`, and only once the server that calls
+`pulp_ai_count` is live: the highest active plan wins when someone has two, and only allowed AI uses count toward
+`AI_GLOBAL_DAILY`. Run it again whenever one of those older files is run again.
 Run `supabase/ai-limits.sql` (after founders.sql) for monthly limits, the trial window and the card counter. Until it
 runs, the server still works: cards count as explain and only the daily limits apply.
 
