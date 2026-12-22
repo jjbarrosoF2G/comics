@@ -118,11 +118,25 @@ export function packCredits(env, d) {
   return n;
 }
 
+// one allowed use for the total of the day (AI_GLOBAL_DAILY). Before supabase/plan-rank.sql pulp_ai_take did this itself,
+// for refused tries too; until that file is run this answers 404 and nothing changes.
+async function countUse(env) {
+  if (!env.SUPABASE_SECRET_KEY) return;
+  try { const r = await rpc(env, 'pulp_ai_count', {}); if (!r.ok && r.status !== 404) throw new Error('HTTP ' + r.status); }
+  catch (e) { console.log('ai: total not counted', e && e.message); }
+}
+
 /* The check every AI endpoint runs after counting the use (pulp_ai_take) and the global daily cap:
    uses that spend credits -> daily limit + credits; the rest (and everything while credits are not set up) -> the
    old limits in limits.js. Answers { no: { status, code, error, limit?, left?, packs? } } to refuse, or
-   { ticket, credits: { left, packs } } to go on (giveBack(env, ticket) if the AI then fails). */
+   { ticket, credits: { left, packs } } to go on (giveBack(env, ticket) if the AI then fails).
+   Only a use that goes on counts toward the total for everyone. */
 export async function gate(env, q, kind, token) {
+  const g = await check(env, q, kind, token);
+  if (!g.no) await countUse(env);
+  return g;
+}
+async function check(env, q, kind, token) {
   // only after pulp_ai_take answered with this token (Supabase checked it), so its email can be trusted
   if (isUnlimited(env, token)) return { no: null, ticket: null, credits: { unlimited: true } };
   if (!isCreditKind(env, kind)) return { no: checkLimit(env, q, kind), ticket: null };

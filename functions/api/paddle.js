@@ -13,6 +13,8 @@
 //   PADDLE_PLANS           text     optional JSON {"pri_...": "plus", ...} for any other price; any price not listed = founder
 //   SUPABASE_SECRET_KEY    secret   Supabase secret key (sb_secret_...), Project Settings > API Keys
 import { packCredits } from '../_lib/credits.js';
+import { planRank, planOfPrice, itemPrice, paddleApi } from '../_lib/plans.js';
+import { planOfSub } from '../_lib/upgrade.js';
 
 const SB_URL = 'https://moryktiqumyfhhghcgws.supabase.co';
 const GRACE_DAYS = 3; // a late renewal does not switch anyone off at once
@@ -44,21 +46,23 @@ async function buyerEmail(env, d) {
   const c = d.custom_data || {};
   if (c.email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email)) return String(c.email).slice(0, 200);
   if (!env.PADDLE_API_KEY || !d.customer_id) return '';
-  const base = env.PADDLE_ENV === 'sandbox' ? 'https://sandbox-api.paddle.com' : 'https://api.paddle.com';
-  const r = await fetch(base + '/customers/' + encodeURIComponent(d.customer_id), { headers: { Authorization: 'Bearer ' + env.PADDLE_API_KEY } });
+  const r = await fetch(paddleApi(env) + '/customers/' + encodeURIComponent(d.customer_id), { headers: { Authorization: 'Bearer ' + env.PADDLE_API_KEY } });
   if (!r.ok) throw new Error('paddle customer ' + r.status);
   const j = await r.json(); return (j && j.data && j.data.email) || '';
 }
 function planOf(env, d) {
-  let map = {}; try { if (env.PADDLE_PLANS) map = JSON.parse(env.PADDLE_PLANS); } catch (e) {}
-  for (const it of d.items || []) {
-    const id = it.price && it.price.id || it.price_id;
-    if (id && map[id]) return map[id];
-    if (id && (id === env.PADDLE_PRICE_BASIC_MONTH || id === env.PADDLE_PRICE_BASIC_YEAR)) return 'basic';
-    if (id && (id === env.PADDLE_PRICE_PLUS_MONTH || id === env.PADDLE_PRICE_PLUS_YEAR)) return 'plus';
-    if (id && (id === env.PADDLE_PRICE_PRO_MONTH || id === env.PADDLE_PRICE_PRO_YEAR)) return 'pro';
-  }
+  for (const it of d.items || []) { const p = planOfPrice(env, itemPrice(it)); if (p) return p; }
   return 'founder';
+}
+// A plan change (an upgrade from the app, or an edit in the Paddle dashboard). Its transaction can list the old plan too,
+// as a credit, so the plan and the end of the period come from the subscription itself.
+async function changedPlan(env, d) {
+  const r = env.PADDLE_API_KEY ? await fetch(paddleApi(env) + '/subscriptions/' + encodeURIComponent(d.subscription_id), { headers: { Authorization: 'Bearer ' + env.PADDLE_API_KEY } }) : null;
+  const sub = r && r.ok ? (await r.json()).data : null;
+  if (sub) return { plan: planOfSub(env, sub) || planOf(env, d), end: sub.current_billing_period && sub.current_billing_period.ends_at, custom: sub.custom_data || {} };
+  console.log('paddle: could not read', d.subscription_id, r && r.status);
+  const best = (d.items || []).map(it => planOfPrice(env, itemPrice(it))).filter(Boolean).sort((x, y) => planRank(y) - planRank(x))[0];
+  return { plan: best || planOf(env, d), end: null, custom: {} };
 }
 
 export async function onRequestPost(ctx) {
@@ -70,6 +74,8 @@ export async function onRequestPost(ctx) {
   const type = ev.event_type, d = ev.data || {};
   try {
     if (type === 'transaction.completed') {
+      const chg = d.origin === 'subscription_update' && d.subscription_id ? await changedPlan(env, d) : null;
+      if (chg && !(d.custom_data && d.custom_data.user_id)) d.custom_data = chg.custom;
       const email = await buyerEmail(env, d);
       if (!email) { console.log('paddle: no email for', d.id); return json({ ok: false, error: 'no email' }, 500); } // Paddle retries
       const c = d.custom_data || {}, uid = /^[0-9a-f-]{36}$/i.test(c.user_id || '') ? c.user_id : null;
@@ -83,8 +89,9 @@ export async function onRequestPost(ctx) {
         console.log('paddle: credit pack', d.id, credits);
         return json({ ok: true });
       }
-      const end = d.billing_period && d.billing_period.ends_at;
-      const row = { ref: d.id, email, plan: planOf(env, d), source: 'paddle', expires_at: end ? new Date(Date.parse(end) + GRACE_DAYS * 864e5).toISOString() : null };
+      const end = chg && chg.end || d.billing_period && d.billing_period.ends_at;
+      if (chg && !end) throw new Error('no period for ' + d.subscription_id); // never "forever" by accident: Paddle retries
+      const row = { ref: d.id, email, plan: chg ? chg.plan : planOf(env, d), source: 'paddle', expires_at: end ? new Date(Date.parse(end) + GRACE_DAYS * 864e5).toISOString() : null };
       if (uid) row.user_id = uid;
       const r = await sb(env, '/rest/v1/pulp_entitlements?on_conflict=ref', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(row) });
       if (!r.ok) throw new Error('supabase ' + r.status + ' ' + (await r.text()).slice(0, 200));
