@@ -489,7 +489,7 @@
     CR_PLANS.forEach(([k, l]) => { crIn['p.' + k] = num2(crv[k] != null ? crv[k] : '', 0, 100000); add(crForm, add(el('label'), l, crIn['p.' + k])); });
     const ccForm = el('div', 'form2');
     CR_COST.forEach(([k, l]) => { crIn['c.' + k] = num2(ccv[k] != null ? ccv[k] : '', 0, 1000); add(ccForm, add(el('label'), l, crIn['c.' + k])); });
-    add(crBox, el('p', 'mut small', 'Créditos al mes por plan (no se acumulan). Los paquetes comprados duran 12 meses y se usan después de los del plan.'), crForm,
+    add(crBox, el('p', 'mut small', 'Créditos al mes por plan (no se acumulan). Los paquetes comprados no vencen y se usan después de los del plan.'), crForm,
       el('p', 'mut small', 'Cuánto gasta cada uso. Identificar, explicar, citas y viñetas no gastan créditos.'), ccForm);
     card('Créditos de IA', ['AI_CREDITS', 'AI_CREDIT_COST'], crBox, async b => {
       const p = {}, c = {};

@@ -79,10 +79,11 @@ export async function onRequestPost(ctx) {
       const email = await buyerEmail(env, d);
       if (!email) { console.log('paddle: no email for', d.id); return json({ ok: false, error: 'no email' }, 500); } // Paddle retries
       const c = d.custom_data || {}, uid = /^[0-9a-f-]{36}$/i.test(c.user_id || '') ? c.user_id : null;
-      // an AI credit pack (one-time): credits for 12 months, not a plan
+      // an AI credit pack (one-time): credits that never expire, not a plan. No
+      // expires_at here: the table's default sets it (supabase/credits-forever.sql)
       const credits = packCredits(env, d);
       if (credits) {
-        const pk = { ref: d.id, email, credits, source: 'paddle', expires_at: new Date(Date.now() + 365 * 864e5).toISOString() };
+        const pk = { ref: d.id, email, credits, source: 'paddle' };
         if (uid) pk.user_id = uid;
         const r = await sb(env, '/rest/v1/pulp_credit_packs?on_conflict=ref', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(pk) });
         if (!r.ok) throw new Error('supabase packs ' + r.status + ' ' + (await r.text()).slice(0, 200));

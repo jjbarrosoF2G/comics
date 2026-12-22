@@ -41,8 +41,8 @@ ROWS = [
     ((f'Créditos de IA: traducir una página ({COST["translate"]}), escucharla con las voces Pulp: narrador, hombre y mujer ({COST["voice"]}) y la ficha de un número ({COST["card"]})',
       f'AI credits: translate a page ({COST["translate"]}), hear it with the Pulp voices: narrator, man and woman ({COST["voice"]}) and an issue card ({COST["card"]})'),
      [_cr(CREDITS['free'], True), N, _cr(CREDITS['plus']), _cr(CREDITS['pro'])]),
-    ((f'Paquetes de créditos: {PACKS[0][0]} por US${PACKS[0][1]} o {PACKS[1][0]} por US${PACKS[1][1]}, duran 12 meses',
-      f'Credit packs: {PACKS[0][0]} for US${PACKS[0][1]} or {PACKS[1][0]} for US${PACKS[1][1]}, they last 12 months'), [Y, Y, Y, Y]),
+    ((f'Paquetes de créditos: {PACKS[0][0]} por US${PACKS[0][1]} o {PACKS[1][0]} por US${PACKS[1][1]}, no vencen',
+      f'Credit packs: {PACKS[0][0]} for US${PACKS[0][1]} or {PACKS[1][0]} for US${PACKS[1][1]}, they never expire'), [Y, Y, Y, Y]),
 ]
 
 def _b(es, en):
