@@ -5,7 +5,7 @@
 import os, html, json
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'regalos.html')
-CHECKED_ES, CHECKED_EN = '14 de diciembre de 2026', 'December 14, 2026'
+CHECKED_ES, CHECKED_EN = '23 de diciembre de 2026', 'December 23, 2026'
 
 def t(es, en):
     return f'<span class="es">{es}</span><span class="en">{en}</span>'
@@ -47,14 +47,6 @@ SECTIONS = [
          why=('Historias cortas de invierno con Archie, Betty y Verónica. Ligero, divertido y para todas las edades.',
               'Short winter stories with Archie, Betty and Veronica. Light, fun and for all ages.'),
          buy=[('GlobalComix', 'https://globalcomix.com/c/archie-comics-digest/chapters/en/9', 'PDF (elige «Buy PDF»)', 'PDF (pick "Buy PDF")', 'US$6.99', 'US$6.99')]),
-    dict(id='elfquest', title='The Ultimate ElfQuest', by='Wendy y Richard Pini · Dark Horse|Wendy and Richard Pini · Dark Horse',
-         credit='© Warp Graphics / Dark Horse Comics',
-         why=('Toda la saga de fantasía de los Pini en un solo paquete, a lo que quieras pagar. Lectura para meses.',
-              'The Pinis\' whole fantasy saga in one pay-what-you-want bundle. Months of reading.'),
-         buy=[('Humble Bundle', 'https://www.humblebundle.com/books/ultimate-elfquest-dark-horse-comics-books', 'CBZ y PDF', 'CBZ and PDF',
-               'pagas lo que quieras, el paquete completo por US$18', 'pay what you want, the full bundle for US$18')],
-         deadline=('Hasta el 21 de diciembre', 'Until December 21'),
-         note=('Humble te deja comprarlo como regalo al pagar.', 'Humble lets you buy it as a gift at checkout.')),
   ]),
   ('fan', ('Para el fan que ya leyó todo', 'For the fan who has read it all'), [
     dict(id='riceboy', title='Rice Boy', by='Evan Dahm · Iron Circus',
@@ -87,14 +79,6 @@ SECTIONS = [
          buy=[('Sweet Shop', 'https://sweetshop.app/comics/monstress-vol-1-tp', 'PDF sin DRM, se descarga dentro de su app', 'DRM-free PDF, downloaded inside its app',
                'precio de portada US$9.99', 'cover price US$9.99')],
          note=('Para mayores de 16. Sweet Shop vende dentro de su app (iOS y Android); compras ahí y bajas el PDF.', 'For ages 16+. Sweet Shop sells inside its app (iOS and Android); buy there and download the PDF.')),
-    dict(id='euro', title='European Comics Showcase', by='Ablaze y NBM|Ablaze and NBM',
-         credit='Portada de Animal Castle © Xavier Dorison, Félix Delep / Ablaze|Animal Castle cover © Xavier Dorison, Félix Delep / Ablaze',
-         why=('39 cómics europeos en inglés, de Animal Castle a Cocaine Coast de Luis Bustos, con obras de Conxita Herrero y Maria Llovet.',
-              '39 European comics in English, from Animal Castle to Luis Bustos\'s Cocaine Coast, plus work by Conxita Herrero and Maria Llovet.'),
-         buy=[('Humble Bundle', 'https://www.humblebundle.com/books/european-comics-showcase-ablaze-and-nbm-books', 'CBZ y PDF', 'CBZ and PDF',
-               '3 cómics por US$5, los 39 por US$20', '3 comics for US$5, all 39 for US$20')],
-         deadline=('Hasta el 24 de diciembre', 'Until December 24'),
-         note=('Humble te deja comprarlo como regalo al pagar.', 'Humble lets you buy it as a gift at checkout.')),
     dict(id='poorcraft', title='Poorcraft', by='C. Spike Trotman, Diana Nock · Iron Circus',
          credit='© C. Spike Trotman / Iron Circus Comics',
          why=('Una guía en cómic para vivir bien gastando poco. El regalo perfecto para la cuesta de enero.',
