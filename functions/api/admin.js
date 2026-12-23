@@ -139,7 +139,7 @@ async function revoke(env, me, b) {
 }
 
 // completed Paddle sales of the last N days, summed by currency and plan
-async function revenue(env, days) {
+export async function revenue(env, days) {
   if (!env.PADDLE_API_KEY) return { error: 'Falta PADDLE_API_KEY.' };
   const base = env.PADDLE_API_BASE || (env.PADDLE_ENV === 'sandbox' ? 'https://sandbox-api.paddle.com' : 'https://api.paddle.com');
   const since = new Date(Date.now() - days * 864e5).toISOString();
