@@ -144,7 +144,7 @@ page = f'''<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{TITLE_ES} · Pulp Reader</title>
 <meta name="description" content="Guía gratis: 12 cómics de Doctor Doom para leer antes de Avengers: Doomsday. Equipo creativo, de qué se trata cada uno, por qué lo recomendamos y dónde leerlos. También en PDF y CBZ.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com">
 <meta name="theme-color" content="#07060f">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://pulpreader.com/doomsday">

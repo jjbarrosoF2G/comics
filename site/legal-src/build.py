@@ -23,7 +23,7 @@ def page(slug, t_es, t_en, body):
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{t_es} · Pulp Reader</title>
 <meta name="description" content="{t_es} de Pulp Reader, el lector de cómics para coleccionistas y creadores.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com">
 <meta name="theme-color" content="#07060f">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://pulpreader.com/{slug}">
