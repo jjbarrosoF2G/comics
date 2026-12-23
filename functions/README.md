@@ -38,6 +38,9 @@
   plan, stored in `pulp_settings` and applied by `_lib/settings.js` in `api/pay.js`, `api/files.js` and `api/ai.js`
   (a panel value wins over the Cloudflare variable of the same name; seen within ~3 minutes). Paddle discount codes are
   listed read-only (needs Discounts: Read on the API key). Every change goes to `pulp_admin_log`. SQL: `supabase/admin.sql`.
+- `api/summary.js`: `POST /api/summary` saves the panel's totals (no emails, names, comments or single sales) as
+  `_admin/summary.json` in the private R2 bucket, to read them from the Cloudflare account. The answer only says when it
+  was saved. At most one refresh every 10 minutes. No setup beyond what the panel already uses.
 - `_lib/limits.js`: AI limits per plan, shared by `api/ai.js` and `api/pay.js`:
 
   | Plan | identify | translate (pages) | explain + Pad quotes | issue card |
