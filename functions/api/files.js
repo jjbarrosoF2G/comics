@@ -57,6 +57,12 @@ async function admin(env, path, method, body) {
   const r = await fetch(sb(env) + '/rest/v1/' + path, { method, headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: 'Bearer ' + env.SUPABASE_SECRET_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal,resolution=merge-duplicates' }, body: body ? JSON.stringify(body) : undefined });
   if (!r.ok) throw new Error('file list ' + r.status + ' ' + (await r.text()).slice(0, 200));
 }
+// bytes this comic already takes: sending it again (pages deleted in the app) replaces it, so it must not count twice
+async function held(env, u, id) {
+  const r = await fetch(sb(env) + '/rest/v1/pulp_cloud_files?select=bytes&user_id=eq.' + u.user_id + '&id=eq.' + encodeURIComponent(id), { headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: 'Bearer ' + env.SUPABASE_SECRET_KEY } }).catch(() => null);
+  const d = r && r.ok ? await r.json().catch(() => null) : null;
+  return (Array.isArray(d) && d[0] && +d[0].bytes) || 0;
+}
 const validId = id => typeof id === 'string' && id.length > 0 && id.length <= 400;
 const keyOf = async (u, id) => 'u/' + u.user_id + '/' + await hex(id);
 
@@ -104,7 +110,7 @@ export async function onRequest({ request, env: cfEnv }) {
       const b = await request.json().catch(() => ({}));
       const bytes = +b.bytes;
       if (!validId(b.id) || !(bytes > 0)) return fail(400, 'bad_request', 'Missing comic id or size.');
-      if ((+u.used || 0) + bytes > quota) return fail(413, 'full', 'Your cloud library is full.');
+      if ((+u.used || 0) - await held(env, u, b.id) + bytes > quota) return fail(413, 'full', 'Your cloud library is full.');
       if (bytes <= PART) return json({ ok: true, mode: 'single', part: PART });
       const mp = await B.createMultipartUpload(await keyOf(u, b.id));
       return json({ ok: true, mode: 'multi', upload: mp.uploadId, part: PART });
@@ -117,7 +123,7 @@ export async function onRequest({ request, env: cfEnv }) {
       const data = await request.arrayBuffer();
       const key = await keyOf(u, id);
       if (op === 'put') {
-        if ((+u.used || 0) + data.byteLength > quota) return fail(413, 'full', 'Your cloud library is full.');
+        if ((+u.used || 0) - await held(env, u, id) + data.byteLength > quota) return fail(413, 'full', 'Your cloud library is full.');
         await B.put(key, data);
         await admin(env, 'pulp_cloud_files', 'POST', { user_id: u.user_id, id, k: key, bytes: data.byteLength, name: (url.searchParams.get('name') || '').slice(0, 300), title: (url.searchParams.get('title') || '').slice(0, 300) });
         return json({ ok: true });
@@ -132,8 +138,9 @@ export async function onRequest({ request, env: cfEnv }) {
       const b = await request.json().catch(() => ({}));
       if (!validId(b.id) || !b.upload || !Array.isArray(b.parts) || !b.parts.length) return fail(400, 'bad_request', 'Missing parts.');
       const key = await keyOf(u, b.id);
+      const had = await held(env, u, b.id);
       const obj = await B.resumeMultipartUpload(key, b.upload).complete(b.parts.map(p => ({ partNumber: +p.n, etag: String(p.etag) })));
-      if ((+u.used || 0) + obj.size > quota) { await B.delete(key); return fail(413, 'full', 'Your cloud library is full.'); }
+      if ((+u.used || 0) - had + obj.size > quota) { await B.delete(key); return fail(413, 'full', 'Your cloud library is full.'); }
       await admin(env, 'pulp_cloud_files', 'POST', { user_id: u.user_id, id: b.id, k: key, bytes: obj.size, name: String(b.name || '').slice(0, 300), title: String(b.title || '').slice(0, 300) });
       return json({ ok: true });
     }
