@@ -2,9 +2,9 @@
 -- Run once in Supabase > SQL Editor, project Pulp_reader. Safe to run again, in any order with the other files.
 --
 -- Each signed-in device writes its own entry in the synced library document (pulp_library.doc -> devices):
--- name, last day used, and since PR 123 the app version as "PR number|build date". This reads only those three
+-- name, last day used, and since PR 124 the app version as "PR number|build date". This reads only those three
 -- things, never the comics. Only the server (secret key) may call it, after functions/api/admin.js checks the admin.
--- Answer: { user_id: [{ name, at, v }, ...] }, the device used last first. v is null on versions before PR 123.
+-- Answer: { user_id: [{ name, at, v }, ...] }, the device used last first. v is null on versions before PR 124.
 create or replace function public.pulp_admin_versions(p_users uuid[])
 returns json
 language sql

@@ -273,7 +273,7 @@
   // app versions: "123|2026-12-24" = PR number|build date, the same label as Tu cuenta > Versión in the app
   const verParts = v => { const m = /^(\d*)\|(\d{4}-\d\d-\d\d)$/.exec(v || ''); return m && { pr: +m[1] || 0, day: m[2] }; };
   const verDay = d => new Date(d + 'T12:00:00Z').toLocaleDateString('es-MX', { timeZone: 'UTC', day: 'numeric', month: 'short' });
-  const verText = v => { const m = verParts(v); return m ? (m.pr ? 'PR ' + m.pr : verDay(m.day)) : 'anterior a PR 123'; };   // PR 123 is the first one that reports it
+  const verText = v => { const m = verParts(v); return m ? (m.pr ? 'PR ' + m.pr : verDay(m.day)) : 'anterior a PR 124'; };   // PR 124 is the first one that reports it
   let liveVer = '';
   async function loadLive() {
     try { const m = /LABEL = '([^']*)'/.exec(await (await fetch('/app/sw.js', { cache: 'no-store' })).text()); liveVer = m && verParts(m[1]) ? m[1] : ''; } catch (e) {}
