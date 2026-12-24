@@ -100,3 +100,4 @@ tr.click{cursor:pointer}tr.click:hover td{background:#141127}
 input.mini{width:90px;padding:6px 8px;text-align:right}
 #setlist .chk{margin:6px 0}
 .box.wide{grid-column:1/-1}
+.ver.ok{color:#34d399}.ver.old{color:#fbbf24}

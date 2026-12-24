@@ -60,6 +60,15 @@ async function sb(env, path, o) {
 }
 const rpc = (env, fn, args) => sb(env, '/rest/v1/rpc/' + fn, { method: 'POST', body: args || {} });
 
+// the devices of each account and the app version each one runs: { user_id: [{ name, at, v }] }, newest first.
+// versions is null while supabase/app-versions.sql has not been run, so the panel keeps working without it.
+async function versions(env, ids) {
+  ids = ids.filter(Boolean);
+  if (!ids.length) return { versions: {} };
+  try { return { versions: await rpc(env, 'pulp_admin_versions', { p_users: ids }) || {} }; }
+  catch (e) { return { versions: null }; }
+}
+
 // who is calling, and are they an admin
 async function admin(request, env) {
   const auth = request.headers.get('Authorization') || '';
@@ -270,11 +279,15 @@ export async function onRequest({ request, env }) {
       return json({ ok: true, d: await rpc(env, 'pulp_admin_dashboard'), costs,  });
     }
     if (!post && op === 'revenue') return json({ ok: true, r: await revenue(env, Math.min(365, Math.max(1, +p.get('days') || 90))) });
-    if (!post && op === 'users') return json({ ok: true, users: await rpc(env, 'pulp_admin_users', { p_q: String(p.get('q') || '').slice(0, 100), p_limit: 100 }) });
+    if (!post && op === 'users') {
+      const users = await rpc(env, 'pulp_admin_users', { p_q: String(p.get('q') || '').slice(0, 100), p_limit: 100 });
+      return json(Object.assign({ ok: true, users }, await versions(env, (users || []).map(u => u.user_id))));
+    }
     if (!post && op === 'user') {
       const email = String(p.get('email') || '').trim().toLowerCase();
       if (!okMail(email)) return fail(400, 'email', 'Revisa el correo.');
-      return json({ ok: true, u: await rpc(env, 'pulp_admin_user', { p_email: email }) });
+      const u = await rpc(env, 'pulp_admin_user', { p_email: email });
+      return json(Object.assign({ ok: true, u }, await versions(env, [u && u.user_id])));
     }
     if (!post && op === 'feedback') return json(Object.assign({ ok: true }, await feedback(env, p)));
     if (!post && op === 'settings') return json({ ok: true, list: await settingsList(env) });
