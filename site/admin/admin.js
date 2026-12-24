@@ -270,19 +270,43 @@
   $('#dre').addEventListener('click', () => loadDash());
 
   // ---------- users ----------
+  // app versions: "123|2026-12-24" = PR number|build date, the same label as Tu cuenta > Versión in the app
+  const verParts = v => { const m = /^(\d*)\|(\d{4}-\d\d-\d\d)$/.exec(v || ''); return m && { pr: +m[1] || 0, day: m[2] }; };
+  const verDay = d => new Date(d + 'T12:00:00Z').toLocaleDateString('es-MX', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+  const verText = v => { const m = verParts(v); return m ? (m.pr ? 'PR ' + m.pr : verDay(m.day)) : 'anterior a PR 124'; };   // PR 124 is the first one that reports it
+  let liveVer = '';
+  async function loadLive() {
+    try { const m = /LABEL = '([^']*)'/.exec(await (await fetch('/app/sw.js', { cache: 'no-store' })).text()); liveVer = m && verParts(m[1]) ? m[1] : ''; } catch (e) {}
+  }
+  function verTag(v) {
+    const s = el('span', '', verText(v));
+    if (liveVer) s.className = v === liveVer ? 'ver ok' : 'ver old';
+    const m = verParts(v); if (m) s.title = 'Versión del ' + verDay(m.day);
+    return s;
+  }
+  // the list shows the device used last; the rest are in the person's sheet
+  function verCell(devs) {
+    if (!devs || !devs.length) return '—';
+    const c = add(el('span'), verTag(devs[0].v));
+    if (devs.length > 1) add(c, el('span', 'src', '+' + (devs.length - 1) + (devs.length > 2 ? ' equipos' : ' equipo')));
+    return c;
+  }
   async function loadUsers(q) {
     const box = clear($('#ulist')); add(box, el('p', 'empty', 'Buscando…'));
     try {
-      const { users } = await api('users', { q });
+      const [{ users, versions }] = await Promise.all([api('users', { q }), loadLive()]);
       clear(box).appendChild(table([
         { l: 'Correo', f: r => add(el('span'), r.email || '—', r.user_id ? null : el('span', 'src', 'sin cuenta aún')) },
         { l: 'Plan', f: r => r.plan ? add(el('span'), pill(r.plan), el('span', 'src', SRC_ES[r.source] || r.source || '')) : pill('free') },
         { l: 'Vence', f: r => r.plan ? (r.until ? day(r.until) : 'nunca') : '' },
         { l: 'Nota', f: r => r.note || '' },
         { l: 'Última vez', f: r => r.user_id ? ago(r.last_sign_in_at) : '' },
+        { l: 'Versión', f: r => r.user_id && versions ? verCell(versions[r.user_id]) : '' },
         { l: 'IA mes', k: 'ai_month', n: 1 },
         { l: 'Nube', f: r => +r.cloud_bytes ? bytes(r.cloud_bytes) : '', n: 1 },
       ], users, r => openUser(r.email)));
+      add(box, el('p', 'mut small', !versions ? 'Para ver la versión de cada quien falta correr supabase/app-versions.sql en Supabase.'
+        : 'Versión: la del último equipo que usó cada persona' + (liveVer ? '. La más reciente es ' + verText(liveVer) + ' (en verde)' : '') + '.'));
       if (users && users.length >= 100) add(box, el('p', 'mut small', 'Se muestran las primeras 100. Busca para afinar.'));
     } catch (e) { clear(box).appendChild(el('p', 'empty', e.message)); }
   }
@@ -332,7 +356,7 @@
 
   async function openUser(email) {
     const b = openSheet(); add(b, el('p', 'empty', 'Cargando…'));
-    let u; try { u = (await api('user', { email })).u; } catch (e) { clear(b).appendChild(el('p', 'empty', e.message)); return; }
+    let u, devs; try { const [d] = await Promise.all([api('user', { email }), loadLive()]); u = d.u; devs = d.versions && d.versions[u.user_id] || []; } catch (e) { clear(b).appendChild(el('p', 'empty', e.message)); return; }
     clear(b);
     add(b, el('h2', '', u.email));
     const cur = u.current;
@@ -347,6 +371,10 @@
     fact('IA desde siempre', num(u.ai_total) + ' usos');
     fact('Nube', +u.cloud_files ? bytes(u.cloud_bytes) + ' en ' + num(u.cloud_files) + ' archivos' : 'nada');
     add(b, el('h3', '', 'Cuenta'), facts);
+    if (devs.length) {
+      add(b, el('h3', '', 'Equipos'));
+      b.appendChild(table([{ l: 'Equipo', k: 'name' }, { l: 'Versión', f: r => verTag(r.v) }, { l: 'Último uso', f: r => verParts('|' + r.at) ? verDay(r.at) : '—' }], devs));
+    }
 
     add(b, el('h3', '', 'Planes'));
     const gb = el('button', 'btn sm', '+ Dar cortesía a este correo'); gb.type = 'button'; gb.addEventListener('click', () => openGrant(u.email)); b.appendChild(gb);
