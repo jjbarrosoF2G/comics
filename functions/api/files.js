@@ -39,15 +39,16 @@ async function hex(s) {
   return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 // who is calling: Supabase checks the token inside pulp_cloud_me() and answers user id, plan and storage used
-async function me(request, env) {
+// readOnly = only getting a file or cover: the plan doesn't matter, so it isn't asked for
+async function me(request, env, readOnly) {
   const auth = request.headers.get('Authorization') || '';
   if (!/^Bearer\s+\S+/.test(auth)) return null;
-  const r = await fetch(sb(env) + '/rest/v1/rpc/pulp_cloud_me', { method: 'POST', headers: { apikey: SB_KEY, Authorization: auth, 'Content-Type': 'application/json' }, body: '{}' });
+  const rpc = fn => fetch(sb(env) + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SB_KEY, Authorization: auth, 'Content-Type': 'application/json' }, body: '{}' });
+  // the plan comes from pulp_plan() (supabase/founders.sql), so no new SQL is needed for Plus and Founder storage
+  const [r, pr] = await Promise.all([rpc('pulp_cloud_me'), readOnly ? null : rpc('pulp_plan').catch(() => null)]);
   if (!r.ok) return null;
   const d = await r.json().catch(() => null);
   if (!d || !d.user_id) return null;
-  // the plan comes from pulp_plan() (supabase/founders.sql), so no new SQL is needed for Plus and Founder storage
-  const pr = await fetch(sb(env) + '/rest/v1/rpc/pulp_plan', { method: 'POST', headers: { apikey: SB_KEY, Authorization: auth, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => null);
   const p = pr && pr.ok ? await pr.json().catch(() => null) : null;
   d.plan = (p && p.plan) || (d.pro ? 'pro' : 'free');
   return d;
@@ -71,7 +72,7 @@ export async function onRequest({ request, env: cfEnv }) {
   const url = new URL(request.url), op = url.searchParams.get('op') || '';
   if (!env.PULP_FILES) return fail(503, 'not_set_up', 'The cloud library is not set up yet.');
   let u;
-  try { u = await me(request, env); } catch (e) { return fail(502, 'auth_unreachable', 'Could not check your account. Try again.'); }
+  try { u = await me(request, env, request.method === 'GET' && (op === 'cover' || op === 'get')); } catch (e) { return fail(502, 'auth_unreachable', 'Could not check your account. Try again.'); }
   if (!u) return fail(401, 'signed_out', 'Sign in to use your cloud library.');
   const quota = cloudGbFor(env, u.plan) * 1e9;
   u.pro = quota > 0; // may upload
