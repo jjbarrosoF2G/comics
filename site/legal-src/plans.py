@@ -66,7 +66,7 @@ def _paid(key, name):
 def table(app_url='https://app.pulpreader.com/'):
     start = f'<a class="cbtn ghost" href="{app_url}" target="_blank" rel="noopener">{_b("Empieza", "Start")}</a>'
     cols = [
-        ('', _b('Prueba', 'Trial'), '<small>US$</small>0', _b('7 días o 10 cómics', '7 days or 10 comics'),
+        ('', _b('Prueba', 'Trial'), '<small>US$</small>0', _b('7 días o 10 de tus cómics', '7 days or 10 of your comics'),
          f'<a class="cbtn ghost" href="{app_url}" target="_blank" rel="noopener">{_b("Pruébalo", "Try it")}</a>'),
         _paid('basic', _b('Básico', 'Basic')) + (start,),
         # Plus is the plan we most want to sell: highlighted, with the filled button (Joaquin 2026-12-17)
