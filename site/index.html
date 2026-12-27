@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pulp Reader · El lector de cómics para coleccionistas y creadores</title>
-<meta name="description" content="Pulp Reader es el lector de cómics para coleccionistas y creadores. Lee tus PDF, CBZ y CBR sin DRM: página, doble página, viñeta por viñeta o infinite scroll. Ahora también libros y lectura en voz alta. En español primero.">
+<meta name="description" content="Pulp Reader es el lector de cómics para coleccionistas y creadores. Lee tus PDF, CBZ y CBR sin DRM: página, doble página, viñeta por viñeta o infinite scroll. También libros y lectura en voz alta. En español primero.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://moryktiqumyfhhghcgws.supabase.co; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0b0b0c">
@@ -33,11 +33,11 @@
 <meta name="twitter:site" content="@pulpreaderapp">
 <meta name="twitter:image" content="https://pulpreader.com/og-v2.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Pulp Reader","alternateName":"Pulp Reader リーダー","applicationCategory":"EntertainmentApplication","operatingSystem":"Web","description":"The comic reader for collectors and creators. Reads your own DRM-free PDF, CBZ and CBR files.","url":"https://pulpreader.com/","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free trial: 7 days or 10 comics"},"sameAs":["https://www.instagram.com/pulpreader","https://www.tiktok.com/@pulpreader","https://www.threads.com/@pulpreader","https://x.com/pulpreaderapp","https://www.youtube.com/@pulpreaderapp"]}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Pulp Reader","applicationCategory":"EntertainmentApplication","operatingSystem":"Web","description":"The comic reader for collectors and creators. Reads your own DRM-free PDF, CBZ and CBR files.","url":"https://pulpreader.com/","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free trial: 7 days or 10 comics"},"sameAs":["https://www.instagram.com/pulpreader","https://www.tiktok.com/@pulpreader","https://www.threads.com/@pulpreader","https://x.com/pulpreaderapp","https://www.youtube.com/@pulpreaderapp"]}
 </script>
 <style>
 @font-face{font-family:"Hanken Grotesk";src:url(fonts/hanken-grotesk-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Dela Gothic One";src:url(fonts/dela-gothic-one-sub.woff2) format("woff2");font-display:swap}
+
 :root{--bg:#0b0b0c;--bg2:#121214;--card:#151517;--ink:#f4f4f2;--tx:#cfcfcb;--mut:#a3a3a0;--line:#2e2e32;--cy:#2fe3f7;--pk:#ff3fb0;--yl:#f4f4f2;--max:1140px}
 /* light sections */
 .w{--bg:#f2f2ef;--bg2:#fff;--ink:#0b0b0c;--tx:#3a3a38;--mut:#5b5b59;--line:#d2d2cd;--cy:#087a8c;--pk:#c4147c;background:var(--bg);color:var(--ink)}
@@ -49,7 +49,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotes
 a{color:var(--cy)}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
-.kana{font-family:"Dela Gothic One",sans-serif;font-weight:400}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:12px;top:-60px;background:var(--pk);color:var(--bg);padding:8px 14px;border-radius:8px;z-index:99;font-weight:800}
 .skip:focus{top:12px}
@@ -73,19 +72,28 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .btn.sm{padding:10px 16px;font-size:14px}
 @media (max-width:1080px){.navlinks{display:none}}
 .navlinks a{white-space:nowrap}
-@media (max-width:420px){.nav .btn.sm{display:none}}
+@media (max-width:420px){.nav .btn.sm{display:none}.hero .ctas{gap:10px}.hero .ctas .btn{padding:15px 15px}}
 
 /* hero: black-and-white art to the edge of the screen */
 .hero{position:relative;overflow:hidden;background:var(--bg);isolation:isolate}
 .hero .wrap{min-height:min(820px,calc(100vh - 64px));display:flex;align-items:center;padding-top:56px;padding-bottom:64px}
 .hero .wrap>div{width:min(600px,100%)}
-.hart{position:absolute;z-index:-1;right:0;top:0;width:54%;height:100%;object-fit:cover;object-position:50% 14%;-webkit-mask:linear-gradient(90deg,#0000,#0006 22%,#000 48%);mask:linear-gradient(90deg,#0000,#0006 22%,#000 48%)}
-.kicker{display:block;font-weight:650;font-size:16px;color:var(--ink)}
-.kicker::before{content:"";display:block;width:56px;height:5px;background:var(--cy);margin-bottom:18px}
+.hart{position:absolute;z-index:-1;right:0;top:0;width:54%;height:100%;overflow:hidden}
+.hart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 14%;visibility:hidden}
+.hart img.on{visibility:visible}
+.hart img.push{animation:push 4.4s linear both}
+@keyframes push{from{transform:scale(1)}to{transform:scale(1.07)}}
+.hart::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0b0c,#0b0b0ca6 22%,#0b0b0c00 48%)}
+.hp{position:absolute;z-index:1;left:56%;top:50%;height:min(44%,300px);transform:translate(-50%,-50%);visibility:hidden}
+.hart.burst .hp{visibility:visible}
+.hpause{all:unset;cursor:pointer;position:absolute;z-index:2;right:14px;bottom:14px;width:44px;height:44px;display:grid;place-items:center;opacity:.75}
+.hpause[hidden]{display:none}.hpause:hover,.hpause:focus-visible{opacity:1}.hpause:focus-visible{outline:2px solid var(--cy)}
+.hpause svg{width:20px;height:20px;fill:#fff}.hpause .pl,.hpause.off .pa{display:none}.hpause.off .pl{display:block}
+.hero h1::before{content:"";display:block;width:56px;height:5px;background:var(--cy);margin-bottom:22px}
 h1{font:680 clamp(40px,5.6vw,70px)/1 "Hanken Grotesk",sans-serif;letter-spacing:-.035em;margin:14px 0 20px;text-wrap:balance}
 h2,.whileh h3,.nvh,.aud h3{letter-spacing:-.025em}
-@media (max-width:900px){.hero .wrap{display:block;min-height:0;padding-top:0}.hart{position:static;display:block;width:100%;height:min(92vw,460px);-webkit-mask:linear-gradient(#000 62%,#0000);mask:linear-gradient(#000 62%,#0000)}.hero .wrap>div{margin-top:-34px;position:relative}}
-.lede{font-size:clamp(17px,1.9vw,20px);color:var(--tx);max-width:38em;margin:0 0 30px}
+@media (max-width:900px){.hero .wrap{display:block;min-height:0;padding-top:0}.hart{position:relative;z-index:0;width:100%;height:min(88vw,460px)}.hart::after{background:linear-gradient(#0b0b0c00 66%,#0b0b0c)}.hp{left:50%;top:47%;height:52%}.hpause{bottom:26px;right:8px}.hero .wrap>div{margin-top:6px}}
+.lede{font-size:clamp(17px,1.9vw,20px);color:var(--tx);max-width:28em;margin:0 0 30px;text-wrap:balance}
 .ctas{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .note{font-size:14px;color:var(--mut);margin-top:14px}
 
@@ -212,7 +220,7 @@ h2{font:680 clamp(30px,4.2vw,48px)/1.08 "Hanken Grotesk",sans-serif;margin:14px 
 @media (min-width:900px){#modos .grid.three{grid-template-columns:repeat(3,1fr)}}
 .nv{background:var(--bg)}
 .nvrow{display:grid;grid-template-columns:.8fr 1.2fr;gap:60px;align-items:center}
-.nvrow+.nvrow{margin-top:72px}
+.nv h2{margin-bottom:40px}.nv2{margin-top:110px}
 .nvrow.rev{grid-template-columns:1.2fr .8fr}.nvrow.rev .phone{order:2}
 @media (max-width:860px){.nvrow,.nvrow.rev{grid-template-columns:minmax(0,1fr);gap:34px}.nvrow.rev .phone{order:-1}}
 .nvh{font:680 28px/1.1 "Hanken Grotesk",sans-serif;margin:0 0 20px;color:var(--ink)}
@@ -254,9 +262,7 @@ button.vzp:hover{border-color:var(--cy)}button.vzp:focus-visible{outline:2px sol
 .cover img{display:block;width:100%;height:100%;object-fit:cover}
 .story p{color:var(--tx)}
 .story .big{font-size:20px;color:var(--ink)}
-.def{display:flex;gap:16px;align-items:baseline;margin-top:22px;padding:16px 18px;border-left:3px solid var(--pk);background:#ff3fb00f;border-radius:0}
-.def .kana{font-size:30px;color:var(--pk);flex:none}
-.def span{color:var(--tx)}
+
 
 /* join */
 .fpass .fine{font-size:13px;color:var(--mut);margin-top:14px}.fpass .fine a{color:var(--mut)}
@@ -359,17 +365,20 @@ footer a{color:var(--ink)}
 
 <main id="main">
 <section class="hero" id="top">
- <img class="hart" src="img/look/noir-v1.webp" width="1080" height="1809" fetchpriority="high" decoding="async" alt="Ilustración en blanco y negro: un detective con sombrero y una mujer de vestido oscuro bajo la lluvia" data-alt-en="Black-and-white illustration: a detective in a hat and a woman in a dark dress in the rain">
+ <div class="hart" id="hart">
+  <img class="on" src="img/look/noir-v1.webp" width="1080" height="1809" fetchpriority="high" decoding="async" alt="Ilustración en blanco y negro: un detective con sombrero y una mujer de vestido oscuro bajo la lluvia" data-alt-en="Black-and-white illustration: a detective in a hat and a woman in a dark dress in the rain">
+  <svg class="hp" viewBox="0 0 64 84" aria-hidden="true"><path fill="#ff3fb0" d="M0 20L16 4V68L0 84Z M20 0H52L64 12L48 28V16H20Z M64 17.6V44L52 56H20V40H48V33.6Z"/></svg>
+  <button type="button" class="hpause" id="hpause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M7 5h3.5v14H7zM13.500 5H17v14h-3.500z"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button>
+ </div>
  <div class="wrap">
   <div>
-   <span class="kicker"><span class="es">Nuevo: libros y lectura en voz alta</span><span class="en">New: books and read aloud</span></span>
    <h1>
     <span class="es">El lector de cómics para coleccionistas y creadores.</span>
     <span class="en">The comic reader for collectors and creators.</span>
    </h1>
    <p class="lede">
-    <span class="es">Lee tus propios PDF, CBZ y CBR sin DRM, como se merecen: página por página, a doble página, viñeta por viñeta o en infinite scroll. Y ahora también tus libros en PDF, y te los leemos en voz alta. Hecho en español primero. Tu biblioteca vive en tu dispositivo. No vendemos ni distribuimos cómics: es el lector para los tuyos.</span>
-    <span class="en">Read your own DRM-free PDF, CBZ and CBR files the way they deserve: page by page, as two-page spreads, panel by panel or in infinite scroll. And now your PDF books too, read aloud if you like. Built Spanish-first. Your library lives on your device. We don't sell or distribute comics: this is the reader for yours.</span>
+    <span class="es">Tus cómics y libros en PDF, CBZ y CBR, viñeta por viñeta o en voz alta.</span>
+    <span class="en">Your PDF, CBZ and CBR comics and books, panel by panel or read aloud.</span>
    </p>
    <div class="ctas">
     <a class="btn" href="https://app.pulpreader.com/" target="_blank" rel="noopener"><span class="es">Pruébalo gratis 7 días</span><span class="en">Try it free for 7 days</span> <span aria-hidden="true">→</span></a>
@@ -464,9 +473,8 @@ footer a{color:var(--ink)}
 
 <section class="s nv" id="libros-voz">
  <div class="wrap">
-  <div class="eyebrow"><span class="es">Nuevo</span><span class="en">New</span></div>
-  <h2><span class="es">Ahora también libros. Y te los leemos en voz alta.</span><span class="en">Now books too. And we'll read them to you.</span></h2>
-  <p class="sub"><span class="es">Pulp Reader ya no es solo para cómics: abre tus libros en PDF con letra cómoda, y escucha tus cómics y tus libros con voces de verdad.</span><span class="en">Pulp Reader isn't just for comics anymore: open your PDF books with comfortable type, and listen to your comics and books with real voices.</span></p>
+  <div class="eyebrow"><span class="es">Libros</span><span class="en">Books</span></div>
+  <h2><span class="es">Tus libros también van aquí.</span><span class="en">Your books belong here too.</span></h2>
  </div>
  <div class="wrap nvrow">
   <div class="phone bkph">
@@ -482,13 +490,16 @@ footer a{color:var(--ink)}
    </div>
   </div>
   <div class="libtxt">
-   <h3 class="nvh"><span class="es">Modo libros</span><span class="en">Books mode</span></h3>
    <ul>
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg><div><b><span class="es">Sabe solo si es cómic o libro</span><span class="en">Knows by itself if it's a comic or a book</span></b><span class="es">Al agregar un PDF, Pulp Reader detecta si es un libro y lo acomoda en tu biblioteca Libros. Tus cómics se quedan en Cómics.</span><span class="en">When you add a PDF, Pulp Reader spots whether it's a book and files it in your Books library. Your comics stay in Comics.</span></div></li>
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v14a2 2 0 0 0 2 2h12"/><path d="M3 7h14a2 2 0 0 1 2 2v12"/></svg><div><b><span class="es">Páginas limpias</span><span class="en">Clean pages</span></b><span class="es">Recorta los márgenes en blanco y te deja leer de corrido, deslizando hacia abajo, con el tamaño de página que prefieras.</span><span class="en">It trims the blank margins and lets you read straight through, scrolling down, at the page size you like.</span></div></li>
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l5-14 5 14M5 14h6"/><path d="M15 19l3.5-9 3.5 9M16.2 16h4.6"/></svg><div><b><span class="es">Vista Texto, con letra grande</span><span class="en">Text view, with big type</span></b><span class="es">Si tu PDF trae texto, cámbialo a una columna con la letra del tamaño que quieras y fondo papel, gris u oscuro.</span><span class="en">If your PDF carries text, switch it to a single column with the type size you want on a paper, grey or dark background.</span></div></li>
    </ul>
   </div>
+ </div>
+ <div class="wrap nv2">
+  <div class="eyebrow"><span class="es">Voz alta</span><span class="en">Read aloud</span></div>
+  <h2><span class="es">Tus cómics y libros, leídos en voz alta.</span><span class="en">Your comics and books, read out loud.</span></h2>
  </div>
  <div class="wrap nvrow rev">
   <div class="phone ckph">
@@ -509,7 +520,6 @@ footer a{color:var(--ink)}
    </div>
   </div>
   <div class="libtxt">
-   <h3 class="nvh"><span class="es">Leer en voz alta</span><span class="en">Read aloud</span></h3>
    <ul>
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><div><b><span class="es">Voces Pulp: narrador, hombre y mujer</span><span class="en">Pulp voices: narrator, man and woman</span></b><span class="es">Pulp Reader lee cada globo con la voz de quien habla, y los textos de apoyo con la del narrador. Como una radionovela de tu cómic.</span><span class="en">Pulp Reader reads every balloon in the voice of whoever is speaking, and the captions in the narrator's. Like a radio drama of your comic.</span></div></li>
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg><div><b><span class="es">Tus libros, narrados</span><span class="en">Your books, narrated</span></b><span class="es">En los libros, el narrador lee los párrafos de corrido, página tras página, mientras tú descansas la vista.</span><span class="en">In books, the narrator reads the paragraphs straight through, page after page, while you rest your eyes.</span></div></li>
@@ -602,7 +612,6 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
    <p class="big"><span class="es">Antes de los superhéroes estaban las pulps.</span><span class="en">Before superheroes, there were the pulps.</span></p>
    <p><span class="es">Revistas baratas impresas en papel de pulpa de madera, de finales del siglo XIX a los años 50, llenas de detectives, aventureros y héroes enmascarados. De ahí salieron los cómics, y también la ciencia ficción oscura que años después se volvió cyberpunk.</span><span class="en">Cheap magazines printed on wood-pulp paper, from the late 1800s to the 1950s, packed with detectives, adventurers and masked heroes. Comics grew out of them, and so did the dark science fiction that later became cyberpunk.</span></p>
    <p><span class="es">Pulp Reader junta las dos puntas de esa historia: el papel de siempre y el neón del futuro.</span><span class="en">Pulp Reader joins both ends of that story: the paper of the past and the neon of the future.</span></p>
-   <div class="def"><span class="kana">リーダー</span><span><span class="es"><b>rīdā</b>: "lector" en japonés. Un guiño al manga, que también se lee aquí.</span><span class="en"><b>rīdā</b>: Japanese for "reader". A nod to manga, which reads great here too.</span></span></div>
   </div>
  </div>
 </section>
@@ -748,6 +757,32 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
   document.querySelectorAll('a[href^="https://app.pulpreader.com/"]').forEach(function(a){a.href='https://app.pulpreader.com/?lang='+l});
  }
  document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.lang,true)})});
+
+ // hero: hold one drawing with a slow push, then four hard cuts behind the fixed p, then the next drawing.
+ // Cuts are 0.36 s apart (under 3 per second). Stops off screen, in a hidden tab, on pause, and never starts with reduced motion or data saver.
+ (function(){
+  var box=document.getElementById('hart'),bt=document.getElementById('hpause'),first=box.querySelector('img');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData))return;
+  var im=[first],N=['hero','cloak','rider','eyes','wheel'],HOLD=[0,1,2,3],hold=0,cut=0,timer=0,seen=true,paused=false;
+  function label(){bt.setAttribute('aria-label',document.documentElement.lang==='en'?(paused?'Play animation':'Pause animation'):(paused?'Reanudar animación':'Pausar animación'));bt.classList.toggle('off',paused)}
+  function show(i,push){im.forEach(function(x,n){x.classList.toggle('on',n===i);x.classList.toggle('push',push&&n===i)})}
+  function step(){
+   if(cut<4){box.classList.add('burst');show((HOLD[hold]+[3,4,2,5][cut])%6,false);cut++;timer=setTimeout(step,360)}
+   else{box.classList.remove('burst');cut=0;hold=(hold+1)%HOLD.length;show(HOLD[hold],true);timer=setTimeout(step,4200)}
+  }
+  function sync(){clearTimeout(timer);timer=0;if(seen&&!paused&&!document.hidden)timer=setTimeout(step,cut?360:1100);}
+  function start(){
+   Promise.all(N.map(function(n){var x=new Image();x.alt='';x.src='img/look/'+n+'-v1.webp';if(n==='hero')x.style.objectPosition='50% 0';im.push(x);return x.decode()})).then(function(){
+    im.slice(1).forEach(function(x){box.insertBefore(x,box.querySelector('.hp'))});
+    label();bt.hidden=false;
+    bt.addEventListener('click',function(){paused=!paused;if(paused){box.classList.remove('burst');cut=0;show(HOLD[hold],false)}label();sync()});
+    document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',label)});
+    document.addEventListener('visibilitychange',sync);
+    if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;sync()}).observe(box);else sync();
+   }).catch(function(){});
+  }
+  if(document.readyState==='complete')start();else addEventListener('load',start);
+ })();
 
  // waitlist forms
  var tpl=document.getElementById('wlTpl'), n=0;
