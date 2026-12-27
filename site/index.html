@@ -74,24 +74,30 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .navlinks a{white-space:nowrap}
 @media (max-width:420px){.nav .btn.sm{display:none}.hero .ctas{gap:10px}.hero .ctas .btn{padding:15px 15px}}
 
-/* hero: the app itself, recorded in use */
-.hero{position:relative;overflow:hidden;background:var(--bg);isolation:isolate}
+/* hero: printed comics fly into the phone, then the app itself in use. Full width behind the words on
+   computers (hero-wide), above the words on phones (hero-tall) */
+.hero{position:relative;overflow:hidden;background:#0b0b0c;isolation:isolate}
 .hero .wrap{min-height:min(820px,calc(100vh - 64px));display:flex;align-items:center;padding-top:56px;padding-bottom:64px}
-.hero .wrap>div{width:min(560px,50%)}
-.hart{position:absolute;right:max(22px,calc((100vw - var(--max))/2 + 22px));top:0;bottom:0;width:min(44%,470px);display:flex;flex-direction:column;justify-content:center}
-.dev{position:relative;width:min(100%,calc((min(820px,100vh - 64px) - 130px)*.75));margin:0 auto;border:9px solid #1c1c1f;border-radius:26px;box-shadow:0 0 0 1px #3a3a3f;background:#0b0b0c}
-.dev video{display:block;width:100%;height:auto;aspect-ratio:3/4;border-radius:17px;background:#0b0b0c center/cover}
-:root[lang=es] .dev video{background-image:url(video/reader-v2-es.webp)}:root[lang=en] .dev video{background-image:url(video/reader-v2-en.webp)}
-.hcap{margin:20px auto 0;height:22px;font-weight:650;font-size:15px;line-height:22px;color:var(--ink);text-align:center}
-.hcap:not(:empty)::before{content:"";display:inline-block;width:28px;height:4px;background:var(--cy);margin-right:12px;vertical-align:4px}
-.hpause{all:unset;cursor:pointer;position:absolute;right:0;bottom:-58px;width:44px;height:44px;display:grid;place-items:center;opacity:.7}
+.hero .wrap>div{width:min(560px,47%)}
+.hart{position:absolute;inset:0;z-index:-1;--vw:min(100vw,1560px);--vr:max(0px,calc((100vw - 2100px)/2))}
+.hart video{position:absolute;top:0;right:var(--vr);width:var(--vw);height:100%;object-fit:cover;object-position:74% 50%;background:#0b0b0c 74% 50%/cover no-repeat}
+:root[lang=es] .hart video{background-image:url(video/hero-wide-v1-es.webp)}:root[lang=en] .hart video{background-image:url(video/hero-wide-v1-en.webp)}
+.hart::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(11,11,12,.94),rgba(11,11,12,.8) 36%,rgba(11,11,12,0) 56%),linear-gradient(0deg,#0b0b0c,rgba(11,11,12,0) 14%)}
+.hcap{position:absolute;z-index:1;left:calc(100% - var(--vr) - var(--vw)*.265);bottom:20px;transform:translateX(-50%);margin:0;padding:7px 14px 8px;background:#0b0b0c;font-weight:650;font-size:15px;line-height:22px;color:var(--ink);white-space:nowrap}
+.hcap:empty{display:none}
+.hcap::before{content:"";display:inline-block;width:28px;height:4px;background:var(--cy);margin-right:12px;vertical-align:4px}
+.hpause{all:unset;cursor:pointer;position:absolute;z-index:2;right:14px;bottom:14px;width:44px;height:44px;display:grid;place-items:center;opacity:.8}
 .hpause:hover,.hpause:focus-visible{opacity:1}.hpause:focus-visible{outline:2px solid var(--cy)}
 .hpause svg{width:18px;height:18px;fill:#fff}.hpause .pl,.hpause.off .pa{display:none}.hpause.off .pl{display:block}
 .hero h1::before{content:"";display:block;width:56px;height:5px;background:var(--cy);margin-bottom:22px}
 .hero h1{font-size:clamp(37px,4.9vw,64px)}
 h1{font:680 clamp(40px,5.6vw,70px)/1 "Hanken Grotesk",sans-serif;letter-spacing:-.035em;margin:14px 0 20px;text-wrap:balance}
 h2,.whileh h3,.nvh,.aud h3{letter-spacing:-.025em}
-@media (max-width:900px){.hero .wrap{display:block;min-height:0;padding-top:0}.hart{position:static;width:auto;padding:22px 22px 0}.hero h1{margin-top:0}.hero h1::before{display:none}.dev{width:min(58vw,33vh,330px);border-width:7px;border-radius:22px}.dev video{border-radius:15px}.hcap{margin-top:14px}.hpause{right:-52px;bottom:-4px}.hero .wrap>div{width:100%;margin-top:22px}}
+@media (min-width:1561px){.hart video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}}
+@media (min-width:2101px){.hart video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 82%,transparent)}}
+@media (max-width:900px){.hero .wrap{display:block;min-height:0;padding-top:0}.hart{position:relative;inset:auto;height:min(116vw,54vh,560px)}.hart::after{background:linear-gradient(0deg,#0b0b0c,rgba(11,11,12,0) 16%)}.hero h1{margin-top:0}.hero h1::before{display:none}.hcap{bottom:10px;font-size:14px}.hpause{right:4px;bottom:3px}.hero .wrap>div{width:100%;margin-top:18px}}
+@media (max-width:900px) and (min-width:601px){.hart video{object-position:88% 50%;background-position:88% 50%}.hcap{left:62%}}
+@media (max-width:600px){.hart video{object-position:50% 20%;background-position:50% 20%}:root[lang=es] .hart video{background-image:url(video/hero-tall-v1-es.webp)}:root[lang=en] .hart video{background-image:url(video/hero-tall-v1-en.webp)}.hcap{left:50%}}
 .lede{font-size:clamp(17px,1.9vw,20px);color:var(--tx);max-width:27em;margin:0 0 30px;text-wrap:balance}
 .ctas{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .note{font-size:14px;color:var(--mut);margin-top:14px}
@@ -365,10 +371,8 @@ footer a{color:var(--ink)}
 <main id="main">
 <section class="hero" id="top">
  <div class="hart" id="hart">
-  <div class="dev">
-   <video id="hv" width="720" height="960" muted loop playsinline preload="none" aria-label="Pulp Reader en uso: pasar página, leer viñeta por viñeta, escuchar un cómic, agrandar la letra de un libro y ver la biblioteca"></video>
-   <button type="button" class="hpause off" id="hpause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M7 5h3.5v14H7zM13.500 5H17v14h-3.500z"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button>
-  </div>
+  <video id="hv" muted loop playsinline preload="none" aria-label="Cómics impresos vuelan hacia un teléfono y se vuelven tu biblioteca en Pulp Reader; después, la app en uso: pasar página, leer viñeta por viñeta, escuchar un cómic y agrandar la letra de un libro"></video>
+  <button type="button" class="hpause off" id="hpause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M7 5h3.5v14H7zM13.500 5H17v14h-3.500z"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button>
   <p class="hcap" id="hcap" aria-hidden="true"></p>
  </div>
  <div class="wrap">
@@ -759,23 +763,25 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
  }
  document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.lang,true)})});
 
- // hero: a short recording of the app itself (site/video, one per language), with a caption that follows it.
+ // hero: printed comics fly into the phone and become the library, then the app in use (site/video: one per language and
+ // shape, wide for computers and tall for phones up to 600 px), with a caption that follows it.
  // Plays only while on screen. Reduced motion, data saver or a browser that refuses autoplay: still picture + play button.
  (function(){
   var v=document.getElementById('hv'),bt=document.getElementById('hpause'),cap=document.getElementById('hcap'),lang='',seen=false;
   var still=matchMedia('(prefers-reduced-motion: reduce)').matches||!!(navigator.connection&&navigator.connection.saveData),want=!still;
-  var AT=[0,2.13,5.1,7.83,10.27],C={es:['Pasa la página como en papel','Viñeta por viñeta','Tus cómics, en voz alta','Tus libros, con letra a tu medida','Tu colección en su librero'],en:['Turn the page like paper','Panel by panel','Your comics, read aloud','Your books, in the size you like','Your collection on its shelf']};
+  var AT=[0,2.75,4.45,6.95,9.25,11.05],C={es:['Todos tus cómics, en tu teléfono','Pasa la página como en papel','Viñeta por viñeta','Tus cómics, en voz alta','Tus libros, con letra a tu medida','Todos tus cómics, en tu teléfono'],en:['All your comics, on your phone','Turn the page like paper','Panel by panel','Your comics, read aloud','Your books, in the size you like','All your comics, on your phone']};
+  var tall=matchMedia('(max-width:600px)');
   function en(){return document.documentElement.lang==='en'}
   function caption(){var t=v.currentTime,i=0;AT.forEach(function(a,n){if(t>=a-.05)i=n});var s=C[en()?'en':'es'][i];if(cap.textContent!==s)cap.textContent=s}
   function paint(){var on=!v.paused;bt.classList.toggle('off',!on);bt.setAttribute('aria-label',en()?(on?'Pause video':'Play video'):(on?'Pausar video':'Reproducir video'))}
   function sync(){
-   if(want&&seen&&!document.hidden){var l=en()?'en':'es';if(lang!==l){lang=l;v.src='video/reader-v2-'+l+'.mp4'}var p=v.play();if(p&&p.catch)p.catch(function(e){if(e.name==='NotAllowedError'){want=false;paint()}})}
+   if(want&&seen&&!document.hidden){var l=(tall.matches?'tall':'wide')+'-v1-'+(en()?'en':'es');if(lang!==l){lang=l;v.src='video/hero-'+l+'.mp4'}var p=v.play();if(p&&p.catch)p.catch(function(e){if(e.name==='NotAllowedError'){want=false;paint()}})}
    else v.pause();
    caption();paint();
   }
   ['play','pause'].forEach(function(e){v.addEventListener(e,paint)});v.addEventListener('timeupdate',caption);
   bt.addEventListener('click',function(){want=v.paused;sync()});
-  document.addEventListener('visibilitychange',sync);
+  document.addEventListener('visibilitychange',sync);if(tall.addEventListener)tall.addEventListener('change',sync);
   document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){setTimeout(sync,0)})});
   if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;sync()},{threshold:.25}).observe(v);else{seen=true;sync()}
   caption();paint();
