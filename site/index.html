@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pulp Reader · El lector de cómics para coleccionistas y creadores</title>
-<meta name="description" content="Pulp Reader es el lector de cómics para coleccionistas y creadores. Lee tus PDF, CBZ y CBR sin DRM: página, doble página, viñeta por viñeta o infinite scroll. También libros y lectura en voz alta. En español primero.">
+<meta name="description" content="La mejor experiencia de lectura para tus archivos PDF, CBZ y CBR. Casi se te olvida que es digital. Cómics y libros, sin DRM, en español primero.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://moryktiqumyfhhghcgws.supabase.co; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0b0b0c">
@@ -22,7 +22,7 @@
 <meta property="og:site_name" content="Pulp Reader">
 <meta property="og:url" content="https://pulpreader.com/">
 <meta property="og:title" content="Pulp Reader · El lector de cómics para coleccionistas y creadores">
-<meta property="og:description" content="Lee tus PDF, CBZ y CBR sin DRM: página, doble página, viñeta por viñeta o infinite scroll. Prueba la beta.">
+<meta property="og:description" content="La mejor experiencia de lectura para tus archivos PDF, CBZ y CBR. Casi se te olvida que es digital.">
 <meta property="og:image" content="https://pulpreader.com/og-v2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -74,26 +74,25 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .navlinks a{white-space:nowrap}
 @media (max-width:420px){.nav .btn.sm{display:none}.hero .ctas{gap:10px}.hero .ctas .btn{padding:15px 15px}}
 
-/* hero: black-and-white art to the edge of the screen */
+/* hero: the app itself, recorded in use */
 .hero{position:relative;overflow:hidden;background:var(--bg);isolation:isolate}
 .hero .wrap{min-height:min(820px,calc(100vh - 64px));display:flex;align-items:center;padding-top:56px;padding-bottom:64px}
-.hero .wrap>div{width:min(600px,100%)}
-.hart{position:absolute;z-index:-1;right:0;top:0;width:54%;height:100%;overflow:hidden}
-.hart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 14%;visibility:hidden}
-.hart img.on{visibility:visible}
-.hart img.push{animation:push 4.4s linear both}
-@keyframes push{from{transform:scale(1)}to{transform:scale(1.07)}}
-.hart::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0b0c,#0b0b0ca6 22%,#0b0b0c00 48%)}
-.hp{position:absolute;z-index:1;left:56%;top:50%;height:min(44%,300px);transform:translate(-50%,-50%);visibility:hidden}
-.hart.burst .hp{visibility:visible}
-.hpause{all:unset;cursor:pointer;position:absolute;z-index:2;right:14px;bottom:14px;width:44px;height:44px;display:grid;place-items:center;opacity:.75}
-.hpause[hidden]{display:none}.hpause:hover,.hpause:focus-visible{opacity:1}.hpause:focus-visible{outline:2px solid var(--cy)}
-.hpause svg{width:20px;height:20px;fill:#fff}.hpause .pl,.hpause.off .pa{display:none}.hpause.off .pl{display:block}
+.hero .wrap>div{width:min(560px,50%)}
+.hart{position:absolute;right:max(22px,calc((100vw - var(--max))/2 + 22px));top:0;bottom:0;width:min(44%,470px);display:flex;flex-direction:column;justify-content:center}
+.dev{position:relative;width:min(100%,calc((min(820px,100vh - 64px) - 130px)*.75));margin:0 auto;border:9px solid #1c1c1f;border-radius:26px;box-shadow:0 0 0 1px #3a3a3f;background:#0b0b0c}
+.dev video{display:block;width:100%;height:auto;aspect-ratio:3/4;border-radius:17px;background:#0b0b0c center/cover}
+:root[lang=es] .dev video{background-image:url(video/reader-v1-es.webp)}:root[lang=en] .dev video{background-image:url(video/reader-v1-en.webp)}
+.hcap{margin:20px auto 0;height:22px;font-weight:650;font-size:15px;line-height:22px;color:var(--ink);text-align:center}
+.hcap:not(:empty)::before{content:"";display:inline-block;width:28px;height:4px;background:var(--cy);margin-right:12px;vertical-align:4px}
+.hpause{all:unset;cursor:pointer;position:absolute;right:0;bottom:-58px;width:44px;height:44px;display:grid;place-items:center;opacity:.7}
+.hpause:hover,.hpause:focus-visible{opacity:1}.hpause:focus-visible{outline:2px solid var(--cy)}
+.hpause svg{width:18px;height:18px;fill:#fff}.hpause .pl,.hpause.off .pa{display:none}.hpause.off .pl{display:block}
 .hero h1::before{content:"";display:block;width:56px;height:5px;background:var(--cy);margin-bottom:22px}
+.hero h1{font-size:clamp(37px,4.9vw,64px)}
 h1{font:680 clamp(40px,5.6vw,70px)/1 "Hanken Grotesk",sans-serif;letter-spacing:-.035em;margin:14px 0 20px;text-wrap:balance}
 h2,.whileh h3,.nvh,.aud h3{letter-spacing:-.025em}
-@media (max-width:900px){.hero .wrap{display:block;min-height:0;padding-top:0}.hart{position:relative;z-index:0;width:100%;height:min(88vw,460px)}.hart::after{background:linear-gradient(#0b0b0c00 66%,#0b0b0c)}.hp{left:50%;top:47%;height:52%}.hpause{bottom:26px;right:8px}.hero .wrap>div{margin-top:6px}}
-.lede{font-size:clamp(17px,1.9vw,20px);color:var(--tx);max-width:28em;margin:0 0 30px;text-wrap:balance}
+@media (max-width:900px){.hero .wrap{display:block;min-height:0;padding-top:0}.hart{position:static;width:auto;padding:22px 22px 0}.hero h1{margin-top:0}.hero h1::before{display:none}.dev{width:min(58vw,33vh,330px);border-width:7px;border-radius:22px}.dev video{border-radius:15px}.hcap{margin-top:14px}.hpause{right:-52px;bottom:-4px}.hero .wrap>div{width:100%;margin-top:22px}}
+.lede{font-size:clamp(17px,1.9vw,20px);color:var(--tx);max-width:27em;margin:0 0 30px;text-wrap:balance}
 .ctas{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .note{font-size:14px;color:var(--mut);margin-top:14px}
 
@@ -366,9 +365,11 @@ footer a{color:var(--ink)}
 <main id="main">
 <section class="hero" id="top">
  <div class="hart" id="hart">
-  <img class="on" src="img/look/noir-v1.webp" width="1080" height="1809" fetchpriority="high" decoding="async" alt="Ilustración en blanco y negro: un detective con sombrero y una mujer de vestido oscuro bajo la lluvia" data-alt-en="Black-and-white illustration: a detective in a hat and a woman in a dark dress in the rain">
-  <svg class="hp" viewBox="0 0 64 84" aria-hidden="true"><path fill="#ff3fb0" d="M0 20L16 4V68L0 84Z M20 0H52L64 12L48 28V16H20Z M64 17.6V44L52 56H20V40H48V33.6Z"/></svg>
-  <button type="button" class="hpause" id="hpause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M7 5h3.5v14H7zM13.500 5H17v14h-3.500z"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button>
+  <div class="dev">
+   <video id="hv" width="720" height="960" muted loop playsinline preload="none" aria-label="Pulp Reader en uso: pasar página, leer viñeta por viñeta, escuchar un cómic, agrandar la letra de un libro y ver la biblioteca"></video>
+   <button type="button" class="hpause off" id="hpause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M7 5h3.5v14H7zM13.500 5H17v14h-3.500z"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button>
+  </div>
+  <p class="hcap" id="hcap" aria-hidden="true"></p>
  </div>
  <div class="wrap">
   <div>
@@ -377,8 +378,8 @@ footer a{color:var(--ink)}
     <span class="en">The comic reader for collectors and creators.</span>
    </h1>
    <p class="lede">
-    <span class="es">Tus cómics y libros en PDF, CBZ y CBR, viñeta por viñeta o en voz alta.</span>
-    <span class="en">Your PDF, CBZ and CBR comics and books, panel by panel or read aloud.</span>
+    <span class="es">La mejor experiencia de lectura para tus archivos PDF, CBZ y CBR. Casi se te olvida que es digital.</span>
+    <span class="en">The best reading experience for your PDF, CBZ and CBR files. You'll almost forget it's digital.</span>
    </p>
    <div class="ctas">
     <a class="btn" href="https://app.pulpreader.com/" target="_blank" rel="noopener"><span class="es">Pruébalo gratis 7 días</span><span class="en">Try it free for 7 days</span> <span aria-hidden="true">→</span></a>
@@ -735,10 +736,10 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
  var T={
   es:{ph:'tu@correo.com',ok:'¡Bienvenido a la comunidad! Te escribimos cuando haya novedades.',dup:'Ya estabas suscrito. ¡Gracias!',bad:'Revisa tu correo, parece que le falta algo.',err:'No se pudo guardar. Intenta otra vez en un momento.',busy:'Guardando…',
       title:'Pulp Reader · El lector de cómics para coleccionistas y creadores',
-      desc:'Pulp Reader es el lector de cómics para coleccionistas y creadores. Lee tus PDF, CBZ y CBR sin DRM: página, doble página, viñeta por viñeta o infinite scroll. En español primero.'},
+      desc:'La mejor experiencia de lectura para tus archivos PDF, CBZ y CBR. Casi se te olvida que es digital. Cómics y libros, sin DRM, en español primero.'},
   en:{ph:'you@email.com',ok:"Welcome to the community! We'll write when there's news.",dup:"You were already subscribed. Thanks!",bad:'Check your email address, something looks off.',err:"Couldn't save that. Please try again in a moment.",busy:'Saving…',
       title:'Pulp Reader · The comic reader for collectors and creators',
-      desc:'Pulp Reader is the comic reader for collectors and creators. Read your own DRM-free PDF, CBZ and CBR files: page, two-page, panel by panel or infinite scroll.'}
+      desc:'The best reading experience for your PDF, CBZ and CBR files. You\'ll almost forget it\'s digital. Comics and books, DRM-free.'}
  };
  function pick(){
   var q=(location.search.match(/[?&]lang=(es|en)/)||[])[1]; if(q) return q;
@@ -758,30 +759,26 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
  }
  document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.lang,true)})});
 
- // hero: hold one drawing with a slow push, then four hard cuts behind the fixed p, then the next drawing.
- // Cuts are 0.36 s apart (under 3 per second). Stops off screen, in a hidden tab, on pause, and never starts with reduced motion or data saver.
+ // hero: a short recording of the app itself (site/video, one per language), with a caption that follows it.
+ // Plays only while on screen. Reduced motion, data saver or a browser that refuses autoplay: still picture + play button.
  (function(){
-  var box=document.getElementById('hart'),bt=document.getElementById('hpause'),first=box.querySelector('img');
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData))return;
-  var im=[first],N=['hero','cloak','rider','eyes','wheel'],HOLD=[0,1,2,3],hold=0,cut=0,timer=0,seen=true,paused=false;
-  function label(){bt.setAttribute('aria-label',document.documentElement.lang==='en'?(paused?'Play animation':'Pause animation'):(paused?'Reanudar animación':'Pausar animación'));bt.classList.toggle('off',paused)}
-  function show(i,push){im.forEach(function(x,n){x.classList.toggle('on',n===i);x.classList.toggle('push',push&&n===i)})}
-  function step(){
-   if(cut<4){box.classList.add('burst');show((HOLD[hold]+[3,4,2,5][cut])%6,false);cut++;timer=setTimeout(step,360)}
-   else{box.classList.remove('burst');cut=0;hold=(hold+1)%HOLD.length;show(HOLD[hold],true);timer=setTimeout(step,4200)}
+  var v=document.getElementById('hv'),bt=document.getElementById('hpause'),cap=document.getElementById('hcap'),lang='',seen=false;
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches||!!(navigator.connection&&navigator.connection.saveData),want=!still;
+  var AT=[0,2.13,5.1,7.83,10.27],C={es:['Pasa la página como en papel','Viñeta por viñeta','Tus cómics, en voz alta','Tus libros, con letra a tu medida','Tu colección en su librero'],en:['Turn the page like paper','Panel by panel','Your comics, read aloud','Your books, in the size you like','Your collection on its shelf']};
+  function en(){return document.documentElement.lang==='en'}
+  function caption(){var t=v.currentTime,i=0;AT.forEach(function(a,n){if(t>=a-.05)i=n});var s=C[en()?'en':'es'][i];if(cap.textContent!==s)cap.textContent=s}
+  function paint(){var on=!v.paused;bt.classList.toggle('off',!on);bt.setAttribute('aria-label',en()?(on?'Pause video':'Play video'):(on?'Pausar video':'Reproducir video'))}
+  function sync(){
+   if(want&&seen&&!document.hidden){var l=en()?'en':'es';if(lang!==l){lang=l;v.src='video/reader-v1-'+l+'.mp4'}var p=v.play();if(p&&p.catch)p.catch(function(e){if(e.name==='NotAllowedError'){want=false;paint()}})}
+   else v.pause();
+   caption();paint();
   }
-  function sync(){clearTimeout(timer);timer=0;if(seen&&!paused&&!document.hidden)timer=setTimeout(step,cut?360:1100);}
-  function start(){
-   Promise.all(N.map(function(n){var x=new Image();x.alt='';x.src='img/look/'+n+'-v1.webp';if(n==='hero')x.style.objectPosition='50% 0';im.push(x);return x.decode()})).then(function(){
-    im.slice(1).forEach(function(x){box.insertBefore(x,box.querySelector('.hp'))});
-    label();bt.hidden=false;
-    bt.addEventListener('click',function(){paused=!paused;if(paused){box.classList.remove('burst');cut=0;show(HOLD[hold],false)}label();sync()});
-    document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',label)});
-    document.addEventListener('visibilitychange',sync);
-    if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;sync()}).observe(box);else sync();
-   }).catch(function(){});
-  }
-  if(document.readyState==='complete')start();else addEventListener('load',start);
+  ['play','pause'].forEach(function(e){v.addEventListener(e,paint)});v.addEventListener('timeupdate',caption);
+  bt.addEventListener('click',function(){want=v.paused;sync()});
+  document.addEventListener('visibilitychange',sync);
+  document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){setTimeout(sync,0)})});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;sync()},{threshold:.25}).observe(v);else{seen=true;sync()}
+  caption();paint();
  })();
 
  // waitlist forms
