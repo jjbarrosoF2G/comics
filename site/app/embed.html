@@ -25,9 +25,8 @@ svg{display:block}
 /* top bar */
 #top{flex:none;height:var(--bar);display:flex;align-items:center;gap:6px;padding:0 6px 0 8px;background:linear-gradient(#0d0b1a,#09081300);border-bottom:1px solid var(--line);position:relative;z-index:3}
 #logo{display:flex;align-items:center;gap:5px;flex:none;text-decoration:none;color:var(--text)}
-#logo svg{width:30px;height:28px;overflow:visible;filter:drop-shadow(0 0 4px rgba(255,63,180,.55))}
-#logo path{fill:none;stroke:var(--pink);stroke-width:5;stroke-linejoin:round}
-#logo text{fill:var(--cyan);font-family:"Hanken Grotesk",system-ui,sans-serif;font-weight:900;font-size:50px}
+#logo svg{width:21px;height:28px}
+#logo path{fill:#ff3fb0}
 #logo b{font-weight:900;font-size:15px;letter-spacing:.02em}
 #logo i{font-style:normal;font-size:8px;letter-spacing:.3em;color:var(--cyan);margin-left:1px}
 #title{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
@@ -164,7 +163,7 @@ html.fs #fsOn,html:not(.fs) #fsOff{display:none}
 <body>
 <header id="top">
   <a id="logo" href="https://pulpreader.com/" target="_blank" rel="noopener" title="Pulp Reader" aria-label="Pulp Reader (opens in a new tab)">
-    <svg viewBox="10 14 80 75" aria-hidden="true"><path d="M50 18C71 18 86 30 86 45C86 60 71 71 52 71L32 85L37 69C22 65 14 56 14 45C14 30 29 18 50 18Z"/><text x="49.5" y="54" text-anchor="middle">p</text></svg>
+    <svg viewBox="0 0 64 84" aria-hidden="true"><path d="M0 20L16 4V68L0 84Z M20 0H52L64 12L48 28V16H20Z M64 17.6V44L52 56H20V40H48V33.6Z"/></svg>
     <b>pulp</b><i>READER</i>
   </a>
   <div id="title"></div>

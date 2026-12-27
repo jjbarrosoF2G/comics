@@ -9,10 +9,8 @@
 :root{--bg:#07060f;--card:#120d24;--line:#2a3156;--fg:#e9f9ff;--mut:#9aa3c7;--acc:#ff3fb4;--cy:#3ef3ff;--pk:#ff3fb4}
 *{box-sizing:border-box}body{margin:0;font:15px "Hanken Grotesk",-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg)}
 header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid #3ef3ff2e}
-.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}.logo svg{width:40px;height:38px;overflow:visible;flex:none}
-.wm{position:relative;display:inline-block;font:800 26px/1 "Hanken Grotesk",sans-serif;letter-spacing:-.01em;padding-bottom:12px;text-shadow:0 0 10px #3ef3ff80}
-.wm small{position:absolute;left:1px;bottom:0;font:600 8px/1 "Hanken Grotesk",sans-serif;letter-spacing:.45em;color:var(--cy);text-shadow:none}
-.wm em{position:absolute;left:calc(100% + 10px);bottom:0;font:400 9px/1 "Dela Gothic One",sans-serif;font-style:normal;color:var(--pk);white-space:nowrap;text-shadow:none}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}.logo svg{width:26px;height:34px;flex:none}
+.wm{font:680 25px/1 "Hanken Grotesk",sans-serif;letter-spacing:-.03em}
 header h1{font:800 20px/1 "Hanken Grotesk",sans-serif;margin:0 0 0 54px;color:var(--cy);text-shadow:0 0 8px #3ef3ff66}header>span{color:var(--mut);font-size:13px}
 main{max-width:980px;margin:0 auto;padding:20px}
 #drop{border:2px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--mut);cursor:pointer}
@@ -38,8 +36,7 @@ button.go{background:var(--acc);border-color:var(--acc);color:#07060f;font-weigh
 [hidden]{display:none!important}
 .hint{color:var(--mut);font-size:12.5px;line-height:1.5}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
-<header><a class="logo" href="https://pulpreader.com/" target="_blank" rel="noopener" aria-label="Pulp Reader"><svg viewBox="8 12 84 78" aria-hidden="true"><path transform="translate(-2.2 0)" d="M50 18C71 18 86 30 86 45C86 60 71 71 52 71L32 85L37 69C22 65 14 56 14 45C14 30 29 18 50 18Z" fill="none" stroke="#ff3fb4" stroke-width="3.5" stroke-linejoin="round" filter="url(#glow)" opacity=".95"/><path transform="translate(2.2 0)" d="M50 18C71 18 86 30 86 45C86 60 71 71 52 71L32 85L37 69C22 65 14 56 14 45C14 30 29 18 50 18Z" fill="none" stroke="#3ef3ff" stroke-width="3.5" stroke-linejoin="round" filter="url(#glow)" opacity=".95"/><path d="M50 18C71 18 86 30 86 45C86 60 71 71 52 71L32 85L37 69C22 65 14 56 14 45C14 30 29 18 50 18Z" fill="none" stroke="#fff" stroke-width="1.2" opacity=".9"/><text x="49.5" y="52" text-anchor="middle" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="800" font-size="48" fill="none" opacity=".55" stroke="#3ef3ff" stroke-width="5" stroke-linejoin="round">p</text><text x="49.5" y="52" text-anchor="middle" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="800" font-size="48" fill="none" opacity=".9" stroke="#3ef3ff" stroke-width="2.2" stroke-linejoin="round">p</text><text x="49.5" y="52" text-anchor="middle" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="800" font-size="48" fill="#f4fbff">p</text></svg><span class="wm" aria-hidden="true">pulp<small>READER</small><em>リーダー</em></span></a><h1>CBZ Maker</h1><span>Merge images and PDFs into one comic, or save it as PDF, JPEG or PNG. Works offline; nothing leaves your computer.</span></header>
+<header><a class="logo" href="https://pulpreader.com/" target="_blank" rel="noopener" aria-label="Pulp Reader"><svg viewBox="0 0 64 84" aria-hidden="true"><path fill="#ff3fb0" d="M0 20L16 4V68L0 84Z M20 0H52L64 12L48 28V16H20Z M64 17.6V44L52 56H20V40H48V33.6Z"/></svg><span class="wm" aria-hidden="true">pulp reader</span></a><h1>CBZ Maker</h1><span>Merge images and PDFs into one comic, or save it as PDF, JPEG or PNG. Works offline; nothing leaves your computer.</span></header>
 <main>
 <div id="drop"><b>Drop images, PDFs or comics (CBZ/CBR) here</b><br>or click to choose (JPG, PNG, WebP, GIF, AVIF, PDF, or a CBZ/CBR to edit its pages)<input id="pick" type="file" multiple hidden></div>
 <div class="row">

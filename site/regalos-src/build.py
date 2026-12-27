@@ -146,7 +146,7 @@ page = f'''<!doctype html>
 <link rel="canonical" href="https://pulpreader.com/regalos">
 <meta property="og:title" content="{TITLE_ES} · Pulp Reader">
 <meta property="og:description" content="Cómics sin DRM para regalar esta Navidad y dónde comprarlos legalmente.">
-<meta property="og:image" content="https://pulpreader.com/og.png">
+<meta property="og:image" content="https://pulpreader.com/og-v2.png">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>(function(){{var l=null;try{{l=new URLSearchParams(location.search).get('lang')}}catch(e){{}}if(l!=='es'&&l!=='en'){{try{{l=localStorage.getItem('pulp.lang')}}catch(e){{}}}}if(l!=='es'&&l!=='en')l='es';document.documentElement.lang=l;window.setLang=function(x){{try{{localStorage.setItem('pulp.lang',x)}}catch(e){{}}document.documentElement.lang=x;document.title=(x==='en'?{TITLE_EN!r}:{TITLE_ES!r})+' · Pulp Reader'}};if(l==='en')document.title={TITLE_EN!r}+' · Pulp Reader'}})();</script>
@@ -160,7 +160,7 @@ a{{color:var(--cy)}}
 .wrap{{max-width:900px;margin:0 auto;padding:0 22px}}
 header{{border-bottom:1px solid var(--line);padding:18px 0}}
 header .wrap{{display:flex;align-items:center;gap:18px;flex-wrap:wrap}}
-.home{{font-weight:900;font-size:22px;color:#fff;text-decoration:none;letter-spacing:-.02em}}.home small{{color:var(--cy);font-size:11px;letter-spacing:.4em;margin-left:6px}}
+.home{{display:inline-flex;align-items:center;gap:9px;font:700 22px/1 "Hanken Grotesk",sans-serif;color:#fff;text-decoration:none;letter-spacing:-.03em}}.home svg{{width:23px;height:30px;flex:none}}
 nav{{display:flex;gap:14px;flex-wrap:wrap;font-size:15px}}nav a{{color:var(--mut);text-decoration:none}}nav a:hover{{color:#fff}}
 .lang{{margin-left:auto;display:flex;gap:4px}}.lang button{{all:unset;cursor:pointer;font:700 13px/1 inherit;padding:7px 10px;border:1px solid var(--line);border-radius:99px;color:var(--mut)}}
 :root[lang=es] .lang button:first-child,:root[lang=en] .lang button:last-child{{color:#07060f;background:var(--cy);border-color:var(--cy)}}
@@ -190,7 +190,7 @@ footer{{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fo
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="home" href="/">pulp<small>READER</small></a><nav><a href="/">{t('Inicio', 'Home')}</a><a href="/#donde-conseguir">{t('Dónde conseguir cómics', 'Where to get comics')}</a><a href="precios">{t('Precios', 'Pricing')}</a></nav>
+<header><div class="wrap"><a class="home" href="/"><svg viewBox="0 0 64 84" aria-hidden="true"><path fill="#ff3fb0" d="M0 20L16 4V68L0 84Z M20 0H52L64 12L48 28V16H20Z M64 17.6V44L52 56H20V40H48V33.6Z"/></svg>pulp reader</a><nav><a href="/">{t('Inicio', 'Home')}</a><a href="/#donde-conseguir">{t('Dónde conseguir cómics', 'Where to get comics')}</a><a href="precios">{t('Precios', 'Pricing')}</a></nav>
 <div class="lang"><button onclick="setLang('es')">ES</button><button onclick="setLang('en')">EN</button></div></div></header>
 <main><div class="wrap">
 <p class="kick">{t('Navidad 2026', 'Holidays 2026')}</p>

@@ -270,9 +270,8 @@
     // the Pulp Reader credit, a small ad: app logo + text, all one link to pulpreader.com
     var made = document.createElement('a'); made.className = 'made ' + endInfo.brand; made.href = 'https://pulpreader.com/?utm_source=embed&utm_medium=end_page'; made.target = '_blank'; made.rel = 'noopener';
     made.setAttribute('aria-label', L.made + ' Pulp Reader (' + L.newTab + ')');
-    made.innerHTML = '<svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b0a18"/><rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="rgba(62,243,255,.35)" stroke-width="2"/>' +
-      '<g transform="translate(3.5 3.5) scale(.72)"><path d="M50 18C71 18 86 30 86 45C86 60 71 71 52 71L32 85L37 69C22 65 14 56 14 45C14 30 29 18 50 18Z" fill="none" stroke="#ff3fb4" stroke-width="6" stroke-linejoin="round" transform="translate(-10 -12)"/>' +
-      '<text x="39.5" y="44" text-anchor="middle" fill="#3ef3ff" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="900" font-size="46">p</text></g></svg>';
+    made.innerHTML = '<svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b0b0c"/><rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="rgba(62,243,255,.35)" stroke-width="2"/>' +
+      '<path transform="translate(17.8 12.5) scale(.464)" fill="#ff3fb0" d="M0 20L16 4V68L0 84Z M20 0H52L64 12L48 28V16H20Z M64 17.6V44L52 56H20V40H48V33.6Z"/></svg>';
     var tx = document.createElement('span'); tx.className = 'mt';
     tx.append(L.made + ' '); var b = document.createElement('b'); b.textContent = 'Pulp Reader'; tx.appendChild(b);
     made.appendChild(tx);
