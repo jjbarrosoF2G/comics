@@ -24,7 +24,7 @@ def page(slug, t_es, t_en, body):
 <title>{t_es} · Pulp Reader</title>
 <meta name="description" content="{t_es} de Pulp Reader, el lector de cómics para coleccionistas y creadores.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com">
-<meta name="theme-color" content="#07060f">
+<meta name="theme-color" content="#0b0b0c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://pulpreader.com/{slug}">
 <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -32,16 +32,16 @@ def page(slug, t_es, t_en, body):
 <script>(function(){{var l=null;try{{l=new URLSearchParams(location.search).get('lang')}}catch(e){{}}if(l!=='es'&&l!=='en'){{try{{l=localStorage.getItem('pulp.lang')}}catch(e){{}}}}if(l!=='es'&&l!=='en')l='es';document.documentElement.lang=l;window.setLang=function(x){{try{{localStorage.setItem('pulp.lang',x)}}catch(e){{}}document.documentElement.lang=x;document.title=x==='en'?{t_en!r}+' · Pulp Reader':{t_es!r}+' · Pulp Reader'}};if(l==='en')document.title={t_en!r}+' · Pulp Reader'}})();</script>
 <style>
 @font-face{{font-family:"Hanken Grotesk";src:url(fonts/hanken-grotesk-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}}
-:root{{--bg:#07060f;--card:#110c22;--ink:#eef9ff;--mut:#a3abcf;--line:#262c50;--cy:#3ef3ff;--pk:#ff3fb4;--yl:#ffe94a}}
+:root{{--bg:#0b0b0c;--card:#151517;--ink:#f4f4f2;--tx:#cfcfcb;--mut:#a3a3a0;--line:#2e2e32;--cy:#2fe3f7;--pk:#ff3fb0;--yl:#f4f4f2}}
 :root[lang=es] .en,:root[lang=en] .es{{display:none!important}}
 body{{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}}
 a{{color:var(--cy)}}
 .wrap{{max-width:760px;margin:0 auto;padding:0 22px}}
 header{{border-bottom:1px solid var(--line);padding:18px 0}}
 header .wrap{{display:flex;align-items:center;gap:18px;flex-wrap:wrap}}
-.home{{font-weight:900;font-size:22px;color:#fff;text-decoration:none;letter-spacing:-.02em}}.home small{{color:var(--cy);font-size:11px;letter-spacing:.4em;margin-left:6px}}
+.home{{display:inline-flex;align-items:center;gap:9px;font:700 22px/1 "Hanken Grotesk",sans-serif;color:#fff;text-decoration:none;letter-spacing:-.03em}}.home svg{{width:23px;height:30px;flex:none}}
 nav{{display:flex;gap:14px;flex-wrap:wrap;font-size:15px}}nav a{{color:var(--mut);text-decoration:none}}nav a:hover{{color:#fff}}
-.lang{{margin-left:auto;display:flex;gap:4px}}.lang button{{all:unset;cursor:pointer;font:700 13px/1 inherit;padding:7px 10px;border:1px solid var(--line);border-radius:99px;color:var(--mut)}}
+.lang{{margin-left:auto;display:flex;gap:4px}}.lang button{{all:unset;cursor:pointer;font:700 13px/1 inherit;padding:7px 10px;border:1px solid var(--line);border-radius:4px;color:var(--mut)}}
 main{{padding:34px 0 60px}}h1{{font-size:38px;line-height:1.1;margin:0 0 6px}}h2{{font-size:22px;margin:34px 0 8px}}
 .upd{{color:var(--mut);font-size:14px;margin:0 0 24px}}
 {PLANS_CSS}
@@ -49,7 +49,7 @@ footer{{border-top:1px solid var(--line);padding:22px 0;color:var(--mut);font-si
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="home" href="/">pulp<small>READER</small></a><nav>{nav}</nav>
+<header><div class="wrap"><a class="home" href="/"><svg viewBox="0 0 64 84" aria-hidden="true"><path fill="#ff3fb0" d="M0 20L16 4V68L0 84Z M20 0H52L64 12L48 28V16H20Z M64 17.6V44L52 56H20V40H48V33.6Z"/></svg>pulp reader</a><nav>{nav}</nav>
 <div class="lang"><button onclick="setLang('es')">ES</button><button onclick="setLang('en')">EN</button></div></div></header>
 <main><div class="wrap">
 <h1><span class="es">{t_es}</span><span class="en">{t_en}</span></h1>

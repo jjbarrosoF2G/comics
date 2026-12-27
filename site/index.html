@@ -7,7 +7,7 @@
 <meta name="description" content="Pulp Reader es el lector de cómics para coleccionistas y creadores. Lee tus PDF, CBZ y CBR sin DRM: página, doble página, viñeta por viñeta o infinite scroll. Ahora también libros y lectura en voz alta. En español primero.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://moryktiqumyfhhghcgws.supabase.co; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#07060f">
+<meta name="theme-color" content="#0b0b0c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://pulpreader.com/">
 <link rel="alternate" hreflang="es" href="https://pulpreader.com/">
@@ -18,28 +18,29 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/dela-gothic-one-sub.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pulp Reader">
 <meta property="og:url" content="https://pulpreader.com/">
 <meta property="og:title" content="Pulp Reader · El lector de cómics para coleccionistas y creadores">
 <meta property="og:description" content="Lee tus PDF, CBZ y CBR sin DRM: página, doble página, viñeta por viñeta o infinite scroll. Prueba la beta.">
-<meta property="og:image" content="https://pulpreader.com/og.png">
+<meta property="og:image" content="https://pulpreader.com/og-v2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Logo de Pulp Reader: una p dentro de un globo de diálogo de neón, sobre una cuadrícula nocturna.">
+<meta property="og:image:alt" content="Logo de Pulp Reader: una p rosa hecha con tres viñetas, junto a una ilustración de cómic en blanco y negro.">
 <meta property="og:locale" content="es_MX">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@pulpreaderapp">
-<meta name="twitter:image" content="https://pulpreader.com/og.png">
+<meta name="twitter:image" content="https://pulpreader.com/og-v2.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Pulp Reader","alternateName":"Pulp Reader リーダー","applicationCategory":"EntertainmentApplication","operatingSystem":"Web","description":"The comic reader for collectors and creators. Reads your own DRM-free PDF, CBZ and CBR files.","url":"https://pulpreader.com/","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free trial: 7 days or 10 comics"},"sameAs":["https://www.instagram.com/pulpreader","https://www.tiktok.com/@pulpreader","https://www.threads.com/@pulpreader","https://x.com/pulpreaderapp","https://www.youtube.com/@pulpreaderapp"]}
 </script>
 <style>
 @font-face{font-family:"Hanken Grotesk";src:url(fonts/hanken-grotesk-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Dela Gothic One";src:url(fonts/dela-gothic-one-sub.woff2) format("woff2");font-display:swap}
-:root{--bg:#07060f;--bg2:#0d0a1f;--card:#110c22;--ink:#eef9ff;--mut:#a3abcf;--line:#262c50;--cy:#3ef3ff;--pk:#ff3fb4;--yl:#ffe94a;--max:1140px}
+:root{--bg:#0b0b0c;--bg2:#121214;--card:#151517;--ink:#f4f4f2;--tx:#cfcfcb;--mut:#a3a3a0;--line:#2e2e32;--cy:#2fe3f7;--pk:#ff3fb0;--yl:#f4f4f2;--max:1140px}
+/* light sections */
+.w{--bg:#f2f2ef;--bg2:#fff;--ink:#0b0b0c;--tx:#3a3a38;--mut:#5b5b59;--line:#d2d2cd;--cy:#087a8c;--pk:#c4147c;background:var(--bg);color:var(--ink)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -54,53 +55,48 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .skip:focus{top:12px}
 
 /* nav */
-.nav{position:sticky;top:0;z-index:20;background:#07060fd9;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid #3ef3ff2e}
+.nav{position:sticky;top:0;z-index:20;background:#0b0b0cd9;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid #2fe3f72e}
 .nav .wrap{display:flex;align-items:center;gap:14px;height:64px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
-.logo svg{width:40px;height:38px;overflow:visible;flex:none}
-.wm{position:relative;display:inline-block;font:800 26px/1 "Hanken Grotesk",sans-serif;letter-spacing:-.01em;padding-bottom:12px;text-shadow:0 0 10px #3ef3ff80}
-.wm small{position:absolute;left:1px;bottom:0;font:600 8px/1 "Hanken Grotesk",sans-serif;letter-spacing:.45em;color:var(--cy);text-shadow:none}
-.wm em{position:absolute;left:calc(100% + 10px);bottom:0;font:400 9px/1 "Dela Gothic One",sans-serif;font-style:normal;color:var(--pk);white-space:nowrap;text-shadow:none}
+.logo svg{width:26px;height:34px;flex:none}
+.wm{font:680 25px/1 "Hanken Grotesk",sans-serif;letter-spacing:-.03em}
 .nav .sp{flex:1}
 .navlinks{display:flex;gap:22px;font-weight:600;font-size:15px}
 .navlinks a{color:var(--mut);text-decoration:none}.navlinks a:hover{color:#fff}
-.lang{display:flex;border:1.5px solid var(--line);border-radius:99px;overflow:hidden}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:4px;overflow:hidden}
 .lang button{all:unset;cursor:pointer;font:700 13px/1 "Hanken Grotesk",sans-serif;padding:8px 11px;color:var(--mut)}
 .lang button[aria-pressed=true]{background:var(--cy);color:var(--bg)}
 .lang button:focus-visible{outline:2px solid var(--pk);outline-offset:-2px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 16px/1 "Hanken Grotesk",sans-serif;text-decoration:none;border-radius:99px;padding:15px 24px;border:2px solid var(--pk);background:var(--pk);color:var(--bg);box-shadow:0 0 22px #ff3fb455;cursor:pointer;transition:transform .15s,box-shadow .15s;white-space:nowrap}
-.btn:hover{transform:translateY(-1px);box-shadow:0 0 30px #ff3fb488}
-.btn.ghost{background:transparent;color:var(--cy);border-color:var(--cy);box-shadow:0 0 16px #3ef3ff33}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 16px/1 "Hanken Grotesk",sans-serif;text-decoration:none;border-radius:4px;padding:15px 24px;border:2px solid var(--pk);background:var(--pk);color:var(--bg);box-shadow:none;cursor:pointer;transition:transform .15s,box-shadow .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);box-shadow:none}
+.btn.ghost{background:transparent;color:var(--cy);border-color:var(--cy);box-shadow:none}
 .btn.sm{padding:10px 16px;font-size:14px}
 @media (max-width:1080px){.navlinks{display:none}}
 .navlinks a{white-space:nowrap}
 @media (max-width:420px){.nav .btn.sm{display:none}}
 
-/* hero */
-.hero{position:relative;overflow:hidden;padding:72px 0 90px;isolation:isolate}
-.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(60% 55% at 75% 30%,#ff3fb41f,transparent 70%),radial-gradient(50% 50% at 15% 20%,#3ef3ff14,transparent 70%)}
-.floor{position:absolute;left:-25%;right:-25%;bottom:-2px;height:46%;z-index:-1;background-image:linear-gradient(#ff3fb466 1.5px,transparent 1.5px),linear-gradient(90deg,#ff3fb466 1.5px,transparent 1.5px);background-size:64px 46px;transform:perspective(420px) rotateX(62deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%);animation:run 2.2s linear infinite}
-@keyframes run{to{background-position:0 46px}}
-.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
-@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:44px}}
-.kicker{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--cy);border:1px solid #3ef3ff55;border-radius:99px;padding:6px 14px 6px 10px;background:#3ef3ff0d}
-.kicker i{width:8px;height:8px;border-radius:50%;background:var(--yl);box-shadow:0 0 10px var(--yl);animation:blink 1.6s steps(2) infinite}
-@keyframes blink{50%{opacity:.25}}
-h1{font:400 clamp(38px,6.2vw,72px)/1.02 "Dela Gothic One","Hanken Grotesk",sans-serif;letter-spacing:-.005em;margin:22px 0 20px;text-wrap:balance}
-h1 b{font-weight:400;color:var(--pk);text-shadow:0 0 24px #ff3fb488}
-h1 u{text-decoration:none;color:var(--cy);text-shadow:0 0 24px #3ef3ff88}
-.lede{font-size:clamp(17px,1.9vw,20px);color:#cdd5f3;max-width:38em;margin:0 0 30px}
+/* hero: black-and-white art to the edge of the screen */
+.hero{position:relative;overflow:hidden;background:var(--bg);isolation:isolate}
+.hero .wrap{min-height:min(820px,calc(100vh - 64px));display:flex;align-items:center;padding-top:56px;padding-bottom:64px}
+.hero .wrap>div{width:min(600px,100%)}
+.hart{position:absolute;z-index:-1;right:0;top:0;width:54%;height:100%;object-fit:cover;object-position:50% 14%;-webkit-mask:linear-gradient(90deg,#0000,#0006 22%,#000 48%);mask:linear-gradient(90deg,#0000,#0006 22%,#000 48%)}
+.kicker{display:block;font-weight:650;font-size:16px;color:var(--ink)}
+.kicker::before{content:"";display:block;width:56px;height:5px;background:var(--cy);margin-bottom:18px}
+h1{font:680 clamp(40px,5.6vw,70px)/1 "Hanken Grotesk",sans-serif;letter-spacing:-.035em;margin:14px 0 20px;text-wrap:balance}
+h2,.whileh h3,.nvh,.aud h3{letter-spacing:-.025em}
+@media (max-width:900px){.hero .wrap{display:block;min-height:0;padding-top:0}.hart{position:static;display:block;width:100%;height:min(92vw,460px);-webkit-mask:linear-gradient(#000 62%,#0000);mask:linear-gradient(#000 62%,#0000)}.hero .wrap>div{margin-top:-34px;position:relative}}
+.lede{font-size:clamp(17px,1.9vw,20px);color:var(--tx);max-width:38em;margin:0 0 30px}
 .ctas{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .note{font-size:14px;color:var(--mut);margin-top:14px}
 
 /* waitlist form */
 .wl{margin-top:30px;max-width:520px}
 .wl label.t{display:block;font-weight:700;margin-bottom:8px}
-.wl .row{display:flex;gap:8px;background:var(--bg2);border:1.5px solid var(--line);border-radius:99px;padding:6px;transition:border-color .2s,box-shadow .2s}
-.wl .row:focus-within{border-color:var(--cy);box-shadow:0 0 18px #3ef3ff33}
+.wl .row{display:flex;gap:8px;background:var(--bg2);border:1.5px solid var(--line);border-radius:4px;padding:6px;transition:border-color .2s,box-shadow .2s}
+.wl .row:focus-within{border-color:var(--cy);box-shadow:none}
 .wl input[type=email]{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font:500 16px "Hanken Grotesk",sans-serif;padding:10px 14px}
 .wl input[type=email]:focus{outline:none}
-.wl input::placeholder{color:#7a82a8}
+.wl input::placeholder{color:#8a8a87}
 .wl .btn{padding:12px 20px;font-size:15px}
 .wl .hp{position:absolute;left:-9999px}
 .wl .msg{min-height:1.5em;margin:10px 4px 0;font-size:15px}
@@ -108,12 +104,12 @@ h1 u{text-decoration:none;color:var(--cy);text-shadow:0 0 24px #3ef3ff88}
 .wl .fine{font-size:13px;color:var(--mut);margin:4px 4px 0}
 
 /* phone */
-.phone{justify-self:center;width:min(300px,78vw);aspect-ratio:9/18.5;border-radius:42px;padding:12px;background:#15102a;border:1.5px solid #3ef3ff66;box-shadow:0 0 0 6px #0b0818,0 0 60px #3ef3ff2e,0 0 120px #ff3fb422,0 40px 80px #000c;position:relative}
+.phone{justify-self:center;width:min(300px,78vw);aspect-ratio:9/18.5;border-radius:42px;padding:12px;background:#1c1c1f;border:1.5px solid #2fe3f766;box-shadow:0 40px 80px #000c;position:relative}
 .screen{position:relative;width:100%;height:100%;border-radius:31px;overflow:hidden;background:#05040b}
 .screen .bar{position:absolute;inset:0 0 auto;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:700 12px "Hanken Grotesk";color:#cfe;z-index:3;background:linear-gradient(#05040bee,#05040b00)}
 .screen .bar b{color:var(--cy);font-weight:800}
-.screen .foot{position:absolute;inset:auto 10px 12px;z-index:3;display:flex;gap:4px;padding:4px;border-radius:99px;background:#0d0a1fe6;border:1px solid #3ef3ff55}
-.screen .foot span{flex:1;text-align:center;font:700 10px/1 "Hanken Grotesk";padding:7px 0;border-radius:99px;color:#cdd}
+.screen .foot{position:absolute;inset:auto 10px 12px;z-index:3;display:flex;gap:4px;padding:4px;border-radius:4px;background:#0b0b0ce6;border:1px solid #2fe3f755}
+.screen .foot span{flex:1;text-align:center;font:700 10px/1 "Hanken Grotesk";padding:7px 0;border-radius:4px;color:#cdd}
 .screen .foot span.on{background:var(--pk);color:var(--bg)}
 .view{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s}
 .view.on{opacity:1}
@@ -122,53 +118,45 @@ h1 u{text-decoration:none;color:var(--cy);text-shadow:0 0 24px #3ef3ff88}
 .v-spread{gap:2px;padding:0 4px}.v-spread img{width:49.5%;height:auto}
 .v-panels .pz{position:absolute;inset:44px 0 54px;overflow:hidden}
 .v-panels .pz svg{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;transition:transform .9s cubic-bezier(.6,.05,.2,1)}
-.v-panels .hl{position:absolute;border:2px solid var(--cy);border-radius:2px;box-shadow:0 0 0 999px #05040bd9,0 0 16px var(--cy),inset 0 0 12px #3ef3ff55;transition:all .9s cubic-bezier(.6,.05,.2,1);pointer-events:none}
+.v-panels .hl{position:absolute;border:2px solid var(--cy);border-radius:2px;box-shadow:none;transition:all .9s cubic-bezier(.6,.05,.2,1);pointer-events:none}
 .v-scroll{align-items:flex-start}
 .v-scroll .strip{width:94%;display:flex;flex-direction:column;gap:0;animation:scrollv 16s linear infinite}
 .v-scroll .strip img{width:100%;height:auto;display:block}
 @keyframes scrollv{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 
-/* hero art */
-.fan{position:relative;justify-self:center;width:min(330px,70vw);aspect-ratio:2/3;margin:10px 70px 30px}
-.fan img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px;box-shadow:0 30px 60px #000c;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
-.fan .f1{border:2px solid var(--cy);box-shadow:0 0 0 5px #07060f,0 0 40px #3ef3ff44,0 0 100px #ff3fb433,0 30px 70px #000d;transform:rotate(2deg)}
-.fan .f2{transform:translate(-24%,4%) rotate(-9deg) scale(.88);filter:brightness(.8)}
-.fan .f3{transform:translate(24%,6%) rotate(9deg) scale(.86);filter:brightness(.75)}
-.fan:hover .f2{transform:translate(-30%,2%) rotate(-12deg) scale(.88)}
-.fan:hover .f3{transform:translate(30%,4%) rotate(12deg) scale(.86)}
-@media (max-width:900px){.fan{width:min(260px,58vw);margin:30px auto 20px}}
 /* strip */
 .formats{border-block:1px solid var(--line);background:var(--bg2)}
 .formats .wrap{display:flex;flex-wrap:wrap;gap:12px 34px;justify-content:center;padding:20px 22px;font-weight:700;color:var(--mut)}
-.formats b{color:var(--yl);font-family:"Dela Gothic One";font-weight:400;letter-spacing:.04em}
+.formats b{color:var(--yl);font-weight:700}
 
 /* sections */
 section.s{padding:96px 0}
-.eyebrow{display:flex;align-items:center;gap:12px;font:700 13px/1 "Hanken Grotesk";letter-spacing:.14em;text-transform:uppercase;color:var(--pk)}
-.eyebrow .kana{color:var(--cy);letter-spacing:.05em;font-size:12px}
-h2{font:400 clamp(30px,4.2vw,48px)/1.08 "Dela Gothic One","Hanken Grotesk",sans-serif;margin:14px 0 14px;text-wrap:balance}
-.sub{color:#c3cbea;max-width:42em;margin:0 0 40px;font-size:18px}
+/* section labels: a short neon blue rule, then the name */
+.eyebrow{display:flex;align-items:center;gap:12px;font:650 16px/1.2 "Hanken Grotesk",sans-serif;color:var(--mut)}
+.eyebrow::before{content:"";width:36px;height:4px;background:#2fe3f7;flex:none}
+h2{font:680 clamp(30px,4.2vw,48px)/1.08 "Hanken Grotesk",sans-serif;margin:14px 0 14px;text-wrap:balance}
+.sub{color:var(--tx);max-width:42em;margin:0 0 40px;font-size:18px}
 
 /* modes */
 .modes{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center}
 @media (max-width:860px){.modes{grid-template-columns:1fr}.modes .phone{order:-1}}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
-.tabs button{all:unset;cursor:pointer;font:700 15px/1 "Hanken Grotesk";padding:11px 16px;border-radius:99px;border:1.5px solid #ff3fb4aa;color:var(--pk)}
-.tabs button[aria-selected=true]{background:var(--pk);border-color:var(--pk);color:var(--bg);box-shadow:0 0 18px #ff3fb455}
+.tabs button{all:unset;cursor:pointer;font:700 15px/1 "Hanken Grotesk";padding:11px 16px;border-radius:4px;border:1.5px solid #ff3fb0aa;color:var(--pk)}
+.tabs button[aria-selected=true]{background:var(--pk);border-color:var(--pk);color:var(--bg);box-shadow:none}
 .tabs button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 .mdesc{min-height:7.5em}
 .mdesc h3{font-size:24px;margin:0 0 8px}
-.mdesc p{margin:0;color:#c3cbea}
+.mdesc p{margin:0;color:var(--tx)}
 
 /* features */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .whileh{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:28px;margin-bottom:20px}
-.whileh h3{font:400 26px/1.1 "Dela Gothic One","Hanken Grotesk",sans-serif;margin:0;color:var(--cy);text-shadow:0 0 14px #3ef3ff55}
-.whileh p{margin:0;color:#c3cbea}
+.whileh h3{font:680 26px/1.1 "Hanken Grotesk",sans-serif;margin:0;color:var(--ink)}
+.whileh p{margin:0;color:var(--tx)}
 .grid.three{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
-.f{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 22px 22px;transition:border-color .2s,transform .2s}
-.f:hover{border-color:#3ef3ff88;transform:translateY(-2px)}
-.f svg{width:34px;height:34px;stroke:var(--cy);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px #3ef3ff88)}
+.f{position:relative;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px 22px 22px;transition:border-color .2s,transform .2s}
+.f:hover{border-color:#2fe3f788;transform:translateY(-2px)}
+.f svg{width:34px;height:34px;stroke:var(--cy);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .f h3{font-size:19px;margin:14px 0 6px;line-height:1.25}
 .f p{margin:0;color:var(--mut);font-size:15.5px}
 .badge{position:absolute;top:18px;right:16px;font:800 11px/1 "Hanken Grotesk";letter-spacing:.06em;text-transform:uppercase;color:var(--bg);background:var(--yl);padding:5px 8px;border-radius:6px}
@@ -178,20 +166,20 @@ h2{font:400 clamp(30px,4.2vw,48px)/1.08 "Dela Gothic One","Hanken Grotesk",sans-
 .libsec{display:grid;grid-template-columns:1.1fr .9fr;gap:52px;align-items:center}
 @media (max-width:900px){.libsec{grid-template-columns:minmax(0,1fr)}}
 .libsec>*{min-width:0}.spn{overflow:hidden}.seg .on,.seg .on span{color:var(--bg)}
-@media (max-width:560px){.lib{padding:16px 14px}.lib .top{flex-wrap:wrap}.lib .top b small{display:block;margin:6px 0 0}}
-.lib{background:linear-gradient(165deg,#120d2c,#07060f);border:1.5px solid #3ef3ff44;border-radius:22px;padding:20px 20px 22px;box-shadow:0 0 60px #3ef3ff1c,0 40px 80px #000a}
+@media (max-width:560px){.lib{--bg:#0b0b0c;--ink:#f4f4f2;--tx:#cfcfcb;--mut:#a3a3a0;--line:#2e2e32;--cy:#2fe3f7;--pk:#ff3fb0;color:var(--ink);padding:16px 14px}.lib .top{flex-wrap:wrap}.lib .top b small{display:block;margin:6px 0 0}}
+.lib{--bg:#0b0b0c;--ink:#f4f4f2;--tx:#cfcfcb;--mut:#a3a3a0;--line:#2e2e32;--cy:#2fe3f7;--pk:#ff3fb0;color:var(--ink);background:#0b0b0c;border:1.5px solid #2fe3f744;border-radius:4px;padding:20px 20px 22px;box-shadow:0 40px 80px #000a}
 .lib .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.lib .top b{font:400 22px/1 "Dela Gothic One"}.lib .top b small{font-size:12px;color:var(--pk);margin-left:8px}
-.seg{display:flex;gap:3px;padding:3px;border-radius:99px;border:1px solid var(--line);background:#0d0a1f}
-.seg span,.seg button{all:unset;font:700 12px/1 "Hanken Grotesk";padding:7px 11px;border-radius:99px;color:#aab;cursor:default}
+.lib .top b{font:680 22px/1 "Hanken Grotesk"}.lib .top b small{font-size:12px;color:var(--pk);margin-left:8px}
+.seg{display:flex;gap:3px;padding:3px;border-radius:4px;border:1px solid var(--line);background:#0b0b0c}
+.seg span,.seg button{all:unset;font:700 12px/1 "Hanken Grotesk";padding:7px 11px;border-radius:4px;color:#aab;cursor:default}
 .seg button{cursor:pointer}.seg .on{background:var(--cy);color:var(--bg)}
 .seg button:focus-visible{outline:2px solid var(--pk)}
 .lib .top .seg{gap:14px;padding:0;border:0;border-radius:0;background:none}.lib .top .seg span{padding:4px 0;border-radius:0;color:#aab}.lib .top .seg .on,.lib .top .seg .on span{background:none;color:var(--ink);box-shadow:inset 0 -2px 0 var(--cy)}
 .grp{display:flex;gap:4px 12px;flex-wrap:wrap}.grp span{color:var(--mut)}.grp .on{color:var(--ink)}
-.cont{display:flex;gap:14px;align-items:center;padding:12px;border-radius:14px;background:#ff3fb412;border:1px solid #ff3fb444;margin-bottom:16px}
+.cont{display:flex;gap:14px;align-items:center;padding:12px;border-radius:4px;background:#ff3fb012;border:1px solid #ff3fb044;margin-bottom:16px}
 .cont img{width:54px;height:81px!important;object-fit:cover;border-radius:4px}
 .cont p{margin:0;font-size:13px;color:var(--mut)}.cont p b{display:block;color:var(--ink);font-size:15px;margin:2px 0 8px}
-.cont i{display:block;height:4px;border-radius:9px;background:#ffffff1a;overflow:hidden}.cont i:after{content:"";display:block;height:100%;width:58%;background:var(--pk);box-shadow:0 0 8px var(--pk)}
+.cont i{display:block;height:4px;border-radius:9px;background:#ffffff1a;overflow:hidden}.cont i:after{content:"";display:block;height:100%;width:58%;background:var(--pk);box-shadow:none}
 .lib .bar2{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font:700 13px "Hanken Grotesk";color:var(--mut)}
 .shelf{position:relative;height:222px}
 .gal,.spn{position:absolute;inset:0;transition:opacity .4s}
@@ -199,49 +187,47 @@ h2{font:400 clamp(30px,4.2vw,48px)/1.08 "Dela Gothic One","Hanken Grotesk",sans-
 .gal figure{margin:0}.gal img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:5px;display:block;box-shadow:0 8px 18px #000a}
 .gal figcaption{font-size:11.5px;color:var(--mut);margin-top:6px;line-height:1.25}
 .gal figure i{display:block;height:3px;border-radius:9px;background:#ffffff1a;margin-top:5px;overflow:hidden}.gal figure i:after{content:"";display:block;height:100%;width:var(--w,0);background:var(--cy)}
-.spn{display:flex;align-items:flex-end;gap:3px;padding:0 4px 14px;border-bottom:10px solid #2a1f4a;opacity:0;pointer-events:none}
+.spn{display:flex;align-items:flex-end;gap:3px;padding:0 4px 14px;border-bottom:10px solid #2e2e32;opacity:0;pointer-events:none}
 .spn .sp{position:relative;flex:0 0 auto;width:22px;border-radius:2px 2px 0 0;background:var(--c);box-shadow:inset -3px 0 0 #0004,inset 2px 0 0 #fff2;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font:800 10px/1 "Hanken Grotesk";letter-spacing:.06em;color:#fff;text-transform:uppercase;white-space:nowrap;overflow:hidden;transition:transform .35s}
-.spn .sp.dk{color:#07060f}
+.spn .sp.dk{color:#0b0b0c}
 .spn .pick{position:relative;width:116px;flex:0 0 auto;transform:translateY(-6px) rotate(-3deg)}
-.spn .pick img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:4px;display:block;box-shadow:0 0 0 2px var(--cy),0 16px 30px #000c,0 0 30px #3ef3ff44}
+.spn .pick img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:4px;display:block;box-shadow:0 16px 30px #000c}
 .lib.spines .gal{opacity:0;pointer-events:none}.lib.spines .spn{opacity:1;pointer-events:auto}
 .libtxt ul{list-style:none;padding:0;margin:0;display:grid;gap:16px}
-.libtxt li{display:grid;grid-template-columns:30px 1fr;gap:12px;color:#c3cbea}
+.libtxt li{display:grid;grid-template-columns:30px 1fr;gap:12px;color:var(--tx)}
 .libtxt li b{display:block;color:var(--ink);font-size:17px;margin-bottom:2px}
-.libtxt li svg{width:26px;height:26px;stroke:var(--cy);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px #3ef3ff88);margin-top:2px}
+.libtxt li svg{width:26px;height:26px;stroke:var(--cy);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
 @media (max-width:560px){.gal{grid-template-columns:repeat(3,minmax(0,1fr))}.gal figure:nth-child(n+4){display:none}.shelf{height:230px}.spn .sp:nth-child(2),.spn .sp:nth-child(5),.spn .sp:nth-child(8),.spn .sp:nth-child(n+13){display:none}}
 /* audience */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media (max-width:760px){.two{grid-template-columns:1fr}}
-.aud{border-radius:22px;padding:34px 30px;background:linear-gradient(160deg,#16103a,#0b0818);border:1.5px solid #3ef3ff44;position:relative;overflow:hidden}
-.aud.c{border-color:#ff3fb455}
-.aud .kana{position:absolute;right:20px;top:18px;font-size:13px;color:#3ef3ff88}
-.aud.c .kana{color:#ff3fb488}
-.aud h3{font:400 28px/1.1 "Dela Gothic One",sans-serif;margin:0 0 12px;color:var(--cy)}
-.aud.c h3{color:var(--pk)}
-.aud p{color:#c3cbea;margin:0 0 10px}
+.aud{border-radius:4px;padding:34px 30px;background:var(--card);border:1.5px solid #2fe3f744;position:relative;overflow:hidden}
+.aud.c{border-color:#ff3fb055}
+.aud h3{font:680 28px/1.1 "Hanken Grotesk",sans-serif;margin:0 0 12px;color:var(--ink)}
+
+.aud p{color:var(--tx);margin:0 0 10px}
 .aud ul{margin:14px 0 0;padding:0;list-style:none}
-.aud li{padding-left:22px;position:relative;margin:7px 0;color:#dfe6ff}
-.aud li::before{content:"";position:absolute;left:2px;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--cy);box-shadow:0 0 8px var(--cy)}
+.aud li{padding-left:22px;position:relative;margin:7px 0;color:var(--tx)}
+.aud li::before{content:"";position:absolute;left:2px;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--cy);box-shadow:none}
 @media (min-width:900px){#modos .grid.three{grid-template-columns:repeat(3,1fr)}}
-.nv{background:linear-gradient(180deg,var(--bg),#0b0820 40%,var(--bg))}
+.nv{background:var(--bg)}
 .nvrow{display:grid;grid-template-columns:.8fr 1.2fr;gap:60px;align-items:center}
 .nvrow+.nvrow{margin-top:72px}
 .nvrow.rev{grid-template-columns:1.2fr .8fr}.nvrow.rev .phone{order:2}
 @media (max-width:860px){.nvrow,.nvrow.rev{grid-template-columns:minmax(0,1fr);gap:34px}.nvrow.rev .phone{order:-1}}
-.nvh{font:400 28px/1.1 "Dela Gothic One","Hanken Grotesk",sans-serif;margin:0 0 20px;color:var(--pk);text-shadow:0 0 16px #ff3fb455}
+.nvh{font:680 28px/1.1 "Hanken Grotesk",sans-serif;margin:0 0 20px;color:var(--ink)}
 .bkph .screen{background:#efece6}
-.bkph .bar{background:linear-gradient(#efece6,#efece600);color:#3a3630}.bkph .bar b{color:#3a3630;font:400 15px "Dela Gothic One"}
+.bkph .bar{background:linear-gradient(#efece6,#efece600);color:#3a3630}.bkph .bar b{color:#3a3630;font:680 15px "Hanken Grotesk"}
 .bktx{position:absolute;inset:48px 0 64px;padding:4px 20px 0;font:15px/1.6 Georgia,"Times New Roman",serif;color:#2a2621;overflow:hidden;-webkit-mask:linear-gradient(#000 85%,#0000);mask:linear-gradient(#000 85%,#0000)}
 .bktx h4{font:italic 400 13px/1 Georgia,serif;letter-spacing:.08em;color:#8a7f70;margin:6px 0 12px;text-align:center}
 .bktx p{margin:0 0 12px;text-indent:1.2em;hyphens:auto}
-.bktx .rd{background:#ffe94a88;box-shadow:0 0 0 4px #ffe94a88;border-radius:2px;animation:rd 3.2s ease-in-out infinite alternate}
-@keyframes rd{from{background:#ffe94a55;box-shadow:0 0 0 4px #ffe94a55}to{background:#ffe94aaa;box-shadow:0 0 0 4px #ffe94aaa}}
-.vzp{position:absolute;inset:auto 12px 14px;z-index:4;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:99px;background:#0d0a1fee;border:1px solid #3ef3ff77;box-shadow:0 0 18px #3ef3ff44;color:#eef;font:800 12px/1 "Hanken Grotesk"}
-.vzp .pl{width:26px;height:26px;border-radius:50%;background:var(--pk);flex:none;position:relative;box-shadow:0 0 10px #ff3fb488}
+.bktx .rd{background:#ffe94a88;box-shadow:none;border-radius:2px;animation:rd 3.2s ease-in-out infinite alternate}
+@keyframes rd{from{background:#ffe94a55;box-shadow:none}to{background:#ffe94aaa;box-shadow:none}}
+.vzp{position:absolute;inset:auto 12px 14px;z-index:4;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:4px;background:#0b0b0cee;border:1px solid #2fe3f777;box-shadow:none;color:#eef;font:800 12px/1 "Hanken Grotesk"}
+.vzp .pl{width:26px;height:26px;border-radius:50%;background:var(--pk);flex:none;position:relative;box-shadow:none}
 button.vzp{cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;animation:vzc 2.4s ease-in-out infinite}
 button.vzp:hover{border-color:var(--cy)}button.vzp:focus-visible{outline:2px solid var(--yl);outline-offset:3px}
-@keyframes vzc{0%,100%{box-shadow:0 0 18px #3ef3ff44}50%{box-shadow:0 0 0 4px #3ef3ff33,0 0 26px #3ef3ff88}}
+@keyframes vzc{0%,100%{box-shadow:none}50%{box-shadow:none}}
 .vzp .pl::before{content:"";position:absolute;left:10px;top:7px;border-style:solid;border-width:6px 0 6px 9px;border-color:transparent transparent transparent var(--bg)}
 .vzp.on{animation:none}.vzp.on .pl::before,.vzp.on .pl::after{content:"";position:absolute;top:8px;width:3px;height:10px;background:var(--bg);border:0;border-radius:1px}.vzp.on .pl::before{left:9px}.vzp.on .pl::after{right:9px}
 .vzp:not(.on) .wv i{animation-play-state:paused;transform:scaleY(.35)}
@@ -252,36 +238,35 @@ button.vzp:hover{border-color:var(--cy)}button.vzp:focus-visible{outline:2px sol
 .ckph .pgw{position:absolute;left:0;right:0;top:calc(50% - 10px);aspect-ratio:2/3;transform:translateY(-50%)}.ckph .pg{display:block;width:100%;height:100%}
 .ckph text{font:800 31px/1 "Hanken Grotesk",sans-serif;fill:#05040b;text-anchor:middle;letter-spacing:.02em}
 .ckph .b3 text{font-size:27px}.ckph .b2 text,.ckph .b4 text{font-size:27px}
-.tg{position:absolute;z-index:3;font:800 9.5px/1 "Hanken Grotesk";letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:99px;background:var(--yl);color:var(--bg);border:1.5px solid #05040b;animation:tg 8s infinite}
-.tg.w{background:var(--pk);--g:#ff3fb4}.tg.m{background:var(--cy);--g:#3ef3ff}.tg{--g:#ffe94a}
+.tg{position:absolute;z-index:3;font:800 9.5px/1 "Hanken Grotesk";letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:4px;background:var(--yl);color:var(--bg);border:1.5px solid #05040b;animation:tg 8s infinite}
+.tg.w{background:var(--pk);--g:#ff3fb0}.tg.m{background:var(--cy);--g:#2fe3f7}.tg{--g:#ffe94a}
 .t1{left:36.5%;top:4.3%}.t2{left:40.5%;top:36.6%}.t3{left:83%;top:38.3%}.t4{left:75.5%;top:65.4%}
 .t2{animation-delay:2s}.t3{animation-delay:4s}.t4{animation-delay:6s}
-.ckph.play .tg{animation:none}.ckph.play .tg.cur{transform:scale(1.12);box-shadow:0 0 0 3px #05040b,0 0 16px var(--g)}
-@keyframes tg{0%,24%{transform:scale(1.12);box-shadow:0 0 0 3px #05040b,0 0 16px var(--g)}26%,100%{transform:none;box-shadow:none}}
-.aud.c li::before{background:var(--pk);box-shadow:0 0 8px var(--pk)}
+.ckph.play .tg{animation:none}.ckph.play .tg.cur{transform:scale(1.12);box-shadow:none}
+@keyframes tg{0%,24%{transform:scale(1.12);box-shadow:none}26%,100%{transform:none;box-shadow:none}}
+.aud.c li::before{background:var(--pk);box-shadow:none}
 
 /* story */
-.story{background:var(--bg2);border-block:1px solid var(--line);position:relative;overflow:hidden}
+.story{background:var(--bg);position:relative;overflow:hidden}
 .story .wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;align-items:center}
 @media (max-width:860px){.story .wrap{grid-template-columns:1fr}}
-.cover{aspect-ratio:2/3;max-width:330px;width:100%;justify-self:center;transform:rotate(-3deg);box-shadow:0 30px 60px #000c,0 0 50px #ff3fb433;border-radius:4px;overflow:hidden}
+.cover{aspect-ratio:2/3;max-width:330px;width:100%;justify-self:center;transform:rotate(-3deg);box-shadow:0 30px 60px #000c;border-radius:4px;overflow:hidden}
 .cover img{display:block;width:100%;height:100%;object-fit:cover}
-.story p{color:#c3cbea}
-.story .big{font-size:20px;color:#fff}
-.def{display:flex;gap:16px;align-items:baseline;margin-top:22px;padding:16px 18px;border-left:3px solid var(--pk);background:#ff3fb40f;border-radius:0 12px 12px 0}
-.def .kana{font-size:30px;color:var(--pk);text-shadow:0 0 14px #ff3fb477;flex:none}
-.def span{color:#dfe6ff}
+.story p{color:var(--tx)}
+.story .big{font-size:20px;color:var(--ink)}
+.def{display:flex;gap:16px;align-items:baseline;margin-top:22px;padding:16px 18px;border-left:3px solid var(--pk);background:#ff3fb00f;border-radius:0}
+.def .kana{font-size:30px;color:var(--pk);flex:none}
+.def span{color:var(--tx)}
 
 /* join */
 .fpass .fine{font-size:13px;color:var(--mut);margin-top:14px}.fpass .fine a{color:var(--mut)}
 .join{text-align:center;position:relative;overflow:hidden;isolation:isolate}
-.join .floor{height:60%}
-.faq .qs{max-width:760px}.faq details{border-top:1px solid var(--line);padding:16px 0}.faq details:last-child{border-bottom:1px solid var(--line)}.faq summary{cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary::-webkit-details-marker{display:none}.faq summary:after{content:"+";color:var(--pk);font-size:22px;line-height:1}.faq details[open] summary:after{content:"\2212"}.faq details p{color:#c3cbea;margin:10px 0 0}.faq details{scroll-margin-top:90px}.faq .src h4{font:800 14px/1.3 "Hanken Grotesk",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--yl);margin:18px 0 6px}.faq .src ul{margin:0;padding-left:20px;color:#c3cbea}.faq .src li{margin:6px 0}.faq .src li b{color:var(--ink)}
+.faq .qs{max-width:760px}.faq details{border-top:1px solid var(--line);padding:16px 0}.faq details:last-child{border-bottom:1px solid var(--line)}.faq summary{cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary::-webkit-details-marker{display:none}.faq summary:after{content:"+";color:var(--pk);font-size:22px;line-height:1}.faq details[open] summary:after{content:"\2212"}.faq details p{color:var(--tx);margin:10px 0 0}.faq details{scroll-margin-top:90px}.faq .src h4{font:800 14px/1.3 "Hanken Grotesk",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--yl);margin:18px 0 6px}.faq .src ul{margin:0;padding-left:20px;color:var(--tx)}.faq .src li{margin:6px 0}.faq .src li b{color:var(--ink)}
 .join h2,.join .sub{margin-left:auto;margin-right:auto}
 .join .wl{margin:0 auto}
 .social{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:44px}
-.social a{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:#07060fcc;border-radius:99px;padding:10px 16px;font-weight:700;font-size:15px;transition:border-color .2s,box-shadow .2s}
-.social a:hover{border-color:var(--cy);box-shadow:0 0 16px #3ef3ff44}
+.social a{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:#0b0b0ccc;border-radius:4px;padding:10px 16px;font-weight:700;font-size:15px;transition:border-color .2s,box-shadow .2s}
+.social a:hover{border-color:var(--cy);box-shadow:none}
 .social svg{width:18px;height:18px;fill:currentColor}
 .social small{color:var(--mut);font-weight:500}
 
@@ -289,50 +274,51 @@ footer{border-top:1px solid var(--line);padding:40px 0 calc(40px + env(safe-area
 footer .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between;align-items:flex-start}
 footer p{margin:6px 0;max-width:46em}
 footer a{color:var(--ink)}
+.w.s.faq h4{color:#0b0b0c!important}.w .faq a,.w.faq a{color:#a80f69}
 </style>
 <!--plancss:start--><style>.fc{display:none!important}.fclosed .fc{display:revert!important}.fclosed .fo{display:none!important}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.cmp{max-width:1000px;margin:26px auto 0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px 8px 14px;overflow:hidden}
+.cmp{max-width:1000px;margin:26px auto 0;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 8px 14px;overflow:hidden}
 .cmp table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:center}
 .cmp th,.cmp td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:15px;line-height:1.35}
 .cmp tr:last-child td{border-bottom:0}
-.cmp .ft{width:32%;text-align:left;color:#d7dcf3;font-weight:600;padding-left:14px}
+.cmp .ft{width:32%;text-align:left;color:var(--tx);font-weight:600;padding-left:14px}
 .cmp thead th{vertical-align:bottom;padding-top:18px;padding-bottom:14px}
-.cmp .pn{display:block;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.cmp .pn{display:block;font-weight:800;font-size:13px;color:var(--mut)}
 .cmp .pp{display:block;font-weight:900;font-size:24px;line-height:1.1;color:#fff;margin:6px 0 4px;white-space:nowrap}
 .cmp .pp small{font-size:.62em;font-weight:800;margin-right:1px}.cmp .pp small+small,.cmp .pp small:last-child{font-size:.5em;color:var(--mut);margin-left:1px}
 .cmp .pd{display:block;font-size:12.5px;line-height:1.3;color:var(--mut);font-weight:600}
-.cmp .hl{background:#ff3fb412;border-left:1px solid #ff3fb466;border-right:1px solid #ff3fb466}
-.cmp thead .hl{border-top:1px solid #ff3fb466;border-radius:16px 16px 0 0}.cmp thead .hl .pn{color:var(--pk)}.cmp thead .hl .pp{color:var(--yl)}
-.cmp tr.cta .hl{border-bottom:1px solid #ff3fb466;border-radius:0 0 16px 16px}
+.cmp .hl{background:#ff3fb012;border-left:1px solid #ff3fb066;border-right:1px solid #ff3fb066}
+.cmp thead .hl{border-top:1px solid #ff3fb066;border-radius:0}.cmp thead .hl .pn{color:var(--pk)}.cmp thead .hl .pp{color:var(--yl)}
+.cmp tr.cta .hl{border-bottom:1px solid #ff3fb066;border-radius:0}
 .cmp .soon{opacity:.62}.cmp thead .soon .pp{font-size:20px;color:var(--cy)}
-.cmp .ck{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#3ef3ff1c;align-items:center;justify-content:center}
+.cmp .ck{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#2fe3f71c;align-items:center;justify-content:center}
 .cmp .ck svg{width:17px;height:17px;fill:none;stroke:var(--cy);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.cmp .hl .ck{background:#ff3fb422}.cmp .hl .ck svg{stroke:var(--pk)}
-.cmp .no{color:#5a6190;font-weight:700}
+.cmp .hl .ck{background:#ff3fb022}.cmp .hl .ck svg{stroke:var(--pk)}
+.cmp .no{color:#77777a;font-weight:700}
 .cmp .pd .sm{display:none}
-.cmp .nt{font-size:13px;font-weight:700;color:#d7dcf3}
+.cmp .nt{font-size:13px;font-weight:700;color:var(--tx)}
 .cmp tr.cta td{padding-top:16px;padding-bottom:16px}
-.cmp .cbtn{display:inline-block;padding:10px 14px;border-radius:99px;background:var(--pk);color:#fff;font-weight:800;font-size:14px;line-height:1.15;text-decoration:none}
+.cmp .cbtn{display:inline-block;padding:10px 14px;border-radius:4px;background:var(--pk);color:#fff;font-weight:800;font-size:14px;line-height:1.15;text-decoration:none}
 .cmp .cbtn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
 .cmp .cbtn.off{background:none;color:var(--mut);border:1px dashed var(--line);font-weight:700;cursor:default}
-.fpromo{max-width:1000px;margin:56px auto 0;display:grid;grid-template-columns:1fr 1.25fr;gap:26px;align-items:center;padding:26px 28px;border-radius:22px;border:1px solid #ff3fb466;background:linear-gradient(135deg,#ff3fb414,#3ef3ff0d)}
+.fpromo{max-width:1000px;margin:56px auto 0;display:grid;grid-template-columns:1fr 1.25fr;gap:26px;align-items:center;padding:26px 28px;border-radius:4px;border:1px solid #ff3fb066;background:var(--card)}
 .fpromo .fpl{display:flex;flex-direction:column;gap:6px;text-align:left}
-.fpromo .fpk{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pk)}
+.fpromo .fpk{font-size:12px;font-weight:800;color:var(--pk)}
 .fpromo .fpn{font-size:26px;font-weight:900;color:#fff;line-height:1.1}
 .fpromo .fpp{font-size:30px;font-weight:900;color:var(--yl);line-height:1.1}.fpromo .fpp small{font-size:.5em;margin-right:1px}.fpromo .fpp small:last-child{color:var(--mut);margin-left:4px}
 .fpromo .fpd{font-size:13px;color:var(--mut);font-weight:600}
-.fpromo ul{margin:0 0 16px;padding-left:18px;text-align:left;color:#d7dcf3;font-size:15px;line-height:1.45}.fpromo li{margin:4px 0}
-.fpromo .cbtn{display:inline-block;padding:12px 24px;border-radius:99px;background:var(--pk);color:#fff;font-weight:800;font-size:15px;line-height:1.15;text-decoration:none}
-.fxbar{max-width:1000px;margin:22px auto 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;font-size:14px;font-weight:700;color:#d7dcf3}
-.fxbar select{font:700 14px/1.2 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 12px;max-width:100%}
+.fpromo ul{margin:0 0 16px;padding-left:18px;text-align:left;color:var(--tx);font-size:15px;line-height:1.45}.fpromo li{margin:4px 0}
+.fpromo .cbtn{display:inline-block;padding:12px 24px;border-radius:4px;background:var(--pk);color:#fff;font-weight:800;font-size:15px;line-height:1.15;text-decoration:none}
+.fxbar{max-width:1000px;margin:22px auto 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;font-size:14px;font-weight:700;color:var(--tx)}
+.fxbar select{font:700 14px/1.2 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:7px 12px;max-width:100%}
 .fxbar select:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 .fxbar .fxn{flex-basis:100%;margin:0;text-align:center;font-size:12.5px;font-weight:600;color:var(--mut)}
 .cmp .fx{display:block;font-size:12.5px;font-weight:800;color:var(--cy);margin:-2px 0 3px;white-space:nowrap}.cmp .fx[hidden],.fpromo .fx[hidden]{display:none}
 .fpromo .fx{font-size:14px;font-weight:800;color:var(--cy)}
 @media (max-width:760px){
- .fpromo{grid-template-columns:1fr;gap:14px;margin-top:40px;padding:20px 18px;border-radius:16px}.fpromo .fpn{font-size:22px}.fpromo .fpp{font-size:26px}.fpromo ul{font-size:14px}.fpromo .cbtn{display:block;text-align:center;padding:12px;font-size:15px;border-radius:99px}
- .cmp{border-radius:16px;padding:2px 0 8px;margin-left:-6px;margin-right:-6px}
+ .fpromo{grid-template-columns:1fr;gap:14px;margin-top:40px;padding:20px 18px;border-radius:4px}.fpromo .fpn{font-size:22px}.fpromo .fpp{font-size:26px}.fpromo ul{font-size:14px}.fpromo .cbtn{display:block;text-align:center;padding:12px;font-size:15px;border-radius:4px}
+ .cmp{border-radius:4px;padding:2px 0 8px;margin-left:-6px;margin-right:-6px}
  .cmp th,.cmp td{padding:9px 3px;font-size:12.5px}
  .cmp .ft{width:25%;padding-left:8px;font-size:12.5px}
  .cmp .pd .lg{display:none}.cmp .pd .sm{display:inline}.cmp .pp small+small,.cmp .pp small:last-child{display:block;font-size:9px;margin:0}
@@ -348,25 +334,11 @@ footer a{color:var(--ink)}
 <body>
 <a class="skip" href="#main"><span class="es">Saltar al contenido</span><span class="en">Skip to content</span></a>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
- <defs>
-  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <symbol id="balloon" viewBox="8 12 84 78">
-   <path transform="translate(-2.2 0)" d="M50 18C71 18 86 30 86 45C86 60 71 71 52 71L32 85L37 69C22 65 14 56 14 45C14 30 29 18 50 18Z" fill="none" stroke="#ff3fb4" stroke-width="3.5" stroke-linejoin="round" filter="url(#glow)" opacity=".95"/>
-   <path transform="translate(2.2 0)" d="M50 18C71 18 86 30 86 45C86 60 71 71 52 71L32 85L37 69C22 65 14 56 14 45C14 30 29 18 50 18Z" fill="none" stroke="#3ef3ff" stroke-width="3.5" stroke-linejoin="round" filter="url(#glow)" opacity=".95"/>
-   <path d="M50 18C71 18 86 30 86 45C86 60 71 71 52 71L32 85L37 69C22 65 14 56 14 45C14 30 29 18 50 18Z" fill="none" stroke="#fff" stroke-width="1.2" opacity=".9"/>
-   <text x="49.5" y="52" text-anchor="middle" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="800" font-size="48" fill="none" opacity=".55" stroke="#3ef3ff" stroke-width="5" stroke-linejoin="round">p</text>
-   <text x="49.5" y="52" text-anchor="middle" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="800" font-size="48" fill="none" opacity=".9" stroke="#3ef3ff" stroke-width="2.2" stroke-linejoin="round">p</text>
-   <text x="49.5" y="52" text-anchor="middle" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="800" font-size="48" fill="#f4fbff">p</text>
-  </symbol>
- </defs>
-</svg>
-
 <header class="nav">
  <div class="wrap">
   <a class="logo" href="#top" aria-label="Pulp Reader">
-   <svg viewBox="8 12 84 78" aria-hidden="true"><use href="#balloon"/></svg>
-   <span class="wm" aria-hidden="true">pulp<small>READER</small><em>リーダー</em></span>
+   <svg viewBox="0 0 64 84" aria-hidden="true"><path fill="#ff3fb0" d="M0 20L16 4V68L0 84Z M20 0H52L64 12L48 28V16H20Z M64 17.6V44L52 56H20V40H48V33.6Z"/></svg>
+   <span class="wm" aria-hidden="true">pulp reader</span>
   </a>
   <span class="sp"></span>
   <nav class="navlinks" aria-label="Secciones">
@@ -387,13 +359,13 @@ footer a{color:var(--ink)}
 
 <main id="main">
 <section class="hero" id="top">
- <div class="floor" aria-hidden="true"></div>
+ <img class="hart" src="img/look/noir-v1.webp" width="1080" height="1809" fetchpriority="high" decoding="async" alt="Ilustración en blanco y negro: un detective con sombrero y una mujer de vestido oscuro bajo la lluvia" data-alt-en="Black-and-white illustration: a detective in a hat and a woman in a dark dress in the rain">
  <div class="wrap">
   <div>
-   <span class="kicker"><i></i><span class="es">Nuevo: libros y lectura en voz alta</span><span class="en">New: books and read aloud</span> · <span class="kana">リーダー</span></span>
+   <span class="kicker"><span class="es">Nuevo: libros y lectura en voz alta</span><span class="en">New: books and read aloud</span></span>
    <h1>
-    <span class="es">El lector de cómics para <b>coleccionistas</b> y <u>creadores</u>.</span>
-    <span class="en">The comic reader for <b>collectors</b> and <u>creators</u>.</span>
+    <span class="es">El lector de cómics para coleccionistas y creadores.</span>
+    <span class="en">The comic reader for collectors and creators.</span>
    </h1>
    <p class="lede">
     <span class="es">Lee tus propios PDF, CBZ y CBR sin DRM, como se merecen: página por página, a doble página, viñeta por viñeta o en infinite scroll. Y ahora también tus libros en PDF, y te los leemos en voz alta. Hecho en español primero. Tu biblioteca vive en tu dispositivo. No vendemos ni distribuimos cómics: es el lector para los tuyos.</span>
@@ -406,11 +378,6 @@ footer a{color:var(--ink)}
    <p class="note"><span class="es">Funciona en el navegador del celular, la tablet y la compu. Sin cuenta.</span><span class="en">Runs in the browser on your phone, tablet and computer. No account needed.</span></p>
   </div>
 
-  <div class="fan">
-   <img class="f3" src="img/covers/c-europeo-v4.webp" width="900" height="1350" decoding="async" alt="Portada de Pulp Reader estilo europeo: un explorador y su perro miran un dirigible sobre una ciudad costera" data-alt-en="Pulp Reader cover in European style: an explorer and his dog watch an airship over a seaside city">
-   <img class="f2" src="img/covers/b-manga-v4.webp" width="900" height="1350" decoding="async" alt="Portada de Pulp Reader estilo manga: una chica en moto por una ciudad neón bajo la lluvia" data-alt-en="Pulp Reader cover in manga style: a girl rides a motorbike through a rainy neon city">
-   <img class="f1" src="img/covers/a-superheroes-v4.webp" width="900" height="1350" fetchpriority="high" decoding="async" alt="Portada de Pulp Reader estilo superhéroes: una heroína con guanteletes de energía salta entre rascacielos" data-alt-en="Pulp Reader superhero cover: a heroine with energy gauntlets leaps between skyscrapers">
-  </div>
  </div>
 </section>
 
@@ -427,7 +394,7 @@ footer a{color:var(--ink)}
 <section class="s" id="modos">
  <div class="wrap modes">
   <div>
-   <div class="eyebrow"><span class="es">Experiencia de lectura</span><span class="en">Reading experience</span> <span class="kana">モード</span></div>
+   <div class="eyebrow"><span class="es">Experiencia de lectura</span><span class="en">Reading experience</span></div>
    <h2><span class="es">Cuatro formas de leer, una sola app.</span><span class="en">Four ways to read, one app.</span></h2>
    <div class="tabs" role="tablist" aria-label="Modos de lectura / Reading modes">
     <button role="tab" id="t-page" aria-selected="false" aria-controls="mdesc" data-m="page">Single page</button>
@@ -497,7 +464,7 @@ footer a{color:var(--ink)}
 
 <section class="s nv" id="libros-voz">
  <div class="wrap">
-  <div class="eyebrow"><span class="es">Nuevo</span><span class="en">New</span> <span class="kana">ホン · コエ</span></div>
+  <div class="eyebrow"><span class="es">Nuevo</span><span class="en">New</span></div>
   <h2><span class="es">Ahora también libros. Y te los leemos en voz alta.</span><span class="en">Now books too. And we'll read them to you.</span></h2>
   <p class="sub"><span class="es">Pulp Reader ya no es solo para cómics: abre tus libros en PDF con letra cómoda, y escucha tus cómics y tus libros con voces de verdad.</span><span class="en">Pulp Reader isn't just for comics anymore: open your PDF books with comfortable type, and listen to your comics and books with real voices.</span></p>
  </div>
@@ -554,7 +521,7 @@ footer a{color:var(--ink)}
 
 <section class="s fpass" id="fundadores">
  <div class="wrap">
-  <div class="eyebrow" style="justify-content:center"><span class="es">Planes</span><span class="en">Plans</span> <span class="kana">プラン</span></div>
+  <div class="eyebrow" style="justify-content:center"><span class="es">Planes</span><span class="en">Plans</span></div>
   <h2 style="text-align:center"><span class="es">Elige cómo leer.</span><span class="en">Pick how you read.</span></h2>
   <p class="sub" style="text-align:center;margin-left:auto;margin-right:auto"><span class="es">Pruébalo gratis 7 días o 10 cómics. Después, el Básico cuesta menos que un café al mes, Plus suma tu nube privada, todos los temas y la IA básica, y Pro agrega la IA completa: traducción de globos, fichas de cada número y las voces Pulp.<span class="fo"> El pase de fundador, con un precio que no sube, solo hasta el 31 de enero.</span></span><span class="en">Try it free for 7 days or 10 comics. After that, Basic costs less than a coffee a month, Plus adds your private cloud, every theme and the basic AI, and Pro adds the full AI: balloon translation, issue cards and the Pulp voices.<span class="fo"> The founder pass, at a price that never goes up, only until January 31.</span></span></p>
   <!--plans:start--><div class="fxbar" id="fxBar" hidden><label for="fxSel"><span class="es">Ver precios en</span><span class="en">Show prices in</span></label> <select id="fxSel"></select><p class="fxn" id="fxNote" hidden></p></div><div class="cmp"><table><caption class="vh"><span class="es">Comparación de planes de Pulp Reader</span><span class="en">Pulp Reader plan comparison</span></caption><thead><tr><th class="ft" scope="col"><span class="vh"><span class="es">Qué incluye</span><span class="en">What you get</span></span></th><th scope="col" class=""><span class="pn"><span class="es">Prueba</span><span class="en">Trial</span></span><span class="pp"><small>US$</small>0</span><span class="pd"><span class="es">7 días o 10 cómics</span><span class="en">7 days or 10 comics</span></span></th><th scope="col" class=""><span class="pn"><span class="es">Básico</span><span class="en">Basic</span></span><span class="pp"><small>US$</small>1.99<small><span class="es">/mes</span><span class="en">/mo</span></small></span><span class="pd"><span class="fx" data-usd="1.99" data-per="mo" hidden></span><span class="lg"><span class="es">o US$14.99 al año (US$1.25/mes)</span><span class="en">or US$14.99 a year (US$1.25/mo)</span></span><span class="sm"><span class="es">o US$14.99 al año</span><span class="en">or US$14.99 a year</span></span></span></th><th scope="col" class="hl"><span class="pn">Plus</span><span class="pp"><small>US$</small>2.99<small><span class="es">/mes</span><span class="en">/mo</span></small></span><span class="pd"><span class="fx" data-usd="2.99" data-per="mo" hidden></span><span class="lg"><span class="es">o US$24.99 al año (US$2.08/mes)</span><span class="en">or US$24.99 a year (US$2.08/mo)</span></span><span class="sm"><span class="es">o US$24.99 al año</span><span class="en">or US$24.99 a year</span></span></span></th><th scope="col" class=""><span class="pn">Pro</span><span class="pp"><small>US$</small>4.99<small><span class="es">/mes</span><span class="en">/mo</span></small></span><span class="pd"><span class="fx" data-usd="4.99" data-per="mo" hidden></span><span class="lg"><span class="es">o US$39.99 al año (US$3.33/mes)</span><span class="en">or US$39.99 a year (US$3.33/mo)</span></span><span class="sm"><span class="es">o US$39.99 al año</span><span class="en">or US$39.99 a year</span></span></span></th></tr></thead><tbody><tr><th scope="row" class="ft"><span class="es">El lector completo en el navegador: tus PDF, CBZ y CBR</span><span class="en">The full reader in your browser: your PDF, CBZ and CBR files</span></th><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class="hl"><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td></tr><tr><th scope="row" class="ft"><span class="es">Todos los modos: página, doble página, viñeta por viñeta y scroll infinito</span><span class="en">Every mode: page, two-page spread, panel by panel and infinite scroll</span></th><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class="hl"><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td></tr><tr><th scope="row" class="ft"><span class="es">Series, listas, progreso y sincronización entre tus equipos</span><span class="en">Series, lists, progress and sync across your devices</span></th><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class="hl"><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td></tr><tr><th scope="row" class="ft"><span class="es">Temas Cyberpunk, Minimalista y Villanos</span><span class="en">Cyberpunk, Minimal and Villains themes</span></th><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class="hl"><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td></tr><tr><th scope="row" class="ft"><span class="es">Temas Heroes y Pulp</span><span class="en">Heroes and Pulp themes</span></th><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class=""><span class="no" role="img" aria-label="No">–</span></td><td class="hl"><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td></tr><tr><th scope="row" class="ft"><span class="es">Biblioteca privada en la nube: tus propios archivos en cualquier equipo</span><span class="en">Private cloud library: your own files on any device</span></th><td class=""><span class="no" role="img" aria-label="No">–</span></td><td class=""><span class="no" role="img" aria-label="No">–</span></td><td class="hl"><span class="nt"><span class="es">20 GB</span><span class="en">20 GB</span></span></td><td class=""><span class="nt"><span class="es">100 GB</span><span class="en">100 GB</span></span></td></tr><tr><th scope="row" class="ft"><span class="es">IA básica: identifica tus cómics y explica páginas y citas</span><span class="en">Basic AI: identifies your comics and explains pages and quotes</span></th><td class=""><span class="nt"><span class="es">Una probadita</span><span class="en">A taste</span></span></td><td class=""><span class="no" role="img" aria-label="No">–</span></td><td class="hl"><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td></tr><tr><th scope="row" class="ft"><span class="es">Modo libros y libros leídos en voz alta con la voz de tu dispositivo</span><span class="en">Books mode, and books read aloud with your device voice</span></th><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class="hl"><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td></tr><tr><th scope="row" class="ft"><span class="es">Créditos de IA: traducir una página (1), escucharla con las voces Pulp: narrador, hombre y mujer (4) y la ficha de un número (5)</span><span class="en">AI credits: translate a page (1), hear it with the Pulp voices: narrator, man and woman (4) and an issue card (5)</span></th><td class=""><span class="nt"><span class="es">20 en total</span><span class="en">20 in total</span></span></td><td class=""><span class="no" role="img" aria-label="No">–</span></td><td class="hl"><span class="nt"><span class="es">20 al mes</span><span class="en">20 a month</span></span></td><td class=""><span class="nt"><span class="es">150 al mes</span><span class="en">150 a month</span></span></td></tr><tr><th scope="row" class="ft"><span class="es">Paquetes de créditos: 200 por US$4.99 o 450 por US$9.99, no vencen</span><span class="en">Credit packs: 200 for US$4.99 or 450 for US$9.99, they never expire</span></th><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class="hl"><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td><td class=""><span class="ck" role="img" aria-label="Sí"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td></tr><tr class="cta"><td class="ft"></td><td class=""><a class="cbtn ghost" href="https://app.pulpreader.com/" target="_blank" rel="noopener"><span class="es">Pruébalo</span><span class="en">Try it</span></a></td><td class=""><a class="cbtn ghost" href="https://app.pulpreader.com/" target="_blank" rel="noopener"><span class="es">Empieza</span><span class="en">Start</span></a></td><td class="hl"><a class="cbtn" href="https://app.pulpreader.com/" target="_blank" rel="noopener"><span class="es">Empieza</span><span class="en">Start</span></a></td><td class=""><a class="cbtn ghost" href="https://app.pulpreader.com/" target="_blank" rel="noopener"><span class="es">Empieza</span><span class="en">Start</span></a></td></tr></tbody></table></div><div class="fpromo fo"><div class="fpl"><span class="fpk"><span class="es">Oferta de lanzamiento · solo hasta el 31 de enero</span><span class="en">Launch offer · only until January 31</span></span><span class="fpn"><span class="es">Pase de fundador</span><span class="en">Founder pass</span></span><span class="fpp"><small>US$</small>19.99<small><span class="es"> al año</span><span class="en"> a year</span></small></span><span class="fx" data-usd="19.99" data-per="yr" hidden></span><span class="fpd"><span class="es">Un solo pago al año, equivale a US$1.67 al mes</span><span class="en">One payment a year, equals US$1.67 a month</span></span></div><div class="fpr"><ul><li><span class="es">75 créditos de IA al mes: traducción de globos, voces Pulp y fichas</span><span class="en">75 AI credits a month: balloon translation, Pulp voices and issue cards</span></li><li><span class="es">La IA básica, todos los temas y 20 GB de nube privada</span><span class="en">The basic AI, every theme and 20 GB of private cloud</span></li><li><span class="es">Tu precio congelado mientras sigas suscrito</span><span class="en">Your price locked while you stay subscribed</span></li><li><span class="es">Las novedades antes que nadie</span><span class="en">New features before anyone else</span></li><li><span class="es">Si cancelas tras el primer año, el lector es tuyo para siempre</span><span class="en">Cancel after year one and the reader is yours forever</span></li></ul><a class="cbtn" href="https://app.pulpreader.com/#fundador" target="_blank" rel="noopener"><span class="es">Hazte fundador</span><span class="en">Become a founder</span></a></div></div><script>if(Date.now()>Date.parse("2027-02-01T06:00:00Z"))document.documentElement.classList.add("fclosed")</script><script>(function(){var S=document.getElementById('fxSel'),B=document.getElementById('fxBar'),N=document.getElementById('fxNote');if(!S||!window.fetch||!window.Intl)return;
@@ -571,15 +538,15 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
   <p class="fine" style="text-align:center"><span class="es">Pago seguro con Paddle, que cobra los impuestos de tu país. Reembolso completo en 14 días, sin preguntas. Cancela cuando quieras.</span><span class="en">Secure payment through Paddle, which handles your country's taxes. Full refund within 14 days, no questions asked. Cancel anytime.</span> <a href="precios"><span class="es">Precios</span><span class="en">Pricing</span></a> · <a href="reembolsos"><span class="es">Reembolsos</span><span class="en">Refunds</span></a></p>
  </div>
 </section>
-<section class="s" id="biblioteca">
+<section class="s w" id="biblioteca">
  <div class="wrap">
-   <div class="eyebrow"><span class="es">Biblioteca</span><span class="en">Library</span> <span class="kana">ライブラリ</span></div>
+   <div class="eyebrow"><span class="es">Biblioteca</span><span class="en">Library</span></div>
    <h2><span class="es">Tu colección, ordenada sola.</span><span class="en">Your collection, sorted for you.</span></h2>
    <p class="sub" ><span class="es">Agrega tus archivos y Pulp Reader arma la biblioteca: portadas, series, autores y en qué página te quedaste.</span><span class="en">Add your files and Pulp Reader builds the library: covers, series, creators and the page where you left off.</span></p>
  </div>
  <div class="wrap libsec">
   <div class="lib spines" id="lib">
-   <div class="top"><b><span class="es">Biblioteca</span><span class="en">Library</span><small>ライブラリ</small></b><div class="seg"><span class="on">Series</span><span><span class="es">Cómics</span><span class="en">Comics</span></span><span><span class="es">Listas</span><span class="en">Lists</span></span></div></div>
+   <div class="top"><b><span class="es">Biblioteca</span><span class="en">Library</span></b><div class="seg"><span class="on">Series</span><span><span class="es">Cómics</span><span class="en">Comics</span></span><span><span class="es">Listas</span><span class="en">Lists</span></span></div></div>
    <div class="cont"><img src="img/covers/a-superheroes-v4.webp" width="900" height="1350" loading="lazy" alt=""><div style="flex:1"><p><span class="es">Continuar leyendo</span><span class="en">Continue reading</span></p><p><b>Super Stories #1</b></p><i></i></div></div>
    <div class="bar2"><span class="grp"><span class="on">Series</span><span><span class="es">Autores</span><span class="en">Creators</span></span><span><span class="es">Editoriales</span><span class="en">Publishers</span></span><span><span class="es">Géneros</span><span class="en">Genres</span></span></span><div class="seg" id="libLook"><button type="button" data-l="gal"><span class="es">Galería</span><span class="en">Gallery</span></button><button type="button" class="on" data-l="spines"><span class="es">Lomos</span><span class="en">Spines</span></button></div></div>
    <div class="shelf"><div class="gal"><figure><img src="img/covers/a-superheroes-v4.webp" width="900" height="1350" loading="lazy" alt=""><figcaption>Super Stories #1</figcaption><i style="--w:58%"></i></figure><figure><img src="img/covers/d-noir-v4.webp" width="900" height="1350" loading="lazy" alt=""><figcaption>Mystery Stories #4</figcaption><i style="--w:100%"></i></figure><figure><img src="img/covers/b-manga-v4.webp" width="900" height="1350" loading="lazy" alt=""><figcaption>マンガ Manga #2</figcaption><i style="--w:20%"></i></figure><figure><img src="img/covers/c-europeo-v4.webp" width="900" height="1350" loading="lazy" alt=""><figcaption>Aventures #3</figcaption><i style="--w:0"></i></figure><figure><img src="img/covers/e-noir-fedora-v5.webp" width="900" height="1350" loading="lazy" alt=""><figcaption>Detective Stories #5</figcaption><i style="--w:100%"></i></figure></div><div class="spn"><span class="sp" style="--c:#e8262f;height:155px">Super Stories 1</span><span class="sp" style="--c:#e8262f;height:157px">Super Stories 2</span><span class="sp" style="--c:#e8262f;height:151px">Super Stories 3</span><span class="sp" style="--c:#1c1a3a;height:171px">Mystery Stories 1</span><span class="sp" style="--c:#1c1a3a;height:160px">Mystery Stories 2</span><span class="sp" style="--c:#1c1a3a;height:163px">Mystery Stories 3</span><span class="sp" style="--c:#ff3fb4;height:152px">Manga 1</span><span class="sp" style="--c:#ff3fb4;height:150px">Manga 2</span><div class="pick"><img src="img/covers/d-noir-v4.webp" width="900" height="1350" loading="lazy" alt=""></div><span class="sp dk" style="--c:#ffe94a;height:150px">Aventures 1</span><span class="sp dk" style="--c:#ffe94a;height:148px">Aventures 2</span><span class="sp dk" style="--c:#f4f0e6;height:160px">Aventures 3</span><span class="sp dk" style="--c:#3ef3ff;height:165px">Detective 1</span><span class="sp dk" style="--c:#3ef3ff;height:157px">Detective 2</span><span class="sp" style="--c:#5b3df5;height:173px">Night City 1</span><span class="sp" style="--c:#5b3df5;height:172px">Night City 2</span><span class="sp" style="--c:#2d6b4f;height:149px">Frontier 1</span></div></div>
@@ -600,13 +567,12 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
  </div>
 </section>
 
-<section class="s" style="padding-top:0">
+<section class="s">
  <div class="wrap">
-  <div class="eyebrow"><span class="es">Para quién</span><span class="en">Who it's for</span> <span class="kana">ダレ</span></div>
+  <div class="eyebrow"><span class="es">Para quién</span><span class="en">Who it's for</span></div>
   <h2><span class="es">Para los que guardan cómics y para los que los hacen.</span><span class="en">For people who keep comics and people who make them.</span></h2>
   <div class="two" style="margin-top:34px">
    <div class="aud">
-    <span class="kana">コレクター</span>
     <h3><span class="es">Coleccionistas</span><span class="en">Collectors</span></h3>
     <p><span class="es">Tu colección digital, ordenada como tu longbox.</span><span class="en">Your digital collection, organized like your longbox.</span></p>
     <ul>
@@ -616,7 +582,6 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
     </ul>
    </div>
    <div class="aud c">
-    <span class="kana">クリエイター</span>
     <h3><span class="es">Creadores</span><span class="en">Creators</span></h3>
     <p><span class="es">Tu cómic, tal como lo imaginaste, en el celular de tus lectores.</span><span class="en">Your comic, exactly as you imagined it, on your readers' phones.</span></p>
     <ul>
@@ -628,11 +593,11 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
  </div>
 </section>
 
-<section class="s story" id="por-que-pulp">
+<section class="s story w" id="por-que-pulp">
  <div class="wrap">
   <div class="cover"><img src="img/covers/d-noir-v4.webp" width="900" height="1350" loading="lazy" decoding="async" alt="Portada de Pulp Reader estilo pulp noir: un justiciero enmascarado con capa y sombrero en una azotea bajo la luna llena" data-alt-en="Pulp Reader noir pulp cover: a masked, caped vigilante in a hat on a rooftop under a full moon"></div>
   <div>
-   <div class="eyebrow"><span class="es">El nombre</span><span class="en">The name</span> <span class="kana">ナマエ</span></div>
+   <div class="eyebrow"><span class="es">El nombre</span><span class="en">The name</span></div>
    <h2><span class="es">¿Por qué Pulp?</span><span class="en">Why Pulp?</span></h2>
    <p class="big"><span class="es">Antes de los superhéroes estaban las pulps.</span><span class="en">Before superheroes, there were the pulps.</span></p>
    <p><span class="es">Revistas baratas impresas en papel de pulpa de madera, de finales del siglo XIX a los años 50, llenas de detectives, aventureros y héroes enmascarados. De ahí salieron los cómics, y también la ciencia ficción oscura que años después se volvió cyberpunk.</span><span class="en">Cheap magazines printed on wood-pulp paper, from the late 1800s to the 1950s, packed with detectives, adventurers and masked heroes. Comics grew out of them, and so did the dark science fiction that later became cyberpunk.</span></p>
@@ -642,9 +607,9 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
  </div>
 </section>
 
-<section class="s faq" id="preguntas">
+<section class="s faq w" id="preguntas">
  <div class="wrap">
-  <div class="eyebrow"><span class="es">Preguntas frecuentes</span><span class="en">FAQ</span> <span class="kana">シツモン</span></div>
+  <div class="eyebrow"><span class="es">Preguntas frecuentes</span><span class="en">FAQ</span></div>
   <h2><span class="es">Lo que más nos preguntan.</span><span class="en">What people ask us most.</span></h2>
   <div class="qs">
    <details><summary><span class="es">¿Cómo funciona la prueba gratis?</span><span class="en">How does the free trial work?</span></summary><p><span class="es">Tienes 7 días o 10 cómics, lo que pase primero, con todo incluido: la IA y todos los temas también. No pide tarjeta ni cuenta.</span><span class="en">You get 7 days or 10 comics, whichever comes first, with everything included: the AI and every theme too. No card or account needed.</span></p></details>
@@ -710,9 +675,8 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
 </section>
 
 <section class="s join" id="unete">
- <div class="floor" aria-hidden="true"></div>
  <div class="wrap">
-  <div class="eyebrow" style="justify-content:center"><span class="es">Comunidad</span><span class="en">Community</span> <span class="kana">ナカマ</span></div>
+  <div class="eyebrow" style="justify-content:center"><span class="es">Comunidad</span><span class="en">Community</span></div>
   <h2><span class="es">Únete a la comunidad Pulp.</span><span class="en">Join the Pulp community.</span></h2>
   <p class="sub"><span class="es">Te escribimos solo cuando haya algo que valga la pena: funciones nuevas, temas y sorpresas.</span><span class="en">We'll only write when there's something worth it: new features, themes and surprises.</span></p>
   <form class="wl" data-src="footer" novalidate></form>
@@ -730,7 +694,7 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
 <footer>
  <div class="wrap">
   <div>
-   <a class="logo" href="#top" aria-label="Pulp Reader"><svg viewBox="8 12 84 78" aria-hidden="true"><use href="#balloon"/></svg><span class="wm" aria-hidden="true">pulp<small>READER</small><em>リーダー</em></span></a>
+   <a class="logo" href="#top" aria-label="Pulp Reader"><svg viewBox="0 0 64 84" aria-hidden="true"><path fill="#ff3fb0" d="M0 20L16 4V68L0 84Z M20 0H52L64 12L48 28V16H20Z M64 17.6V44L52 56H20V40H48V33.6Z"/></svg><span class="wm" aria-hidden="true">pulp reader</span></a>
    <p><span class="es">El lector de cómics para coleccionistas y creadores.</span><span class="en">The comic reader for collectors and creators.</span></p>
   </div>
   <div>
