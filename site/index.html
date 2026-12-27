@@ -81,7 +81,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .hero .wrap>div{width:min(560px,47%)}
 .hart{position:absolute;inset:0;z-index:-1;--vw:min(100vw,1560px);--vr:max(0px,calc((100vw - 2100px)/2))}
 .hart video{position:absolute;top:0;right:var(--vr);width:var(--vw);height:100%;object-fit:cover;object-position:74% 50%;background:#0b0b0c 74% 50%/cover no-repeat}
-:root[lang=es] .hart video{background-image:url(video/hero-wide-v1-es.webp)}:root[lang=en] .hart video{background-image:url(video/hero-wide-v1-en.webp)}
+:root[lang=es] .hart video{background-image:url(video/hero-wide-v2-es.webp)}:root[lang=en] .hart video{background-image:url(video/hero-wide-v2-en.webp)}
 .hart::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(11,11,12,.94),rgba(11,11,12,.8) 36%,rgba(11,11,12,0) 56%),linear-gradient(0deg,#0b0b0c,rgba(11,11,12,0) 14%)}
 .hcap{position:absolute;z-index:1;left:calc(100% - var(--vr) - var(--vw)*.265);bottom:20px;transform:translateX(-50%);margin:0;padding:7px 14px 8px;background:#0b0b0c;font-weight:650;font-size:15px;line-height:22px;color:var(--ink);white-space:nowrap}
 .hcap:empty{display:none}
@@ -97,7 +97,7 @@ h2,.whileh h3,.nvh,.aud h3{letter-spacing:-.025em}
 @media (min-width:2101px){.hart video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 82%,transparent)}}
 @media (max-width:900px){.hero .wrap{display:block;min-height:0;padding-top:0}.hart{position:relative;inset:auto;height:min(116vw,54vh,560px)}.hart::after{background:linear-gradient(0deg,#0b0b0c,rgba(11,11,12,0) 16%)}.hero h1{margin-top:0}.hero h1::before{display:none}.hcap{bottom:10px;font-size:14px}.hpause{right:4px;bottom:3px}.hero .wrap>div{width:100%;margin-top:18px}}
 @media (max-width:900px) and (min-width:601px){.hart video{object-position:88% 50%;background-position:88% 50%}.hcap{left:62%}}
-@media (max-width:600px){.hart video{object-position:50% 20%;background-position:50% 20%}:root[lang=es] .hart video{background-image:url(video/hero-tall-v1-es.webp)}:root[lang=en] .hart video{background-image:url(video/hero-tall-v1-en.webp)}.hcap{left:50%}}
+@media (max-width:600px){.hart video{object-position:50% 20%;background-position:50% 20%}:root[lang=es] .hart video{background-image:url(video/hero-tall-v2-es.webp)}:root[lang=en] .hart video{background-image:url(video/hero-tall-v2-en.webp)}.hcap{left:50%}}
 .lede{font-size:clamp(17px,1.9vw,20px);color:var(--tx);max-width:27em;margin:0 0 30px;text-wrap:balance}
 .ctas{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .note{font-size:14px;color:var(--mut);margin-top:14px}
@@ -371,7 +371,7 @@ footer a{color:var(--ink)}
 <main id="main">
 <section class="hero" id="top">
  <div class="hart" id="hart">
-  <video id="hv" muted loop playsinline preload="none" aria-label="Cómics impresos vuelan hacia un teléfono y se vuelven tu biblioteca en Pulp Reader; después, la app en uso: pasar página, leer viñeta por viñeta, escuchar un cómic y agrandar la letra de un libro"></video>
+  <video id="hv" muted loop playsinline preload="none" aria-label="Cómics impresos vuelan hacia un teléfono y se vuelven tu biblioteca en Pulp Reader; después, la app en uso: infinite scroll, pasar página, leer viñeta por viñeta, escuchar un cómic y agrandar la letra de un libro"></video>
   <button type="button" class="hpause off" id="hpause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M7 5h3.5v14H7zM13.500 5H17v14h-3.500z"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button>
   <p class="hcap" id="hcap" aria-hidden="true"></p>
  </div>
@@ -411,16 +411,16 @@ footer a{color:var(--ink)}
    <div class="eyebrow"><span class="es">Experiencia de lectura</span><span class="en">Reading experience</span></div>
    <h2><span class="es">Cuatro formas de leer, una sola app.</span><span class="en">Four ways to read, one app.</span></h2>
    <div class="tabs" role="tablist" aria-label="Modos de lectura / Reading modes">
+    <button role="tab" id="t-scroll" aria-selected="true" aria-controls="mdesc" data-m="scroll">Infinite scroll</button>
     <button role="tab" id="t-page" aria-selected="false" aria-controls="mdesc" data-m="page">Single page</button>
     <button role="tab" id="t-spread" aria-selected="false" aria-controls="mdesc" data-m="spread"><span class="es">Doble página</span><span class="en">Two pages</span></button>
-    <button role="tab" id="t-panels" aria-selected="true" aria-controls="mdesc" data-m="panels"><span class="es">Viñeta por viñeta</span><span class="en">Panel by panel</span></button>
-    <button role="tab" id="t-scroll" aria-selected="false" aria-controls="mdesc" data-m="scroll">Infinite scroll</button>
+    <button role="tab" id="t-panels" aria-selected="false" aria-controls="mdesc" data-m="panels"><span class="es">Viñeta por viñeta</span><span class="en">Panel by panel</span></button>
    </div>
    <div class="mdesc" id="mdesc" role="tabpanel" aria-live="polite">
     <div data-d="page" hidden><h3>Single page</h3><p><span class="es">Una página a la vez, y la vuelta de página se curva como papel bajo tu dedo. En el celular, las páginas dobles se parten en mitades para que nada se vea diminuto.</span><span class="en">One page at a time, with a page turn that curls like paper under your finger. On a phone, wide spreads split into halves so nothing looks tiny.</span></p></div>
     <div data-d="spread" hidden><h3><span class="es">Doble página</span><span class="en">Two pages</span></h3><p><span class="es">Dos páginas lado a lado, con la portada sola, como el cómic impreso. Las splash pages se ven completas. Ideal en iPad y en la compu.</span><span class="en">Two pages side by side with the cover on its own, just like print. Splash pages stay whole. Made for iPad and desktop.</span></p></div>
-    <div data-d="panels"><h3><span class="es">Viñeta por viñeta</span><span class="en">Panel by panel</span></h3><p><span class="es">Pulp Reader encuentra las viñetas y te lleva de una a otra con un toque. La mejor forma de leer un cómic en el celular.</span><span class="en">Pulp Reader finds the panels and moves you through them one tap at a time. The best way to read a comic on a phone.</span></p></div>
-    <div data-d="scroll" hidden><h3>Infinite scroll</h3><p><span class="es">Desliza hacia abajo sin parar, una página tras otra y sin cortes. Ideal para iPhone y otros dispositivos de mano.</span><span class="en">Keep swiping down, page after page with no breaks. Ideal for iPhones and other handheld devices.</span></p></div>
+    <div data-d="panels" hidden><h3><span class="es">Viñeta por viñeta</span><span class="en">Panel by panel</span></h3><p><span class="es">Pulp Reader encuentra las viñetas y te lleva de una a otra con un toque. La mejor forma de leer un cómic en el celular.</span><span class="en">Pulp Reader finds the panels and moves you through them one tap at a time. The best way to read a comic on a phone.</span></p></div>
+    <div data-d="scroll"><h3>Infinite scroll</h3><p><span class="es">Desliza hacia abajo sin parar, una página tras otra y sin cortes. Ideal para iPhone y otros dispositivos de mano.</span><span class="en">Keep swiping down, page after page with no breaks. Ideal for iPhones and other handheld devices.</span></p></div>
    </div>
   </div>
   <div class="phone" aria-hidden="true">
@@ -428,9 +428,9 @@ footer a{color:var(--ink)}
     <div class="bar"><span>‹ <span class="es">Biblioteca</span><span class="en">Library</span></span><b id="demoPg">52 / 68</b></div>
     <div class="view v-page" data-v="page"><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><canvas id="curl" hidden></canvas></div>
     <div class="view v-spread" data-v="spread"><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""></div>
-    <div class="view v-panels on" data-v="panels"><div class="pz"><svg viewBox="0 0 1000 1500" class="hz"><image href="img/covers/g-pagina-heroes.webp" width="1000" height="1500"/></svg><i class="hl"></i></div></div>
-    <div class="view v-scroll" data-v="scroll"><div class="strip"><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""></div></div>
-    <div class="foot" id="demoFoot"><span data-f="page">1</span><span data-f="spread">2</span><span data-f="panels" class="on"><span class="es">Viñetas</span><span class="en">Panels</span></span><span data-f="scroll">∞</span></div>
+    <div class="view v-panels" data-v="panels"><div class="pz"><svg viewBox="0 0 1000 1500" class="hz"><image href="img/covers/g-pagina-heroes.webp" width="1000" height="1500"/></svg><i class="hl"></i></div></div>
+    <div class="view v-scroll on" data-v="scroll"><div class="strip"><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/g-pagina-heroes.webp" width="1000" height="1500" loading="lazy" alt=""><img src="img/covers/h-pagina-manga.webp" width="1000" height="1500" loading="lazy" alt=""></div></div>
+    <div class="foot" id="demoFoot"><span data-f="page">1</span><span data-f="spread">2</span><span data-f="panels"><span class="es">Viñetas</span><span class="en">Panels</span></span><span data-f="scroll" class="on">∞</span></div>
    </div>
   </div>
  </div>
@@ -769,13 +769,13 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
  (function(){
   var v=document.getElementById('hv'),bt=document.getElementById('hpause'),cap=document.getElementById('hcap'),lang='',seen=false;
   var still=matchMedia('(prefers-reduced-motion: reduce)').matches||!!(navigator.connection&&navigator.connection.saveData),want=!still;
-  var AT=[0,2.75,4.45,6.95,9.25,11.05],C={es:['Todos tus cómics, en tu teléfono','Pasa la página como en papel','Viñeta por viñeta','Tus cómics, en voz alta','Tus libros, con letra a tu medida','Todos tus cómics, en tu teléfono'],en:['All your comics, on your phone','Turn the page like paper','Panel by panel','Your comics, read aloud','Your books, in the size you like','All your comics, on your phone']};
+  var AT=[0,2.75,5.15,6.7,8.7,10.25,11.9],C={es:['Todos tus cómics, en tu teléfono','Infinite scroll, sin cortes','Pasa la página como en papel','Viñeta por viñeta','Tus cómics, en voz alta','Tus libros, con letra a tu medida','Todos tus cómics, en tu teléfono'],en:['All your comics, on your phone','Infinite scroll, no breaks','Turn the page like paper','Panel by panel','Your comics, read aloud','Your books, in the size you like','All your comics, on your phone']};
   var tall=matchMedia('(max-width:600px)');
   function en(){return document.documentElement.lang==='en'}
   function caption(){var t=v.currentTime,i=0;AT.forEach(function(a,n){if(t>=a-.05)i=n});var s=C[en()?'en':'es'][i];if(cap.textContent!==s)cap.textContent=s}
   function paint(){var on=!v.paused;bt.classList.toggle('off',!on);bt.setAttribute('aria-label',en()?(on?'Pause video':'Play video'):(on?'Pausar video':'Reproducir video'))}
   function sync(){
-   if(want&&seen&&!document.hidden){var l=(tall.matches?'tall':'wide')+'-v1-'+(en()?'en':'es');if(lang!==l){lang=l;v.src='video/hero-'+l+'.mp4'}var p=v.play();if(p&&p.catch)p.catch(function(e){if(e.name==='NotAllowedError'){want=false;paint()}})}
+   if(want&&seen&&!document.hidden){var l=(tall.matches?'tall':'wide')+'-v2-'+(en()?'en':'es');if(lang!==l){lang=l;v.src='video/hero-'+l+'.mp4'}var p=v.play();if(p&&p.catch)p.catch(function(e){if(e.name==='NotAllowedError'){want=false;paint()}})}
    else v.pause();
    caption();paint();
   }
@@ -884,7 +884,7 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
  function curl(on){curlOn=on&&!reduce&&loaded===2&&!!cx;cancelAnimationFrame(raf);if(!curlOn)return;sizeCv();cv.hidden=false;pimg.hidden=true;t0=0;raf=requestAnimationFrame(loop)}
  if(cx&&!reduce) srcs.forEach(function(u,i){var im=new Image();im.onload=function(){loaded++;if(loaded===2&&curMode==='page')curl(true)};im.src=u;ims[i]=im});
  addEventListener('resize',function(){if(curlOn)sizeCv()});
- var curMode='panels';
+ var curMode='scroll';
  // library look switch
  var lib=document.getElementById('lib'),lk=[].slice.call(document.querySelectorAll('#libLook button')),auto=!reduce&&setInterval(function(){setLook(lib.classList.contains('spines')?'gal':'spines')},4200);
  function setLook(l){lib.classList.toggle('spines',l==='spines');lk.forEach(function(b){b.classList.toggle('on',b.dataset.l===l)})}
@@ -909,7 +909,7 @@ new MutationObserver(function(){opts();show()}).observe(document.documentElement
    var nx=tabs[(i+k+tabs.length)%tabs.length]; nx.focus(); show(nx.dataset.m); e.preventDefault();
   });
  });
- show('panels');
+ show('scroll');
 })();
 </script>
 <script>(function(){function o(){var d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==="DETAILS"){d.open=true;d.scrollIntoView()}}addEventListener("hashchange",o);o()})()</script>
